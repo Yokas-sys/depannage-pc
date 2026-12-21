@@ -3,6 +3,21 @@
 Ce que chaque version de DépannagePC a apporté, de la plus récente à la plus ancienne.
 L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
+## v0.7.0 — Plus légère, plus fluide, plus stable
+- **Exe plus petit** : environ 62 Mo au lieu de 74. Les parties de .NET que l'appli n'utilise jamais ont été retirées.
+- **Passage à .NET 10** : la version précédente (.NET 8) ne reçoit plus de correctifs de sécurité de Microsoft depuis novembre 2026.
+- **Plus fluide**
+  - Les écrans Démarrage, Historique et Alléger Windows lisent leurs données en arrière-plan : la fenêtre ne se fige plus.
+  - Le défilement des tableaux suit la molette sans sauter d'une ligne à l'autre.
+  - Le diagnostic fait plusieurs vérifications à la fois.
+  - Les capteurs ne sont plus lus quand la fenêtre est réduite ou quand on a changé d'écran.
+- **Plus stable**
+  - Une vérification qui ne répond pas ne bloque plus le diagnostic : elle est signalée au bout d'une minute.
+  - L'appli ne s'ouvre plus en double, ce qui pouvait abîmer l'Historique : relancer l'exe affiche la fenêtre déjà ouverte.
+  - Fermer pendant une réparation ou une optimisation demande confirmation.
+  - Une réparation et une optimisation ne peuvent plus tourner en même temps.
+  - Une erreur de capteur n'ouvre plus un message toutes les 2 secondes.
+
 ## v0.6.0 — Un diagnostic qui voit plus loin
 - **Plantages des 30 derniers jours** : écrans bleus avec leur cause probable, erreurs matérielles, arrêts brutaux, programmes qui plantent souvent.
 - **Pilotes** : périphériques en erreur ou sans pilote, avec le lien vers le site officiel du fabricant.

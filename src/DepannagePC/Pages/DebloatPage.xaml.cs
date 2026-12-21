@@ -21,7 +21,7 @@ public partial class DebloatPage : UserControl
     private async Task ChargerAsync()
     {
         _charge = true;
-        _reglages = Debloat.ListerReglages();
+        _reglages = await Task.Run(Debloat.ListerReglages);
         GrilleReglages.ItemsSource = _reglages;
         Statut.Text = "Recherche des applis installées...";
         try { _applis = await Debloat.ListerApplisInstalleesAsync(); }
@@ -94,8 +94,6 @@ public partial class DebloatPage : UserControl
         foreach (var r in _reglages) r.Selectionne = !r.DejaApplique && r.Rang <= rang;
         // Une appli installée par l'utilisateur n'est jamais cochée d'office : il s'en sert peut-être.
         foreach (var a in _applis) a.Selectionne = a.Preinstallee && !Utilisateur.EstAutreCompte && a.Rang <= rang;
-        GrilleReglages.Items.Refresh();
-        GrilleApplis.Items.Refresh();
         DescriptionProfil.Text = description;
         MettreAJourStatut();
     }

@@ -12,10 +12,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        InfoMachine.Text = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}\nCompte visé : {Utilisateur.Nom}";
+        var machine = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
+        InfoMachine.Text = machine;
         Menu.SelectedIndex = 0;
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
+            // Sur un PC d'entreprise hors réseau, Windows peut mettre plusieurs secondes à donner le nom du compte.
+            var compte = await Task.Run(() => Utilisateur.Nom);
+            InfoMachine.Text = $"{machine}\nCompte visé : {compte}";
             if (Utilisateur.EstAutreCompte)
                 MessageBox.Show(
                     $"La session ouverte est celle de {Utilisateur.Nom}, mais DépannagePC a été lancé avec le compte {Utilisateur.NomCompteExecution}.\n\n" +
@@ -63,6 +67,16 @@ public partial class MainWindow : Window
                 ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
         }
         finally { bouton.IsEnabled = true; }
+    }
+
+    /// <summary>Fermer en pleine modification laisserait un changement fait mais absent de l'Historique.</summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (Operations.EnCours && MessageBox.Show(
+                "Une opération est en cours. Si tu fermes maintenant, elle peut rester à moitié faite et ne plus être annulable.\n\nFermer quand même ?",
+                "Opération en cours", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            e.Cancel = true;
+        base.OnClosing(e);
     }
 
     protected override void OnClosed(EventArgs e)

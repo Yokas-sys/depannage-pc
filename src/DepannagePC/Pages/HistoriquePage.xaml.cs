@@ -11,12 +11,30 @@ public partial class HistoriquePage : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => Recharger();
-        Historique.Modifie += () => Dispatcher.BeginInvoke(Recharger);
+        // Une optimisation enregistre des dizaines de changements d'affilée : une seule relecture suffit.
+        Historique.Modifie += () => Dispatcher.BeginInvoke(() => { if (IsLoaded) Recharger(); });
     }
 
-    public void Recharger()
+    private bool _lecture, _aRelire;
+
+    public async void Recharger()
     {
-        Grille.ItemsSource = Historique.Lire().OrderByDescending(c => c.Date).ToList();
+        if (_lecture) { _aRelire = true; return; }
+        _lecture = true;
+        try
+        {
+            do
+            {
+                _aRelire = false;
+                Afficher(await Task.Run(() => Historique.Lire().OrderByDescending(c => c.Date).ToList()));
+            } while (_aRelire);
+        }
+        finally { _lecture = false; }
+    }
+
+    private void Afficher(List<Changement> liste)
+    {
+        Grille.ItemsSource = liste;
         Alerte.Text = Historique.Probleme ?? "";
         Alerte.Visibility = Historique.Probleme is null ? Visibility.Collapsed : Visibility.Visible;
     }

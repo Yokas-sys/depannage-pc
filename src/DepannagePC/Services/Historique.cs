@@ -66,9 +66,12 @@ public static class Historique
 
     internal static void Preparer()
     {
-        if (_protege || !ProtegerDossier) { Directory.CreateDirectory(Dossier); return; }
-        DossierProtege.Securiser(Dossier);
-        _protege = true;
+        lock (Verrou)
+        {
+            if (_protege || !ProtegerDossier) { Directory.CreateDirectory(Dossier); return; }
+            DossierProtege.Securiser(Dossier);
+            _protege = true;
+        }
     }
 
     /// <summary>Lecture pour l'affichage : ne lève pas d'exception.</summary>

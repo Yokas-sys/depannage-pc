@@ -28,7 +28,7 @@ public static class Diagnostic
 {
     public static async Task<List<ResultatDiagnostic>> LancerAsync(IProgress<string>? progression = null)
     {
-        var verifications = new (string Nom, Func<Task<List<ResultatDiagnostic>>> Lancer)[]
+        var rapides = new (string Nom, Func<Task<List<ResultatDiagnostic>>> Lancer)[]
         {
             ("version et mises à jour de Windows", Plusieurs(WindowsAJour.Diagnostiquer)),
             ("espace disque", Un(EspaceDisque)),
@@ -49,29 +49,55 @@ public static class Diagnostic
             ("entretien de Windows", Un(ReglagesSuspects.Maintenance)),
             ("entretien du SSD", Un(ReglagesSuspects.Trim)),
             ("mode d'alimentation", Un(ReglagesSuspects.AlimentationAsync)),
-            // En dernier : ces mesures seraient faussées par les autres vérifications.
+        };
+        // En dernier et une par une : ces mesures seraient faussées par les autres vérifications.
+        var mesures = new (string Nom, Func<Task<List<ResultatDiagnostic>>> Lancer)[]
+        {
             ("activité au repos", ActiviteRepos.DiagnostiquerAsync),
             ("température du processeur", Un(TemperatureAsync)),
         };
-        var resultats = new List<ResultatDiagnostic>();
-        var echecs = new List<string>();
-        for (var i = 0; i < verifications.Length; i++)
+        var total = rapides.Length + mesures.Length;
+        var faites = 0;
+        progression?.Report("Analyse en cours...");
+
+        async Task<(string Nom, List<ResultatDiagnostic>? Resultats)> VerifierAsync(string nom, Func<Task<List<ResultatDiagnostic>>> lancer)
         {
-            var (nom, lancer) = verifications[i];
-            progression?.Report($"Analyse en cours ({i + 1}/{verifications.Length}) : {nom}...");
-            try { resultats.AddRange(await Task.Run(lancer)); }
-            catch (Exception ex)
-            {
-                echecs.Add(nom);
-                Journal.Ecrire($"Diagnostic, {nom} : {ex.Message}");
-            }
+            var r = await ExecuterAsync(nom, lancer, DelaiMaximal);
+            progression?.Report($"Analyse en cours ({Interlocked.Increment(ref faites)}/{total}) : {nom}, terminé");
+            return (nom, r);
         }
+
+        // Quatre à la fois : ces vérifications attendent surtout Windows, sans surcharger un petit PC.
+        using var places = new SemaphoreSlim(4);
+        var lots = (await Task.WhenAll(rapides.Select(async v =>
+        {
+            await places.WaitAsync();
+            try { return await VerifierAsync(v.Nom, v.Lancer); }
+            finally { places.Release(); }
+        }))).ToList();
+        foreach (var (nom, lancer) in mesures) lots.Add(await VerifierAsync(nom, lancer));
+
+        // L'ordre d'affichage reste celui de la liste, quelle que soit la vérification finie en premier.
+        var resultats = lots.SelectMany(l => l.Resultats ?? new()).ToList();
+        var echecs = lots.Where(l => l.Resultats is null).Select(l => l.Nom).ToList();
         // Ne jamais laisser croire que tout va bien quand une vérification n'a pas pu se faire.
         if (echecs.Count > 0)
             resultats.Add(new(Niveau.Info, "Certaines vérifications n'ont pas pu se faire",
                 $"Windows n'a pas donné l'information pour : {string.Join(", ", echecs)}. Ce n'est pas forcément une panne ; le détail est dans le journal.", "Voir", "log"));
         Journal.Ecrire("Diagnostic : " + string.Join(" | ", resultats.Select(r => $"{r.Etiquette} - {r.Titre}")));
         return resultats.OrderByDescending(r => r.Niveau).ToList();
+    }
+
+    /// <summary>Un service de Windows abîmé peut ne jamais répondre : le diagnostic continue sans lui.</summary>
+    private static readonly TimeSpan DelaiMaximal = TimeSpan.FromSeconds(60);
+
+    /// <summary>Résultats de la vérification, ou null si elle a échoué ou n'a pas répondu à temps.</summary>
+    internal static async Task<List<ResultatDiagnostic>?> ExecuterAsync(string nom, Func<Task<List<ResultatDiagnostic>>> lancer, TimeSpan delai)
+    {
+        try { return await Task.Run(lancer).WaitAsync(delai); }
+        catch (TimeoutException) { Journal.Ecrire($"Diagnostic, {nom} : pas de réponse après {delai.TotalSeconds:0} secondes."); }
+        catch (Exception ex) { Journal.Ecrire($"Diagnostic, {nom} : {ex.Message}"); }
+        return null;
     }
 
     private static Func<Task<List<ResultatDiagnostic>>> Un(Func<ResultatDiagnostic?> f) =>

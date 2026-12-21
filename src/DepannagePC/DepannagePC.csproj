@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -10,7 +10,9 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DepannagePC</AssemblyName>
     <RootNamespace>DepannagePC</RootNamespace>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Donnees\Debloat.json" LogicalName="Debloat.json" />
@@ -21,5 +23,24 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <!-- Sert à LibreHardwareMonitor sous Linux seulement. -->
+    <PackageReference Include="Mono.Posix.NETStandard" Version="1.0.0" ExcludeAssets="all" PrivateAssets="all" />
   </ItemGroup>
+
+  <!--
+    Parties de .NET que l'appli n'utilise jamais, retirées de l'exe (et de sa liste de dépendances).
+    Ne pas ajouter ici D3DCompiler (affichage), ni les thèmes Aero2, AeroLite (contraste élevé) et Classic.
+  -->
+  <Target Name="RetirerInutiles" AfterTargets="ResolveRuntimePackAssets">
+    <PropertyGroup>
+      <_Inutiles>;mscordaccore;mscordbi;clrgc;clrgcexp;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework.Aero;PresentationFramework.Fluent;System.Windows.Controls.Ribbon;UIAutomationClient;UIAutomationClientSideProviders;System.Diagnostics.EventLog.Messages;</_Inutiles>
+    </PropertyGroup>
+    <ItemGroup>
+      <_AssetInutile Include="@(RuntimePackAsset)" Condition="$(_Inutiles.Contains(';%(Filename);')) or
+        $([System.String]::Copy('%(Filename)').StartsWith('mscordaccore_')) or
+        $([System.String]::Copy('%(Filename)').StartsWith('Microsoft.DiaSymReader.Native'))" />
+      <RuntimePackAsset Remove="@(_AssetInutile)" />
+      <ReferenceCopyLocalPaths Remove="@(_AssetInutile)" />
+    </ItemGroup>
+  </Target>
 </Project>

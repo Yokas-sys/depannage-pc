@@ -65,7 +65,7 @@ Toutes les versions et ce qu'elles ont apporté sont détaillées dans le **[jou
 
 ## Pour les développeurs
 
-Application WPF .NET 8, exe unique autonome, droits administrateur (`app.manifest`).
+Application WPF .NET 10, exe unique autonome, droits administrateur (`app.manifest`).
 
 - **Historique** : `%ProgramData%\DepannagePC\historique.json`, dossier réservé aux administrateurs.
   L'annulation n'exécute que des opérations connues de l'appli, vérifie qu'une valeur n'a pas changé depuis,
