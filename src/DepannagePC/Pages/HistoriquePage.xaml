@@ -12,17 +12,7 @@
       <Button Content="Tout annuler" Background="#B91C1C" Click="ToutAnnuler_Click" ToolTip="Remet tous les réglages faits par DépannagePC sur ce PC dans leur état d'origine, du plus récent au plus ancien. Si une valeur a été changée depuis, DépannagePC te demande avant de l'écraser."/>
       <Button Content="Ouvrir le journal détaillé" Background="#4B5563" Click="Journal_Click"/>
     </WrapPanel>
-    <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-              SelectionMode="Extended" Background="{StaticResource FondPanneau}" RowBackground="{StaticResource FondPanneau}"
-              AlternatingRowBackground="#2C2C35" Foreground="{StaticResource Texte}"
-              GridLinesVisibility="None" BorderThickness="0">
-      <DataGrid.ColumnHeaderStyle>
-        <Style TargetType="DataGridColumnHeader">
-          <Setter Property="Background" Value="#30303A"/>
-          <Setter Property="Foreground" Value="{StaticResource Texte}"/>
-          <Setter Property="Padding" Value="8,6"/>
-        </Style>
-      </DataGrid.ColumnHeaderStyle>
+    <DataGrid x:Name="Grille" IsReadOnly="True" SelectionMode="Extended">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Date" Binding="{Binding DateTexte}" Width="130"/>
         <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="110"/>

@@ -146,6 +146,43 @@ public class DiagnosticTests
         Assert.Equal(attendu, Diagnostic.EvaluerEspace(libreGo * 1_000_000_000, tailleGo * 1_000_000_000).Niveau);
 
     [Theory]
+    [InlineData(500, 2000, false)]   // beaucoup de place
+    [InlineData(10, 2000, true)]
+    [InlineData(1, 16, false)]       // partition de récupération
+    public void AutreDisque(long libreGo, long tailleGo, bool alerte) =>
+        Assert.Equal(alerte, Diagnostic.EvaluerAutreDisque("D:", "", libreGo * 1_000_000_000, tailleGo * 1_000_000_000) is not null);
+
+    [Theory]
+    [InlineData(26200, "Core", 10, Niveau.Ok)]
+    [InlineData(26100, "Professional", 10, Niveau.Probleme)]   // 24H2 : fini pour les particuliers…
+    [InlineData(26100, "Enterprise", 10, Niveau.Ok)]           // … mais pas pour les entreprises
+    [InlineData(29999, "Core", 10, Niveau.Ok)]                 // plus récent que l'appli
+    [InlineData(19045, "Core", 10, Niveau.Attention)]
+    [InlineData(19045, "Core", 300, Niveau.Probleme)]
+    public void VersionDeWindows(int build, string edition, int joursDepuisMiseAJour, Niveau attendu)
+    {
+        var jour = new DateTime(2026, 12, 21);
+        Assert.Equal(attendu, WindowsAJour.Evaluer(new(build, edition, false, jour.AddDays(-joursDepuisMiseAJour)), jour)[0].Niveau);
+    }
+
+    [Theory]
+    [InlineData("EnterpriseS", false)]
+    [InlineData("ServerDatacenter", true)]
+    public void LesEditionsAPartNeSontJugeesQueSurLeursMisesAJour(string edition, bool serveur)
+    {
+        var jour = new DateTime(2026, 12, 21);
+        Assert.Equal("Mises à jour en retard", Assert.Single(WindowsAJour.Evaluer(new(19044, edition, serveur, jour.AddDays(-90)), jour)).Titre);
+    }
+
+    [Theory]
+    [InlineData(2, 0, null, Niveau.Ok)]
+    [InlineData(2, 2, null, Niveau.Probleme)]
+    [InlineData(2, 4, null, Niveau.Attention)]
+    [InlineData(2, 7, "Suite X", Niveau.Ok)]
+    public void PareFeu_(int utilises, int coupes, string? autre, Niveau attendu) =>
+        Assert.Equal(attendu, PareFeu.Evaluer(utilises, coupes, autre is null ? Array.Empty<string>() : new[] { autre }).Niveau);
+
+    [Theory]
     [InlineData(0x61100, Niveau.Ok)]         // actif, à jour
     [InlineData(0x61110, Niveau.Attention)]  // actif, signatures anciennes
     [InlineData(0x60100, Niveau.Probleme)]   // arrêté

@@ -1,0 +1,258 @@
+using System.IO;
+using System.Runtime.ExceptionServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using DepannagePC.Pages;
+using DepannagePC.Services;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace DepannagePC.Tests;
+
+/// <summary>
+/// Ouvre tous les écrans avec de vraies lignes, sélection comprise, et mesure le contraste de
+/// chaque texte avec le fond placé derrière lui (4,5 au minimum, règle WCAG AA).
+/// </summary>
+[Collection("Historique")]
+public class ContrasteTests(ITestOutputHelper sortie)
+{
+    private const double Minimum = 4.5;
+
+    [Fact]
+    public void TousLesTextesSontLisibles()
+    {
+        Historique.Dossier = Path.Combine(Path.GetTempPath(), "DepannagePC.Tests", Guid.NewGuid().ToString("N"));
+        Historique.ProtegerDossier = false;
+        Exception? erreur = null;
+        var fil = new Thread(() =>
+        {
+            try { Verifier(); }
+            catch (Exception ex) { erreur = ex; }
+            finally { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+        });
+        fil.SetApartmentState(ApartmentState.STA);
+        fil.Start();
+        fil.Join();
+        if (erreur is not null) ExceptionDispatchInfo.Capture(erreur).Throw();
+    }
+
+    private void Verifier()
+    {
+        var appli = new App();
+        appli.InitializeComponent();
+        var fenetre = new MainWindow();
+        var racine = (FrameworkElement)fenetre.Content;
+        fenetre.Content = null;   // affiché hors écran : aucun diagnostic réel ne se lance
+        var hote = new Border { Child = racine, Background = fenetre.Background };
+        TextElement.SetForeground(hote, fenetre.Foreground);
+
+        var defauts = new List<string>();
+        var menu = (ListBox)fenetre.FindName("Menu");
+        var contenu = (ContentControl)fenetre.FindName("Contenu");
+        foreach (var entree in menu.Items.OfType<ListBoxItem>().ToList())
+        {
+            menu.SelectedItem = entree;
+            var page = (UserControl)contenu.Content;
+            Remplir(page);
+            Disposer(hote);
+            Controler((string)entree.Tag, hote, defauts);
+            if (page is DebloatPage)
+            {
+                ((TabControl)page.FindName("Onglets")).SelectedIndex = 1;
+                Disposer(hote);
+                Controler("debloat-applis", hote, defauts);
+            }
+        }
+
+        // Boutons grisés et info-bulles : états que la page ne montre pas d'elle-même.
+        var divers = new StackPanel();
+        divers.Children.Add(new Button { Content = "Bouton grisé", IsEnabled = false });
+        var bulle = new ToolTip { Content = "Texte d'une info-bulle" };
+        divers.Children.Add(new Border { Child = new Button { Content = "Bouton" } });
+        hote.Child = divers;
+        Disposer(hote);
+        Controler("divers", hote, defauts);
+        bulle.Measure(new Size(400, 200));
+        bulle.Arrange(new Rect(0, 0, 400, 60));
+        bulle.UpdateLayout();
+        Controler("info-bulle", bulle, defauts);
+
+        Assert.True(defauts.Count == 0, "Textes peu lisibles :\n" + string.Join("\n", defauts.Distinct()));
+    }
+
+    private static void Remplir(UserControl page)
+    {
+        switch (page)
+        {
+            case DiagnosticPage:
+                var liste = (ItemsControl)page.FindName("Liste");
+                liste.ItemsSource = new[]
+                {
+                    new ResultatDiagnostic(Niveau.Probleme, "Version de Windows plus suivie", "Un détail.", "Mettre à jour"),
+                    new ResultatDiagnostic(Niveau.Attention, "Mises à jour en retard", "Un détail.", "Mettre à jour"),
+                    new ResultatDiagnostic(Niveau.Info, "Santé du disque inconnue", "Un détail."),
+                    new ResultatDiagnostic(Niveau.Ok, "Pare-feu actif", "Un détail."),
+                };
+                break;
+            case DashboardPage:
+                ((FrameworkElement)page.FindName("PanneauPilote")).Visibility = Visibility.Visible;
+                Selectionner(page, "Grille", Enumerable.Range(1, 4).Select(i => new LigneCapteur
+                    { Id = $"{i}", Composant = "Processeur", Nom = $"Cœur {i}", Type = "Température", Valeur = "45,0 °C" }).ToList());
+                break;
+            case StartupPage:
+                Selectionner(page, "Grille", new[] { "Steam", "OneDrive", "Son Realtek" }.Select(n => new EntreeDemarrage
+                {
+                    Nom = n, Commande = @"C:\exemple.exe", Emplacement = "Registre", Active = true,
+                    RucheApprouve = Microsoft.Win32.RegistryHive.CurrentUser, CleApprouve = "", NomApprouve = n,
+                }).ToList());
+                break;
+            case HistoriquePage:
+                Selectionner(page, "Grille", new[] { "TRIM réactivé", "Horloge", "Steam" }
+                    .Select(d => new Changement { Module = "Diagnostic", Description = d }).ToList());
+                break;
+            case RepairPage:
+                foreach (var e in LogicalTreeHelper.GetChildren((DependencyObject)page.Content).OfType<Expander>()) e.IsExpanded = true;
+                ((TextBlock)page.FindName("Statut")).Text = "Analyse en cours...";
+                ((TextBox)page.FindName("Sortie")).Text = "Opération réussie.";
+                break;
+            case DebloatPage:
+                Selectionner(page, "GrilleReglages", Debloat.ListerReglages().Take(4).ToList());
+                Selectionner(page, "GrilleApplis", Debloat.ApplisDuCatalogue.Take(4).Select(a => new AppliInstallee
+                {
+                    Id = a.Id, Nom = a.Nom, NomComplet = "", Emplacement = "", Profil = a.Profil, CeQueCest = a.CeQueCest,
+                    SiTuLaRetires = a.SiTuLaRetires, Famille = "", Preinstallee = true,
+                }).ToList());
+                ((TextBlock)page.FindName("Statut")).Text = "4 réglages déjà en place.";
+                break;
+        }
+    }
+
+    private static void Selectionner<T>(UserControl page, string nom, List<T> lignes)
+    {
+        var grille = (DataGrid)page.FindName(nom);
+        grille.ItemsSource = lignes;
+        grille.SelectedIndex = 1;
+    }
+
+    private static void Disposer(FrameworkElement e)
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            e.Measure(new Size(1100, 720));
+            e.Arrange(new Rect(0, 0, 1100, 720));
+            e.UpdateLayout();
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
+        }
+    }
+
+    // ---------- Mesure ----------
+
+    private void Controler(string ecran, FrameworkElement racine, List<string> defauts)
+    {
+        var textes = 0;
+        foreach (var bloc in Enfants(racine).OfType<TextBlock>().Where(EstVisible))
+        {
+            var fond = FondDerriere(bloc);
+            var couleurs = new List<(string texte, Brush pinceau)>();
+            if (bloc.Inlines.Count == 0) couleurs.Add((bloc.Text, bloc.Foreground));
+            else couleurs.AddRange(bloc.Inlines.OfType<Run>().Select(r => (r.Text, r.Foreground)));
+            foreach (var (texte, pinceau) in couleurs.Where(c => !string.IsNullOrWhiteSpace(c.texte)))
+            {
+                textes++;
+                var contraste = Contraste(((SolidColorBrush)pinceau).Color, fond);
+                if (contraste < Minimum)
+                    defauts.Add($"{ecran} : « {texte[..Math.Min(40, texte.Length)]} » {((SolidColorBrush)pinceau).Color} sur {fond}, contraste {contraste:0.0}");
+            }
+        }
+        foreach (var zone in Enfants(racine).OfType<TextBox>().Where(EstVisible))
+        {
+            textes++;
+            var contraste = Contraste(((SolidColorBrush)zone.Foreground).Color, ((SolidColorBrush)zone.Background).Color);
+            if (contraste < Minimum) defauts.Add($"{ecran} : zone de texte, contraste {contraste:0.0}");
+        }
+        sortie.WriteLine($"{ecran} : {textes} textes mesurés");
+        Assert.True(textes > 0, ecran + " : aucun texte trouvé, la mesure ne vaut rien.");
+        Capturer(ecran, racine);
+    }
+
+    private static bool EstVisible(UIElement e)
+    {
+        for (DependencyObject? p = e; p is not null; p = VisualTreeHelper.GetParent(p))
+            if (p is UIElement { Visibility: not Visibility.Visible }) return false;
+        return e.RenderSize is { Width: > 0, Height: > 0 };
+    }
+
+    /// <summary>Superpose les fonds, du plus proche au premier opaque. Tient compte des calques posés sous le texte dans une grille.</summary>
+    private static Color FondDerriere(DependencyObject texte)
+    {
+        var couches = new List<Color>();
+        for (var courant = texte; courant is not null; courant = VisualTreeHelper.GetParent(courant))
+        {
+            if (VisualTreeHelper.GetParent(courant) is Grid grille)
+                for (var i = grille.Children.IndexOf((UIElement)courant) - 1; i >= 0; i--)
+                    if (grille.Children[i] is Border { Visibility: Visibility.Visible } calque && Grid.GetColumn(calque) == Grid.GetColumn((UIElement)courant))
+                        Ajouter(calque.Background, calque.Opacity);
+            Ajouter(courant switch { Border b => b.Background, Panel p => p.Background, _ => null }, 1);
+            if (couches.Count > 0 && couches[^1].A == 255) break;
+        }
+        var resultat = Colors.White;   // rien d'opaque : Windows affiche du blanc
+        for (var i = couches.Count - 1; i >= 0; i--)
+        {
+            var c = couches[i];
+            byte Melanger(byte haut, byte bas) => (byte)((haut * c.A + bas * (255 - c.A)) / 255);
+            resultat = Color.FromRgb(Melanger(c.R, resultat.R), Melanger(c.G, resultat.G), Melanger(c.B, resultat.B));
+        }
+        return resultat;
+
+        void Ajouter(Brush? pinceau, double opacite)
+        {
+            if (pinceau is SolidColorBrush s && s.Color.A * opacite > 0)
+                couches.Add(Color.FromArgb((byte)(s.Color.A * opacite), s.Color.R, s.Color.G, s.Color.B));
+            else if (pinceau is GradientBrush g) couches.Add(g.GradientStops[0].Color);
+        }
+    }
+
+    private static double Contraste(Color a, Color b)
+    {
+        static double Canal(byte v) { var c = v / 255.0; return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+        static double Luminance(Color c) => 0.2126 * Canal(c.R) + 0.7152 * Canal(c.G) + 0.0722 * Canal(c.B);
+        var (x, y) = (Luminance(a), Luminance(b));
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
+
+    [Fact]
+    public void LeCalculDeContrasteEstJuste()
+    {
+        Assert.Equal(21, Contraste(Colors.White, Colors.Black), 1);
+        Assert.Equal(1, Contraste(Colors.White, Colors.White), 1);
+    }
+
+    private static IEnumerable<DependencyObject> Enfants(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var enfant = VisualTreeHelper.GetChild(parent, i);
+            yield return enfant;
+            foreach (var plus in Enfants(enfant)) yield return plus;
+        }
+    }
+
+    /// <summary>Sur demande (lancement manuel de la compilation), écrit les écrans en base64 dans le journal.</summary>
+    private void Capturer(string ecran, FrameworkElement racine)
+    {
+        if (Environment.GetEnvironmentVariable("DPC_CAPTURES") != "true") return;
+        var image = new RenderTargetBitmap((int)Math.Ceiling(racine.ActualWidth), (int)Math.Ceiling(racine.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        image.Render(racine);
+        var encodeur = new PngBitmapEncoder { Frames = { BitmapFrame.Create(image) } };
+        using var flux = new MemoryStream();
+        encodeur.Save(flux);
+        var texte = Convert.ToBase64String(flux.ToArray());
+        for (var i = 0; i < texte.Length; i += 4000)
+            sortie.WriteLine($"CAPTURE {ecran} {texte.Substring(i, Math.Min(4000, texte.Length - i))}");
+    }
+}

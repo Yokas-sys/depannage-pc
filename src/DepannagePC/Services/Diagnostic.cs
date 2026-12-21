@@ -30,11 +30,14 @@ public static class Diagnostic
     {
         var verifications = new (string Nom, Func<Task<List<ResultatDiagnostic>>> Lancer)[]
         {
+            ("version et mises à jour de Windows", Plusieurs(WindowsAJour.Diagnostiquer)),
             ("espace disque", Un(EspaceDisque)),
+            ("autres disques", Plusieurs(AutresDisques)),
             ("santé des disques", Plusieurs(SanteMateriel.DiagnostiquerDisques)),
             ("batterie", Plusieurs(SanteMateriel.DiagnostiquerBatterie)),
             ("antivirus", Un(Antivirus)),
-            ("mises à jour", Un(RedemarrageEnAttente)),
+            ("pare-feu", Un(PareFeu.Diagnostiquer)),
+            ("redémarrage en attente", Un(RedemarrageEnAttente)),
             ("durée d'allumage", Un(DureeAllumage)),
             ("programmes au démarrage", Un(ProgrammesDemarrage)),
             ("fichiers temporaires", Un(FichiersTemporaires)),
@@ -98,6 +101,24 @@ public static class Diagnostic
         if (libreGo < 30 || (pourcent < 15 && libreGo < 60))
             return new(Niveau.Attention, "Espace disque limité", detail + " Pense à faire un peu de tri.", "Faire de la place") { Lien = PageStockage };
         return new(Niveau.Ok, "Espace disque suffisant", detail);
+    }
+
+    private static List<ResultatDiagnostic> AutresDisques()
+    {
+        var systeme = Path.GetPathRoot(Environment.SystemDirectory);
+        return DriveInfo.GetDrives()
+            .Where(d => d.DriveType == DriveType.Fixed && d.IsReady && !d.Name.Equals(systeme, StringComparison.OrdinalIgnoreCase))
+            .Select(d => EvaluerAutreDisque(d.Name.TrimEnd('\\'), d.VolumeLabel, d.TotalFreeSpace, d.TotalSize))
+            .OfType<ResultatDiagnostic>().ToList();
+    }
+
+    /// <summary>Un disque de données plein ne ralentit pas Windows : simple rappel, et rien si tout va bien.</summary>
+    internal static ResultatDiagnostic? EvaluerAutreDisque(string lettre, string nom, long libre, long taille)
+    {
+        // Petites partitions de récupération ou du constructeur : pleines par nature.
+        if (taille < 32e9 || libre > 20e9 || 100.0 * libre / taille >= 5) return null;
+        return new(Niveau.Attention, $"Disque {lettre} presque plein",
+            $"{(nom.Length > 0 ? nom + " : " : "")}{libre / 1e9:0.0} Go libres sur {taille / 1e9:0} Go. Tu ne pourras bientôt plus rien y enregistrer.", "Faire de la place") { Lien = PageStockage };
     }
 
     /// <summary>Page « Stockage » des Paramètres de Windows, qui propose le nettoyage officiel.</summary>

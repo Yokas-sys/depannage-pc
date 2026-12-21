@@ -3,23 +3,46 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
+    <!-- Chaque couple texte / fond doit garder un contraste d'au moins 4,5 : voir ContrasteTests. -->
     <SolidColorBrush x:Key="Fond" Color="#1E1E24"/>
     <SolidColorBrush x:Key="FondPanneau" Color="#26262E"/>
-    <SolidColorBrush x:Key="Accent" Color="#3B82F6"/>
-    <SolidColorBrush x:Key="Texte" Color="#E5E7EB"/>
-    <SolidColorBrush x:Key="TexteDiscret" Color="#9CA3AF"/>
+    <SolidColorBrush x:Key="FondLigneAlternee" Color="#2C2C35"/>
+    <SolidColorBrush x:Key="FondEnTete" Color="#30303A"/>
+    <SolidColorBrush x:Key="FondInfoBulle" Color="#111116"/>
+    <SolidColorBrush x:Key="FondSurvol" Color="#363642"/>
+    <SolidColorBrush x:Key="FondSelection" Color="#1E3A6E"/>
+    <SolidColorBrush x:Key="Bordure" Color="#5B6270"/>
+    <SolidColorBrush x:Key="Accent" Color="#2563EB"/>
+    <SolidColorBrush x:Key="Valider" Color="#15803D"/>
+    <SolidColorBrush x:Key="Texte" Color="#F3F4F6"/>
+    <SolidColorBrush x:Key="TexteDiscret" Color="#C3C9D4"/>
 
-    <Style TargetType="TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
-    </Style>
+    <!-- Pas de style général sur TextBlock : il imposerait un texte clair jusque dans les parties
+         claires de Windows. La couleur vient du contrôle parent, qui connaît son fond. -->
+
     <Style TargetType="ToolTip">
       <Setter Property="MaxWidth" Value="380"/>
+      <Setter Property="Background" Value="{StaticResource FondInfoBulle}"/>
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Bordure}"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToolTip">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
       <Setter Property="ContentTemplate">
         <Setter.Value>
           <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
         </Setter.Value>
       </Setter>
     </Style>
+
     <Style TargetType="Button">
       <Setter Property="Background" Value="{StaticResource Accent}"/>
       <Setter Property="Foreground" Value="White"/>
@@ -29,6 +52,102 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
       <Setter Property="ToolTipService.InitialShowDelay" Value="300"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border x:Name="FondBouton" Background="{TemplateBinding Background}" CornerRadius="4"/>
+              <!-- Le survol assombrit le bouton : le texte blanc reste lisible quelle que soit sa couleur. -->
+              <Border x:Name="Voile" Background="Black" CornerRadius="4" Opacity="0"/>
+              <Border x:Name="Contour" BorderBrush="White" BorderThickness="2" CornerRadius="4" Visibility="Collapsed"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Voile" Property="Opacity" Value="0.2"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Voile" Property="Opacity" Value="0.35"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Contour" Property="Visibility" Value="Visible"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="FondBouton" Property="Background" Value="{StaticResource FondSurvol}"/>
+                <Setter Property="Foreground" Value="{StaticResource TexteDiscret}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Padding" Value="16,10"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="FondLigne" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="FondLigne" Property="Background" Value="{StaticResource FondSurvol}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="FondLigne" Property="Background" Value="{StaticResource FondSelection}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FondLigne" Property="BorderBrush" Value="White"/>
+                <Setter TargetName="FondLigne" Property="BorderThickness" Value="1"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="TabItem">
+      <Setter Property="Foreground" Value="{StaticResource TexteDiscret}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabItem">
+            <Border x:Name="FondOnglet" Background="{StaticResource FondPanneau}" BorderBrush="Transparent" BorderThickness="0,0,0,3"
+                    CornerRadius="4,4,0,0" Padding="14,8" Margin="0,0,4,0">
+              <ContentPresenter ContentSource="Header"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="FondOnglet" Property="Background" Value="{StaticResource FondSurvol}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="FondOnglet" Property="Background" Value="{StaticResource FondSelection}"/>
+                <Setter TargetName="FondOnglet" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Tableaux -->
+    <Style TargetType="DataGrid">
+      <Setter Property="Background" Value="{StaticResource FondPanneau}"/>
+      <Setter Property="RowBackground" Value="{StaticResource FondPanneau}"/>
+      <Setter Property="AlternatingRowBackground" Value="{StaticResource FondLigneAlternee}"/>
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="GridLinesVisibility" Value="None"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="HeadersVisibility" Value="Column"/>
+      <Setter Property="AutoGenerateColumns" Value="False"/>
+      <Setter Property="CanUserAddRows" Value="False"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+      <Setter Property="Background" Value="{StaticResource FondEnTete}"/>
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="Padding" Value="8,6"/>
+    </Style>
+    <Style TargetType="DataGridCell">
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Style.Triggers>
+        <!-- Même couleur que la fenêtre soit active ou non : Windows mettrait sinon un gris clair. -->
+        <Trigger Property="IsSelected" Value="True">
+          <Setter Property="Background" Value="{StaticResource FondSelection}"/>
+          <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+        </Trigger>
+      </Style.Triggers>
     </Style>
     <Style x:Key="Titre" TargetType="TextBlock">
       <Setter Property="FontSize" Value="22"/>

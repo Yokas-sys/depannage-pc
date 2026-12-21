@@ -10,6 +10,9 @@ L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Téléchar
 - **Mauvais réglages laissés par d'autres optimiseurs** : horloge forcée, entretien de Windows coupé, TRIM désactivé, PC fixe bridé en économie d'énergie.
   - Bouton **Corriger** : remet le réglage normal de Windows, après confirmation, et s'annule depuis l'Historique.
 - **Activité au repos** : signale un programme qui fait travailler le processeur alors que le PC ne fait rien.
+- **Windows à jour ?** : version encore suivie par Microsoft ou non, date de la dernière mise à jour de sécurité.
+- **Pare-feu** désactivé et **autres disques** presque pleins signalés.
+- **Textes lisibles partout** : info-bulles, onglets, lignes sélectionnées et boutons survolés avaient un texte clair sur fond clair.
 - **Moins de fausses alertes** : la température est mesurée plusieurs fois au repos, l'espace disque tient compte de la taille du disque,
   un périphérique secondaire sans pilote n'est plus présenté comme grave.
 - **Plus honnête** : une vérification impossible est affichée au lieu d'être passée sous silence.

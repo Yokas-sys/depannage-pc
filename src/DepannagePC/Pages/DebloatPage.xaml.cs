@@ -40,8 +40,7 @@ public partial class DebloatPage : UserControl
         Statut.Text = $"{_reglages.Count(r => r.DejaApplique)} réglage(s) déjà en place sur ce PC. Source : {Debloat.Source}";
     }
 
-    private static readonly Brush FondCarte = new SolidColorBrush(Color.FromRgb(0x26, 0x26, 0x2E));
-    private static readonly Brush BordActif = new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6));
+    private static readonly Brush BordActif = new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA));
 
     /// <summary>Carte cliquable qui explique le profil : pour qui, ce que ça fait, ce que tu remarqueras.</summary>
     private Border CreerCarte(Profil p)
@@ -63,7 +62,7 @@ public partial class DebloatPage : UserControl
         var carte = new Border
         {
             Child = new ScrollViewer { Content = pile, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 210 },
-            Background = FondCarte, CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 10),
+            Background = (Brush)FindResource("FondPanneau"), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 10),
             Margin = new Thickness(0, 0, 8, 0), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
             Cursor = System.Windows.Input.Cursors.Hand, Tag = p,
         };
