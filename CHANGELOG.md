@@ -1,8 +1,7 @@
 # Journal des versions
 
-Toutes les évolutions de DépannagePC, de la plus récente à la plus ancienne.
-L'exe de chaque version se télécharge depuis l'onglet **Actions** (artefact `DepannagePC-win-x64`)
-et, pour les versions publiées, depuis la page **Releases**.
+Ce que chaque version de DépannagePC a apporté, de la plus récente à la plus ancienne.
+L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
 ## v0.5.0 — Pilote des capteurs en un clic
 - **Installation silencieuse de PawnIO** depuis l'écran Températures : aucune fenêtre à valider.
