@@ -95,7 +95,7 @@ public static class Diagnostic
         if (libreGo < 10 || (pourcent < 10 && libreGo < 25))
             return new(Niveau.Probleme, "Disque système presque plein",
                 detail + " Windows ralentit et les mises à jour peuvent échouer. Libère de la place.", "Faire de la place") { Lien = PageStockage };
-        if (pourcent < 15 && libreGo < 60)
+        if (libreGo < 30 || (pourcent < 15 && libreGo < 60))
             return new(Niveau.Attention, "Espace disque limité", detail + " Pense à faire un peu de tri.", "Faire de la place") { Lien = PageStockage };
         return new(Niveau.Ok, "Espace disque suffisant", detail);
     }
@@ -142,7 +142,7 @@ public static class Diagnostic
     private static ResultatDiagnostic DureeAllumage()
     {
         var duree = TimeSpan.FromMilliseconds(Environment.TickCount64);
-        var texte = duree.TotalDays >= 1 ? $"{duree.TotalDays:0} jour(s)" : $"{duree.TotalHours:0} heure(s)";
+        var texte = duree.TotalDays >= 1 ? $"{duree.TotalDays:0} jour(s)" : duree.TotalHours >= 1 ? $"{duree.TotalHours:0} heure(s)" : "moins d'une heure";
         return duree.TotalDays > 7
             ? new(Niveau.Attention, "Pas de vrai redémarrage depuis longtemps",
                 $"Windows tourne sans interruption depuis {texte}. Avec le démarrage rapide, « Arrêter » ne remet pas Windows à zéro : utilise « Redémarrer » de temps en temps pour libérer la mémoire et terminer les mises à jour.")

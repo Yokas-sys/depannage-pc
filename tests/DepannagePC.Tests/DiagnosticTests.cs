@@ -68,6 +68,8 @@ public class DiagnosticTests
     [InlineData("HP Inc.", "HP")]
     [InlineData("Dell Inc.", "Dell")]
     [InlineData("ASUSTeK COMPUTER INC.", "ASUS")]
+    [InlineData("Microsoft Surface", "Microsoft Surface")]
+    [InlineData("Microsoft Corporation", null)]
     [InlineData("HPX Systems", null)]
     [InlineData("", null)]
     public void Fabricant(string marque, string? attendu) => Assert.Equal(attendu, Pilotes.ChercherFabricant(marque).nom);
@@ -137,6 +139,7 @@ public class DiagnosticTests
     [InlineData(300, 2000, Niveau.Ok)]
     [InlineData(100, 1000, Niveau.Ok)]
     [InlineData(30, 250, Niveau.Attention)]
+    [InlineData(26, 161, Niveau.Attention)]
     [InlineData(20, 250, Niveau.Probleme)]
     [InlineData(8, 64, Niveau.Probleme)]
     public void EspaceDisque(long libreGo, long tailleGo, Niveau attendu) =>

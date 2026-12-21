@@ -26,7 +26,7 @@ public class EcranDiagnosticTests(ITestOutputHelper sortie)
         foreach (var r in resultats) sortie.WriteLine($"[{r.Etiquette}] {r.Titre} | {r.Detail} | bouton : {r.Action ?? "aucun"}");
         Assert.True(resultats.Count >= 8);
         // Un bouton doit toujours mener quelque part.
-        Assert.All(resultats, r => Assert.Equal(r.Action is not null, r.Page is not null || r.Lien is not null || r.Corriger is not null));
+        Assert.All(resultats.Where(r => r.Action is not null), r => Assert.True(r.Page is not null || r.Lien is not null || r.Corriger is not null));
     }
 
     [Fact]

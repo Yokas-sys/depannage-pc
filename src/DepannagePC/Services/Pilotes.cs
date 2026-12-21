@@ -29,7 +29,7 @@ public static class Pilotes
         ("msi", "MSI", "https://www.msi.com/support"),
         ("gigabyte", "Gigabyte", "https://www.gigabyte.com/Support"),
         ("asrock", "ASRock", "https://www.asrock.com/support/index.asp"),
-        ("microsoft", "Microsoft Surface", "https://support.microsoft.com/surface"),
+        ("microsoft surface", "Microsoft Surface", "https://support.microsoft.com/surface"),
     };
 
     public static List<ResultatDiagnostic> Diagnostiquer()
@@ -49,12 +49,21 @@ public static class Pilotes
         using (var trouves = recherche.Get())
             if (trouves.Count > 0) liste.Add(new("Carte graphique", 28, "Display"));
 
-        var (nom, adresse) = ChercherFabricant(Lire("Win32_ComputerSystem"), Lire("Win32_BaseBoard"));
+        var (nom, adresse) = ChercherFabricant(MarqueDuPc(), Lire("Win32_BaseBoard"));
         return new() { Evaluer(liste, nom, adresse) };
     }
 
     private static bool Virtuel(string id) =>
         id.StartsWith("ROOT\\", StringComparison.OrdinalIgnoreCase) || id.StartsWith("SWD\\", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>« Microsoft » désigne aussi les machines virtuelles : on ne retient que les Surface.</summary>
+    private static string MarqueDuPc()
+    {
+        using var recherche = new ManagementObjectSearcher("SELECT Model FROM Win32_ComputerSystem");
+        using var trouves = recherche.Get();
+        var modele = trouves.Cast<ManagementObject>().Select(o => o["Model"]?.ToString()).FirstOrDefault() ?? "";
+        return modele.StartsWith("Surface", StringComparison.OrdinalIgnoreCase) ? "Microsoft Surface" : Lire("Win32_ComputerSystem");
+    }
 
     private static string Lire(string classe)
     {
