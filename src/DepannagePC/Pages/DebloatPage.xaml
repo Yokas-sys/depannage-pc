@@ -65,7 +65,7 @@
           </DataGrid.Columns>
         </DataGrid>
       </TabItem>
-      <TabItem x:Name="OngletApplis" Header="Applis préinstallées">
+      <TabItem x:Name="OngletApplis" Header="Applis préinstallées" ToolTip="Une appli « Installée par toi » n'est jamais cochée d'office : elle ne se réinstalle que depuis le Microsoft Store.">
         <DataGrid x:Name="GrilleApplis" Style="{StaticResource Grille}" Margin="0,6,0,0">
           <DataGrid.Columns>
             <DataGridCheckBoxColumn Header="" Binding="{Binding Selectionne, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
@@ -85,6 +85,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
             <DataGridTextColumn Header="Profil" Binding="{Binding ProfilTexte}" Width="95" IsReadOnly="True"/>
+            <DataGridTextColumn Header="Origine" Binding="{Binding Origine}" Width="125" IsReadOnly="True"/>
           </DataGrid.Columns>
         </DataGrid>
       </TabItem>

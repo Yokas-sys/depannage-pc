@@ -19,7 +19,8 @@ public static class ExecuteurCommande
         Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
 
     public static async Task<int> ExecuterAsync(string fichier, string arguments, Encoding encodage,
-        Action<string> surLigne, CancellationToken annulation)
+        Action<string> surLigne, CancellationToken annulation,
+        IReadOnlyDictionary<string, string>? environnement = null)
     {
         var info = new ProcessStartInfo(fichier, arguments)
         {
@@ -30,8 +31,10 @@ public static class ExecuteurCommande
             StandardOutputEncoding = encodage,
             StandardErrorEncoding = encodage,
         };
+        if (environnement is not null)
+            foreach (var (cle, valeur) in environnement) info.Environment[cle] = valeur;
 
-        Journal.Ecrire($"Commande : {fichier} {arguments}");
+        Journal.Ecrire($"Commande : {fichier} {(arguments.Contains("-EncodedCommand") ? "(script PowerShell)" : arguments)}");
         using var processus = new Process { StartInfo = info };
         processus.Start();
 

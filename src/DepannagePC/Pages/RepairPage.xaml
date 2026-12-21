@@ -25,7 +25,7 @@
       </TextBlock>
     </Expander>
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,8">
-      <Button x:Name="BoutonAnnuler" Content="Annuler" Background="#B91C1C" IsEnabled="False" ToolTip="Arrête l'opération en cours. Sans danger : Windows reprendra la réparation plus tard si besoin." Click="Annuler_Click"/>
+      <Button x:Name="BoutonAnnuler" Content="Annuler" Background="#B91C1C" IsEnabled="False" ToolTip="Arrête une vérification en cours. Les étapes qui réparent (réparer l'image, SFC, nettoyage) ne peuvent pas être interrompues sans risque : le bouton est alors grisé." Click="Annuler_Click"/>
       <TextBlock x:Name="Statut" VerticalAlignment="Center" Margin="8,0,0,8" Foreground="{StaticResource TexteDiscret}"/>
     </StackPanel>
     <TextBox x:Name="Sortie" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"

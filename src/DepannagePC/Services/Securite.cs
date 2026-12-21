@@ -21,6 +21,7 @@ public static class Securite
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         using var cle = hklm.CreateSubKey(CleFrequence, writable: true);
         var ancienneValeur = cle?.GetValue(NomFrequence);
+        var ancienType = ancienneValeur is null ? RegistryValueKind.DWord : cle!.GetValueKind(NomFrequence);
         try
         {
             cle?.SetValue(NomFrequence, 0, RegistryValueKind.DWord);
@@ -54,7 +55,7 @@ public static class Securite
             try
             {
                 if (ancienneValeur is null) cle?.DeleteValue(NomFrequence, throwOnMissingValue: false);
-                else cle?.SetValue(NomFrequence, ancienneValeur, RegistryValueKind.DWord);
+                else cle?.SetValue(NomFrequence, ancienneValeur, ancienType);
             }
             catch { /* best effort */ }
         }

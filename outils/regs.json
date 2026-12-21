@@ -1,0 +1,2082 @@
+{
+ "Add_All_Folders_Under_This_PC": [
+  {
+   "op": "deletevalue",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}",
+   "name": "HideIfEnabled"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{d3162b92-9365-467a-956b-92703aca08af}",
+   "name": "HideIfEnabled"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{d3162b92-9365-467a-956b-92703aca08af}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{088e3905-0323-4b02-9826-5d99428e115f}",
+   "name": "HideIfEnabled"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{088e3905-0323-4b02-9826-5d99428e115f}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}",
+   "name": "HideIfEnabled"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{1CF1260C-4DD0-4ebb-811F-33C572699FDE}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{24ad3ad4-a569-4530-98e1-ab02f9417aa8}",
+   "name": "HideIfEnabled"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{24ad3ad4-a569-4530-98e1-ab02f9417aa8}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{f86fa3ab-70d2-4fc7-9c99-fcbf05467f3a}",
+   "name": "HideIfEnabled"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{f86fa3ab-70d2-4fc7-9c99-fcbf05467f3a}",
+   "name": "HiddenByDefault",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Align_Taskbar_Left": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "TaskbarAl",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Combine_MMTaskbar_Always": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MMTaskbarGlomLevel",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Combine_MMTaskbar_Never": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MMTaskbarGlomLevel",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Combine_MMTaskbar_When_Full": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MMTaskbarGlomLevel",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Combine_Taskbar_Always": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "TaskbarGlomLevel",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Combine_Taskbar_Never": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "TaskbarGlomLevel",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Combine_Taskbar_When_Full": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "TaskbarGlomLevel",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_AI_Recall": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+   "name": "DisableAIDataAnalysis",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+   "name": "DisableAIDataAnalysis",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+   "name": "AllowRecallEnablement",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+   "name": "TurnOffSavingSnapshots",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+   "name": "DisableClickToDo",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+   "name": "DisableClickToDo",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "RecallPin",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_AI_Service_Auto_Start": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc",
+   "name": "Start",
+   "type": "DWord",
+   "value": 3
+  }
+ ],
+ "Disable_Animations": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\Desktop",
+   "name": "UserPreferencesMask",
+   "type": "Binary",
+   "value": "9012078010000000"
+  }
+ ],
+ "Disable_Bing_Cortana_In_Search": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+   "name": "DisableSearchBoxSuggestions",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+   "name": "AllowCortana",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+   "name": "CortanaConsent",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Bitlocker_Auto_Encryption": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\BitLocker",
+   "name": "PreventDeviceEncryption",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Brave_Bloat": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\Software\\Policies\\BraveSoftware\\Brave",
+   "name": "BraveVPNDisabled",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\Software\\Policies\\BraveSoftware\\Brave",
+   "name": "BraveWalletDisabled",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\Software\\Policies\\BraveSoftware\\Brave",
+   "name": "BraveAIChatEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\Software\\Policies\\BraveSoftware\\Brave",
+   "name": "BraveRewardsDisabled",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\Software\\Policies\\BraveSoftware\\Brave",
+   "name": "BraveTalkDisabled",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\Software\\Policies\\BraveSoftware\\Brave",
+   "name": "BraveNewsDisabled",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Chat_Taskbar": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "TaskbarMn",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "name": "HideSCAMeetNow",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Chrome_AI_Features": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "AIModeSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "AutofillPredictionSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "ChromeSuggestionsSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "CreateThemesSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "DevToolsGenAiSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "FindAndFillWithGeminiSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "GeminiSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "GeminiSparkSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "GenAILocalFoundationalModelSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "HelpMeWriteSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "HistorySearchSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "SearchContentSharingSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "SmartTabSharingSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "TabCompareSettings",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "ThirdPartyAiChatSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+   "name": "VoiceTypingSettings",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Disable_Copilot": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "ShowCopilotButton",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+   "name": "TurnOffWindowsCopilot",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+   "name": "TurnOffWindowsCopilot",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "CopilotPWAPin",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "TaskbarCompanion",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "ShowCopilotNudges",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
+   "name": "{CB3B0003-8088-4EDE-8769-8B354AB2FF8C}",
+   "type": "String",
+   "value": ""
+  }
+ ],
+ "Disable_DVR": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\System\\GameConfigStore",
+   "name": "GameDVR_Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+   "name": "AppCaptureEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+   "name": "AllowGameDVR",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Delivery_Optimization": [
+  {
+   "op": "set",
+   "key": "HKEY_USERS\\S-1-5-20\\Software\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Settings",
+   "name": "DownloadMode",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Desktop_Spotlight": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+   "name": "DisableSpotlightCollectionOnDesktop",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+   "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}"
+  }
+ ],
+ "Disable_Device_Auto_App_Download": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
+   "name": "PreventDeviceMetadataFromNetwork",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer",
+   "name": "DisableCoInstallers",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+   "name": "DisableWpbtExecution",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Driver_Updates": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+   "name": "ExcludeWUDriversInQualityUpdate",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching",
+   "name": "SearchOrderConfig",
+   "type": "DWord",
+   "value": 3
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\UpdatePolicy\\PolicyState",
+   "name": "ExcludeWUDrivers",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Edge_AI_Features": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "CopilotCDPPageContext",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "CopilotPageContext",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "HubsSidebarEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "Microsoft365CopilotChatIconEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "EdgeEntraCopilotPageContext",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "EdgeHistoryAISearchEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "ComposeInlineEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "GenAILocalFoundationalModelSettings",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "NewTabPageBingChatEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "BuiltInAIAPIsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "AIGenThemesEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "ShareBrowsingHistoryWithCopilotSearchAllowed",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Edge_Ads_And_Suggestions": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "NewTabPageContentEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "NewTabPageHideDefaultTopSites",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "EdgeShoppingAssistantEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "TabServicesEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "AlternateErrorPagesEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "UserFeedbackAllowed",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "ShowRecommendationsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "WalletDonationEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "HideFirstRunExperience",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "ShowMicrosoftRewards",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "DefaultBrowserSettingEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "DefaultBrowserSettingsCampaignEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "SpotlightExperiencesAndRecommendationsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "ShowAcrobatSubscriptionButton",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Edge_Startup": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "StartupBoostEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "BackgroundModeEnabled",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Enhance_Pointer_Precision": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\Mouse",
+   "name": "MouseSpeed",
+   "type": "String",
+   "value": "0"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\Mouse",
+   "name": "MouseThreshold1",
+   "type": "String",
+   "value": "0"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\Mouse",
+   "name": "MouseThreshold2",
+   "type": "String",
+   "value": "0"
+  }
+ ],
+ "Disable_Explorer_Preloading": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "ShouldPrelaunchFileExplorer",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Fast_Startup": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+   "name": "HiberbootEnabled",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Find_My_Device": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+   "name": "AllowFindMyDevice",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Game_Bar_Integration": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\GameBar",
+   "name": "UseNexusForGameBarEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebar",
+   "name": "",
+   "type": "String",
+   "value": "URL:ms-gamebar"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebar",
+   "name": "URL Protocol",
+   "type": "String",
+   "value": ""
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebar",
+   "name": "NoOpenWith",
+   "type": "String",
+   "value": ""
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebar\\shell\\open\\command",
+   "name": "",
+   "type": "String",
+   "value": "%SystemRoot%/System32/systray.exe"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebarservices",
+   "name": "",
+   "type": "String",
+   "value": "URL:ms-gamebarservices"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebarservices",
+   "name": "URL Protocol",
+   "type": "String",
+   "value": ""
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebarservices",
+   "name": "NoOpenWith",
+   "type": "String",
+   "value": ""
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CLASSES_ROOT\\ms-gamebarservices\\shell\\open\\command",
+   "name": "",
+   "type": "String",
+   "value": "%SystemRoot%/System32/systray.exe"
+  }
+ ],
+ "Disable_Give_access_to_context_menu": [
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\*\\shellex\\ContextMenuHandlers\\Sharing"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\Directory\\Background\\shellex\\ContextMenuHandlers\\Sharing"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\Directory\\shellex\\ContextMenuHandlers\\Sharing"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\Drive\\shellex\\ContextMenuHandlers\\Sharing"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\LibraryFolder\\background\\shellex\\ContextMenuHandlers\\Sharing"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\UserLibraryFolder\\shellex\\ContextMenuHandlers\\Sharing"
+  }
+ ],
+ "Disable_Include_in_library_from_context_menu": [
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location"
+  }
+ ],
+ "Disable_Location_Services": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+   "name": "DisableLocation",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Lock_Screen": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
+   "name": "NoLockScreen",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Lockscreen_Tips": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-338387Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "RotatingLockScreenOverlayEnabled",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Modern_Standby_Networking": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+   "name": "ACSettingIndex",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+   "name": "DCSettingIndex",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Notepad_AI_Features": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\WindowsNotepad",
+   "name": "DisableAIFeatures",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Notifications": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+   "name": "ToastEnabled",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Paint_AI_Features": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+   "name": "DisableCocreator",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+   "name": "DisableGenerativeFill",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+   "name": "DisableImageCreator",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+   "name": "DisableGenerativeErase",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+   "name": "DisableRemoveBackground",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Phone_Link_In_Start": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Start\\Companions\\Microsoft.YourPhone_8wekyb3d8bbwe",
+   "name": "IsEnabled",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Settings_365_Ads": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+   "name": "DisableConsumerAccountStateContent",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Settings_Home": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "name": "SettingsPageVisibility",
+   "type": "String",
+   "value": "hide:home"
+  }
+ ],
+ "Disable_Share_from_context_menu": [
+  {
+   "op": "deletekey",
+   "key": "HKEY_CLASSES_ROOT\\*\\shellex\\ContextMenuHandlers\\ModernSharing"
+  }
+ ],
+ "Disable_Show_More_Options_Context_Menu": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+   "name": "",
+   "type": "String",
+   "value": ""
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{51668040-5e31-4023-bbe3-149163bd80f1}\\InprocServer32",
+   "name": "",
+   "type": "String",
+   "value": ""
+  }
+ ],
+ "Disable_Snap_Assist": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "SnapAssist",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Snap_Layouts": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "EnableSnapBar",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "EnableSnapAssistFlyout",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Start_All_Apps": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "name": "NoStartMenuMorePrograms",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Start_Recommended": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+   "name": "HideRecommendedSection",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Start_WebView2": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260",
+   "name": "EnabledState",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Disable_Startup_Delay": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+   "name": "Startupdelayinmsec",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+   "name": "WaitForIdleState",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Sticky_Keys_Shortcut": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\Accessibility\\StickyKeys",
+   "name": "Flags",
+   "type": "String",
+   "value": "506"
+  }
+ ],
+ "Disable_Storage_Sense": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+   "name": "01",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Telemetry": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+   "name": "Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+   "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+   "name": "HasAccepted",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Input\\TIPC",
+   "name": "Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\InputPersonalization",
+   "name": "RestrictImplicitInkCollection",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\InputPersonalization",
+   "name": "RestrictImplicitTextCollection",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+   "name": "HarvestContacts",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Personalization\\Settings",
+   "name": "AcceptedPrivacyPolicy",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
+   "name": "AllowTelemetry",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "Start_TrackProgs",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+   "name": "PublishUserActivities",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+   "name": "UploadUserActivities",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Siuf\\Rules",
+   "name": "NumberOfSIUFInPeriod",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Siuf\\Rules",
+   "name": "PeriodInNanoSeconds"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+   "name": "DoNotShowFeedbackNotifications",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\International\\User Profile",
+   "name": "HttpAcceptLanguageOptOut",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+   "name": "AITEnable",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "PersonalizationReportingEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "name": "DiagnosticData",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack",
+   "name": "Start",
+   "type": "DWord",
+   "value": 4
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WerSvc",
+   "name": "Start",
+   "type": "DWord",
+   "value": 4
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+   "name": "SubmitSamplesConsent",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Disable_Transparency": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "name": "EnableTransparency",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Update_ASAP": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+   "name": "IsContinuousInnovationOptedIn",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Disable_Window_Snapping": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Control Panel\\Desktop",
+   "name": "WindowArrangementActive",
+   "type": "String",
+   "value": "0"
+  }
+ ],
+ "Disable_Windows_Suggestions": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-310093Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-338388Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SystemPaneSuggestionsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "Start_IrisRecommendations",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-338389Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SoftLandingEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-338393Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-353694Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-353696Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SubscribedContent-353698Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\SystemSettings\\AccountNotifications",
+   "name": "EnableAccountNotifications",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+   "name": "ScoobeSystemSettingEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "ShowSyncProviderNotifications",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "SilentInstalledAppsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "PreInstalledAppsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+   "name": "OemPreInstalledAppsEnabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
+   "name": "Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Mobility",
+   "name": "OptedIn",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "Start_AccountNotifications",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.BackupReminder",
+   "name": "Enabled",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP",
+   "name": "EnablePromotionalAppsForShare",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+   "name": "DisableCopilotPinScreen",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+   "name": "DisableGetStarted",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+   "name": "HideRecommendedPersonalizedSites",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Enable_Dark_Mode": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "name": "AppsUseLightTheme",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "name": "SystemUsesLightTheme",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Enable_Desktop_Spotlight": [
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+   "name": "DisableSpotlightCollectionOnDesktop"
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+   "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}"
+  }
+ ],
+ "Enable_End_Task": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+   "name": "TaskbarEndTask",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Enable_Last_Active_Click": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "LastActiveClick",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Hide_3D_Objects_Folder": [
+  {
+   "op": "deletekey",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}"
+  }
+ ],
+ "Hide_Desktop_Spotlight_Icon": [
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+   "name": "DisableSpotlightCollectionOnDesktop"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+   "name": "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Hide_Drive_Letters": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+   "name": "ShowDriveLettersFirst",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Hide_Gallery_from_Explorer": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}",
+   "name": "System.IsPinnedToNameSpaceTree",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "CheckedValue",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "DefaultValue",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "HKeyRoot",
+   "type": "DWord",
+   "value": 2147483649
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "Id",
+   "type": "DWord",
+   "value": 13
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "RegPath",
+   "type": "String",
+   "value": "Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "Text",
+   "type": "String",
+   "value": "Show Gallery"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "Type",
+   "type": "String",
+   "value": "checkbox"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "UncheckedValue",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowGallery",
+   "name": "ValueName",
+   "type": "String",
+   "value": "System.IsPinnedToNameSpaceTree"
+  }
+ ],
+ "Hide_Home_from_Explorer": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
+   "name": "",
+   "type": "String",
+   "value": "CLSID_MSGraphHomeFolder"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
+   "name": "System.IsPinnedToNameSpaceTree",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "CheckedValue",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "DefaultValue",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "HKeyRoot",
+   "type": "DWord",
+   "value": 2147483649
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "Id",
+   "type": "DWord",
+   "value": 13
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "RegPath",
+   "type": "String",
+   "value": "Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "Text",
+   "type": "String",
+   "value": "Show Home"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "Type",
+   "type": "String",
+   "value": "checkbox"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "UncheckedValue",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowHome",
+   "name": "ValueName",
+   "type": "String",
+   "value": "System.IsPinnedToNameSpaceTree"
+  }
+ ],
+ "Hide_Music_Folder": [
+  {
+   "op": "deletekey",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}"
+  },
+  {
+   "op": "deletekey",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3dfdf296-dbec-4fb4-81d1-6a3438bcf4de}"
+  }
+ ],
+ "Hide_Onedrive_Folder": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}",
+   "name": "System.IsPinnedToNameSpaceTree",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "CheckedValue",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "DefaultValue",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "HKeyRoot",
+   "type": "DWord",
+   "value": 2147483649
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "Id",
+   "type": "DWord",
+   "value": 13
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "RegPath",
+   "type": "String",
+   "value": "Software\\Classes\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "Text",
+   "type": "String",
+   "value": "Show OneDrive"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "Type",
+   "type": "String",
+   "value": "checkbox"
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "UncheckedValue",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive",
+   "name": "ValueName",
+   "type": "String",
+   "value": "System.IsPinnedToNameSpaceTree"
+  }
+ ],
+ "Hide_Search_Taskbar": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+   "name": "SearchboxTaskbarMode",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Hide_Start_User_Information": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+   "name": "HideUserInformation",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Hide_Tabs_In_Alt_Tab": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MultiTaskingAltTabFilter",
+   "type": "DWord",
+   "value": 3
+  }
+ ],
+ "Hide_Taskview_Taskbar": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "ShowTaskViewButton",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Hide_duplicate_removable_drives_from_navigation_pane_of_File_Explorer": [
+  {
+   "op": "deletekey",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\DelegateFolders\\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}"
+  }
+ ],
+ "Launch_File_Explorer_To_Downloads": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "LaunchTo",
+   "type": "DWord",
+   "value": 3
+  }
+ ],
+ "Launch_File_Explorer_To_Home": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "LaunchTo",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Launch_File_Explorer_To_OneDrive": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "LaunchTo",
+   "type": "DWord",
+   "value": 4
+  }
+ ],
+ "Launch_File_Explorer_To_This_PC": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "LaunchTo",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "MMTaskbarMode_Active": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MMTaskbarMode",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "MMTaskbarMode_All": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MMTaskbarMode",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "MMTaskbarMode_Main_Active": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MMTaskbarMode",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Prevent_Auto_Reboot": [
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+   "name": "NoAutoRebootWithLoggedOnUsers",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "set",
+   "key": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+   "name": "AUOptions",
+   "type": "DWord",
+   "value": 4
+  }
+ ],
+ "Show_20_Tabs_In_Alt_Tab": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MultiTaskingAltTabFilter",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Show_3_Tabs_In_Alt_Tab": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MultiTaskingAltTabFilter",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Show_5_Tabs_In_Alt_Tab": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "MultiTaskingAltTabFilter",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Show_Drive_Letters_First": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+   "name": "ShowDriveLettersFirst",
+   "type": "DWord",
+   "value": 4
+  }
+ ],
+ "Show_Drive_Letters_Last": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+   "name": "ShowDriveLettersFirst",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Show_Extensions_For_Known_File_Types": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "HideFileExt",
+   "type": "DWord",
+   "value": 0
+  }
+ ],
+ "Show_Hidden_Folders": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "name": "Hidden",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Show_Network_Drive_Letters_First": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+   "name": "ShowDriveLettersFirst",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Show_Search_Box": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+   "name": "SearchboxTaskbarMode",
+   "type": "DWord",
+   "value": 2
+  }
+ ],
+ "Show_Search_Icon": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+   "name": "SearchboxTaskbarMode",
+   "type": "DWord",
+   "value": 1
+  }
+ ],
+ "Show_Search_Icon_And_Label": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+   "name": "SearchboxTaskbarMode",
+   "type": "DWord",
+   "value": 3
+  }
+ ],
+ "Start_AllApps_Category": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+   "name": "AllAppsViewMode",
+   "type": "DWord",
+   "value": 0
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "name": "NoStartMenuMorePrograms"
+  }
+ ],
+ "Start_AllApps_Grid": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+   "name": "AllAppsViewMode",
+   "type": "DWord",
+   "value": 1
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "name": "NoStartMenuMorePrograms"
+  }
+ ],
+ "Start_AllApps_List": [
+  {
+   "op": "set",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+   "name": "AllAppsViewMode",
+   "type": "DWord",
+   "value": 2
+  },
+  {
+   "op": "deletevalue",
+   "key": "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "name": "NoStartMenuMorePrograms"
+  }
+ ]
+}

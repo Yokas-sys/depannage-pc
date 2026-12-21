@@ -6,20 +6,31 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      # Actions épinglées sur un commit précis : un tag peut être déplacé, pas un SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 8.0.x
+      - name: Tests
+        run: dotnet test tests/DepannagePC.Tests -c Release
       - name: Compiler l'exe portable
         run: >
           dotnet publish src/DepannagePC/DepannagePC.csproj -c Release -r win-x64
           --self-contained true -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
-      - uses: actions/upload-artifact@v4
+      - name: Empreinte SHA-256
+        shell: pwsh
+        run: (Get-FileHash publish/DepannagePC.exe -Algorithm SHA256).Hash | Out-File publish/DepannagePC.exe.sha256 -Encoding ascii
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DepannagePC-win-x64
-          path: publish/DepannagePC.exe
+          path: |
+            publish/DepannagePC.exe
+            publish/DepannagePC.exe.sha256
