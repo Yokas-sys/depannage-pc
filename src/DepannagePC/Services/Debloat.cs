@@ -7,12 +7,16 @@ namespace DepannagePC.Services;
 
 public sealed class OperationRegistre
 {
-    public string Action { get; set; } = "Ecrire";   // Ecrire | Supprimer
+    public string Action { get; set; } = "Ecrire";   // Ecrire | Supprimer | Bits
     public string Ruche { get; set; } = "";
     public string Cle { get; set; } = "";
     public string Nom { get; set; } = "";
     public string? Type { get; set; }
     public string? Valeur { get; set; }
+    /// <summary>Action « Bits » : seuls les bits à 1 du masque (hexa) sont modifiés.</summary>
+    public string? Masque { get; set; }
+    /// <summary>Ne rien écrire si la clé n'existe pas (ex. un service absent de ce PC).</summary>
+    public bool SiCleExiste { get; set; }
 }
 
 public sealed class Reglage
@@ -61,6 +65,10 @@ public sealed class AppliInstallee
     public required string Profil { get; init; }
     public required string CeQueCest { get; init; }
     public required string SiTuLaRetires { get; init; }
+    public required string Famille { get; init; }
+    /// <summary>Livrée avec Windows ou le PC (provisionnée) : réinstallable sans Internet.</summary>
+    public required bool Preinstallee { get; init; }
+    public string Origine => Preinstallee ? "Livrée avec le PC" : "Installée par toi";
     public bool Selectionne { get; set; }
     public string ProfilTexte => Debloat.NomProfil(Profil);
     public int Rang => Debloat.RangProfil(Profil);
@@ -88,6 +96,8 @@ public static class Debloat
     });
 
     public static string Source => Donnees.Value.Source;
+    internal static IReadOnlyList<Reglage> ReglagesDuCatalogue => Donnees.Value.Reglages;
+    internal static IReadOnlyList<AppliCatalogue> ApplisDuCatalogue => Donnees.Value.Applis;
     public static IReadOnlyList<Profil> Profils => Donnees.Value.Profils;
 
     private static readonly string[] Ordre = { "Minimum", "Recommande", "Agressif", "Total" };
@@ -109,22 +119,43 @@ public static class Debloat
 
     private static RegistryHive Ruche(string nom) => Enum.Parse<RegistryHive>(nom);
 
-    private static (object valeur, RegistryValueKind type) Convertir(OperationRegistre op) => op.Type switch
+    internal static (object valeur, RegistryValueKind type) Convertir(OperationRegistre op) => op.Type switch
     {
         "DWord" => (unchecked((int)uint.Parse(op.Valeur!)), RegistryValueKind.DWord),
         "QWord" => (long.Parse(op.Valeur!), RegistryValueKind.QWord),
         "Binary" => (Convert.FromHexString(op.Valeur!), RegistryValueKind.Binary),
+        "ExpandString" => (op.Valeur ?? "", RegistryValueKind.ExpandString),
         _ => (op.Valeur ?? "", RegistryValueKind.String),
     };
+
+    private static RegistryKey? Ouvrir(OperationRegistre op, bool ecriture = false)
+    {
+        var (ruche, cle) = Utilisateur.Cibler(Ruche(op.Ruche), op.Cle);
+        using var racine = RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
+        return racine.OpenSubKey(cle, ecriture);
+    }
+
+    /// <summary>Nouvelle valeur d'une action « Bits » : on ne touche qu'aux bits du masque.</summary>
+    internal static byte[] AppliquerBits(byte[] actuelle, OperationRegistre op)
+    {
+        var masque = Convert.FromHexString(op.Masque!);
+        var voulue = Convert.FromHexString(op.Valeur!);
+        var resultat = (byte[])actuelle.Clone();
+        for (var i = 0; i < Math.Min(resultat.Length, masque.Length); i++)
+            resultat[i] = (byte)((resultat[i] & ~masque[i]) | (voulue[i] & masque[i]));
+        return resultat;
+    }
 
     public static bool EstApplique(Reglage r)
     {
         try
         {
+            var verifiees = 0;
             foreach (var op in r.Operations)
             {
-                using var racine = RegistryKey.OpenBaseKey(Ruche(op.Ruche), RegistryView.Registry64);
-                using var k = racine.OpenSubKey(op.Cle);
+                using var k = Ouvrir(op);
+                if (k is null && op.SiCleExiste) continue;
+                verifiees++;
                 var actuelle = k?.GetValue(op.Nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
                 if (op.Action == "Supprimer")
                 {
@@ -132,6 +163,11 @@ public static class Debloat
                     continue;
                 }
                 if (actuelle is null) return false;
+                if (op.Action == "Bits")
+                {
+                    if (actuelle is not byte[] b || !b.SequenceEqual(AppliquerBits(b, op))) return false;
+                    continue;
+                }
                 var (voulue, type) = Convertir(op);
                 var egal = type switch
                 {
@@ -142,19 +178,32 @@ public static class Debloat
                 };
                 if (!egal) return false;
             }
-            return r.Operations.Count > 0;
+            return verifiees > 0 || r.Operations.All(o => o.SiCleExiste);
         }
         catch { return false; }
     }
 
     public static void Appliquer(Reglage r)
     {
+        Historique.VerifierDisponible();
         var groupe = "debloat:" + r.Id + ":" + Guid.NewGuid().ToString("N")[..8];
         foreach (var op in r.Operations)
         {
+            if (op.SiCleExiste)
+            {
+                using var existe = Ouvrir(op);
+                if (existe is null) continue;
+            }
             if (op.Action == "Supprimer")
             {
                 Historique.SupprimerValeurRegistre("Débloat", r.Nom, Ruche(op.Ruche), op.Cle, op.Nom, groupe);
+            }
+            else if (op.Action == "Bits")
+            {
+                using var k = Ouvrir(op);
+                if (k?.GetValue(op.Nom) is not byte[] actuelle) continue;
+                Historique.ModifierValeurRegistre("Débloat", r.Nom, Ruche(op.Ruche), op.Cle, op.Nom,
+                    AppliquerBits(actuelle, op), RegistryValueKind.Binary, groupe);
             }
             else
             {
@@ -164,46 +213,87 @@ public static class Debloat
         }
     }
 
+    /// <summary>
+    /// Vrai si l'opération figure dans le catalogue. Sert de liste blanche à l'annulation : un
+    /// historique trafiqué ne peut pas faire écrire autre chose que ce que l'appli sait écrire.
+    /// </summary>
+    public static bool EstOperationConnue(RegistryHive ruche, string cle, string nom) =>
+        Donnees.Value.Reglages.SelectMany(r => r.Operations)
+            .Select(op => (Enum.TryParse<RegistryHive>(op.Ruche, out var h) ? h : (RegistryHive)(-1), op.Cle, op.Nom))
+            .Concat(AnciennesOperations)
+            .Any(o => o.Item1 == ruche &&
+                      string.Equals(o.Item2, cle, StringComparison.OrdinalIgnoreCase) &&
+                      string.Equals(o.Item3, nom, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Retirées du catalogue depuis la v0.3, mais encore annulables sur les PC déjà optimisés.</summary>
+    private static readonly (RegistryHive, string, string)[] AnciennesOperations =
+    {
+        (RegistryHive.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions"),
+        (RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\WindowsUpdate\UpdatePolicy\PolicyState", "ExcludeWUDrivers"),
+    };
+
     // ---------- Applis préinstallées ----------
 
     private static string PowerShell => Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
 
-    private static async Task<(int code, string sortie)> ExecuterPowerShellAsync(string script)
+    /// <summary>
+    /// Lance un script PowerShell. Les données (noms de paquets, chemins) ne sont jamais collées
+    /// dans le script : elles passent par des variables d'environnement DPC_*, ce qui rend toute
+    /// injection impossible, y compris avec des apostrophes typographiques.
+    /// </summary>
+    private static async Task<(int code, string sortie)> ExecuterPowerShellAsync(string script,
+        IReadOnlyDictionary<string, string>? parametres = null)
     {
         var complet = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ProgressPreference='SilentlyContinue'; " + script;
         var encode = Convert.ToBase64String(Encoding.Unicode.GetBytes(complet));
         var sortie = new StringBuilder();
+        var verrou = new object();
         var code = await ExecuteurCommande.ExecuterAsync(PowerShell,
             $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encode}",
-            Encoding.UTF8, l => sortie.AppendLine(l), CancellationToken.None);
-        return (code, sortie.ToString());
+            Encoding.UTF8, l => { lock (verrou) sortie.AppendLine(l); }, CancellationToken.None, parametres);
+        lock (verrou) return (code, sortie.ToString());
     }
 
-    private static string Echapper(string texte) => texte.Replace("'", "''");
+    private static string? Texte(JsonElement e, string nom) =>
+        e.TryGetProperty(nom, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
+    private static List<JsonElement> Elements(JsonElement e) => e.ValueKind switch
+    {
+        JsonValueKind.Array => e.EnumerateArray().ToList(),
+        JsonValueKind.Object => new List<JsonElement> { e },
+        _ => new List<JsonElement>(),
+    };
+
+    /// <summary>Applis du catalogue installées pour le compte de la session, avec leur origine.</summary>
     public static async Task<List<AppliInstallee>> ListerApplisInstalleesAsync()
     {
         var (_, json) = await ExecuterPowerShellAsync(
-            "Get-AppxPackage | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework } | " +
-            "Select-Object Name, PackageFullName, InstallLocation | ConvertTo-Json -Compress");
-        var debut = json.IndexOfAny(new[] { '[', '{' });
+            "$a = @(Get-AppxPackage -User $env:DPC_SID | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework } | " +
+            "Select-Object Name, PackageFullName, PackageFamilyName, InstallLocation); " +
+            "$p = @(Get-AppxProvisionedPackage -Online | Select-Object -ExpandProperty DisplayName); " +
+            "@{ Applis = $a; Provisionnees = $p } | ConvertTo-Json -Compress -Depth 4",
+            new Dictionary<string, string> { ["DPC_SID"] = Utilisateur.Sid });
+        var debut = json.IndexOf('{');
         if (debut < 0) return new();
         using var doc = JsonDocument.Parse(json[debut..]);
-        var elements = doc.RootElement.ValueKind == JsonValueKind.Array
-            ? doc.RootElement.EnumerateArray().ToList() : new List<JsonElement> { doc.RootElement };
+        var provisionnees = doc.RootElement.TryGetProperty("Provisionnees", out var p)
+            ? Elements(p).Select(x => x.GetString() ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>();
 
         var catalogue = Donnees.Value.Applis.ToDictionary(a => a.Id, StringComparer.OrdinalIgnoreCase);
         var resultat = new List<AppliInstallee>();
-        foreach (var e in elements)
+        foreach (var e in doc.RootElement.TryGetProperty("Applis", out var applis) ? Elements(applis) : new())
         {
-            var nom = e.GetProperty("Name").GetString() ?? "";
+            var nom = Texte(e, "Name") ?? "";
             if (!catalogue.TryGetValue(nom, out var c)) continue;
             resultat.Add(new AppliInstallee
             {
                 Id = nom,
                 Nom = c.Nom,
-                NomComplet = e.GetProperty("PackageFullName").GetString() ?? "",
-                Emplacement = e.GetProperty("InstallLocation").GetString() ?? "",
+                NomComplet = Texte(e, "PackageFullName") ?? "",
+                Famille = Texte(e, "PackageFamilyName") ?? "",
+                Emplacement = Texte(e, "InstallLocation") ?? "",
+                Preinstallee = provisionnees.Contains(nom),
                 Profil = c.Profil,
                 CeQueCest = c.CeQueCest,
                 SiTuLaRetires = c.SiTuLaRetires,
@@ -212,26 +302,77 @@ public static class Debloat
         return resultat.OrderBy(a => a.Rang).ThenBy(a => a.Nom).ToList();
     }
 
-    /// <summary>Retire l'appli pour l'utilisateur courant seulement : les fichiers restent, d'où la réinstallation possible.</summary>
+    /// <summary>
+    /// Retire l'appli pour le compte de la session seulement. Une appli livrée avec Windows se
+    /// réinstalle hors ligne ; une appli installée depuis le Store se réinstalle depuis le Store.
+    /// </summary>
     public static async Task RetirerAppliAsync(AppliInstallee a)
     {
-        var (code, sortie) = await ExecuterPowerShellAsync($"Remove-AppxPackage -Package '{Echapper(a.NomComplet)}' -ErrorAction Stop");
+        if (Utilisateur.EstAutreCompte)
+            throw new InvalidOperationException(
+                $"L'appli est installée pour {Utilisateur.Nom}, mais DépannagePC tourne avec le compte {Utilisateur.NomCompteExecution}. " +
+                "Windows ne permettrait pas de la réinstaller ensuite : ouvre DépannagePC depuis un compte administrateur de cette personne.");
+        Historique.VerifierDisponible();
+        var (code, sortie) = await ExecuterPowerShellAsync("Remove-AppxPackage -Package $env:DPC_PAQUET -ErrorAction Stop",
+            new Dictionary<string, string> { ["DPC_PAQUET"] = a.NomComplet });
         if (code != 0) throw new InvalidOperationException(sortie.Trim());
         Historique.Ajouter(new Changement
         {
             Module = "Débloat",
             Description = "Appli retirée : " + a.Nom,
             Type = Historique.TypeAppliRetiree,
-            Donnees = { ["appli"] = a.Id, ["manifeste"] = Path.Combine(a.Emplacement, "AppxManifest.xml") }
+            Donnees =
+            {
+                ["appli"] = a.Id,
+                ["famille"] = a.Famille,
+                ["provisionnee"] = a.Preinstallee ? "1" : "0",
+                ["manifeste"] = Path.Combine(a.Emplacement, "AppxManifest.xml"),
+            }
         });
     }
 
-    public static async Task ReinstallerAppliAsync(string manifeste)
+    private static readonly string DossierWindowsApps =
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps");
+
+    /// <summary>
+    /// Réinstalle une appli retirée : depuis ses fichiers s'ils sont encore là, sinon depuis la
+    /// copie livrée avec Windows, sinon en ouvrant sa page dans le Microsoft Store.
+    /// </summary>
+    public static async Task ReinstallerAppliAsync(Changement c)
     {
-        if (!File.Exists(manifeste))
-            throw new InvalidOperationException("Les fichiers de l'appli ont été nettoyés par Windows : réinstalle-la depuis le Microsoft Store.");
-        var (code, sortie) = await ExecuterPowerShellAsync(
-            $"Add-AppxPackage -DisableDevelopmentMode -Register '{Echapper(manifeste)}' -ErrorAction Stop");
-        if (code != 0) throw new InvalidOperationException(sortie.Trim());
+        var appli = c.Donnees.GetValueOrDefault("appli") ?? "";
+        if (!Donnees.Value.Applis.Any(x => x.Id.Equals(appli, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("Appli inconnue du catalogue : annulation refusée par sécurité.");
+        var manifeste = c.Donnees.GetValueOrDefault("manifeste") ?? "";
+        if (!Historique.EstDans(manifeste, DossierWindowsApps) ||
+            !Path.GetFileName(manifeste).Equals("AppxManifest.xml", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Emplacement de l'appli non fiable : annulation refusée par sécurité.");
+
+        var script =
+            "$m = $env:DPC_MANIFESTE; " +
+            "if (-not (Test-Path -LiteralPath $m)) { " +
+            "  $p = Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq $env:DPC_APPLI } | Select-Object -First 1; " +
+            "  if ($p) { $m = $p.InstallLocation -replace '%SYSTEMDRIVE%', $env:SystemDrive; " +
+            "    if ((Split-Path $m -Leaf) -ne 'AppxManifest.xml') { $m = Join-Path $m 'AppxManifest.xml' } } " +
+            "}; " +
+            "if (-not (Test-Path -LiteralPath $m)) { Write-Output 'DPC_ABSENT'; exit 3 }; " +
+            "Add-AppxPackage -DisableDevelopmentMode -Register $m -ErrorAction Stop";
+        var (code, sortie) = await ExecuterPowerShellAsync(script, new Dictionary<string, string>
+        {
+            ["DPC_MANIFESTE"] = manifeste,
+            ["DPC_APPLI"] = appli,
+        });
+        if (code == 0) return;
+
+        var famille = c.Donnees.GetValueOrDefault("famille");
+        if (code == 3 && !string.IsNullOrEmpty(famille) && famille.All(ch => char.IsLetterOrDigit(ch) || ch is '.' or '_' or '-'))
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                "ms-windows-store://pdp/?PFN=" + famille) { UseShellExecute = true });
+            throw new InvalidOperationException("Windows a nettoyé les fichiers de l'appli : sa page du Microsoft Store vient de s'ouvrir, clique sur « Installer ».");
+        }
+        throw new InvalidOperationException(code == 3
+            ? "Windows a nettoyé les fichiers de l'appli : réinstalle-la depuis le Microsoft Store."
+            : sortie.Trim());
     }
 }

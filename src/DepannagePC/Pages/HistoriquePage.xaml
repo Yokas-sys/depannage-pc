@@ -5,9 +5,11 @@
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Historique et annulation"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
                Text="Tous les changements faits par DépannagePC sur ce PC, même après un redémarrage. Sélectionne une ligne pour l'annuler, ou annule tout pour revenir à l'état d'origine."/>
-    <WrapPanel DockPanel.Dock="Top">
+    <TextBlock DockPanel.Dock="Top" x:Name="Alerte" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,10"
+               Foreground="#FCA5A5" FontWeight="SemiBold"/>
+    <WrapPanel DockPanel.Dock="Top" x:Name="Boutons">
       <Button Content="Annuler la sélection" Click="Annuler_Click" ToolTip="Remet le réglage tel qu'il était avant DépannagePC. Un réglage en plusieurs étapes est annulé en entier."/>
-      <Button Content="Tout annuler" Background="#B91C1C" Click="ToutAnnuler_Click" ToolTip="Remet tous les réglages faits par DépannagePC sur ce PC dans leur état d'origine, du plus récent au plus ancien."/>
+      <Button Content="Tout annuler" Background="#B91C1C" Click="ToutAnnuler_Click" ToolTip="Remet tous les réglages faits par DépannagePC sur ce PC dans leur état d'origine, du plus récent au plus ancien. Si une valeur a été changée depuis, DépannagePC te demande avant de l'écraser."/>
       <Button Content="Ouvrir le journal détaillé" Background="#4B5563" Click="Journal_Click"/>
     </WrapPanel>
     <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"

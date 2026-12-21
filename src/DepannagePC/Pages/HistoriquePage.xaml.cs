@@ -14,31 +14,76 @@ public partial class HistoriquePage : UserControl
         Historique.Modifie += () => Dispatcher.BeginInvoke(Recharger);
     }
 
-    public void Recharger() =>
+    public void Recharger()
+    {
         Grille.ItemsSource = Historique.Lire().OrderByDescending(c => c.Date).ToList();
+        Alerte.Text = Historique.Probleme ?? "";
+        Alerte.Visibility = Historique.Probleme is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private async Task ExecuterAsync(Func<Task> action)
+    {
+        Boutons.IsEnabled = false;
+        try
+        {
+            if (!await Operations.EssayerAsync(action)) MessageBox.Show(Operations.MessageOccupe);
+        }
+        finally
+        {
+            Boutons.IsEnabled = true;
+            Recharger();
+        }
+    }
 
     private async void Annuler_Click(object s, RoutedEventArgs e)
     {
         var selection = Grille.SelectedItems.OfType<Changement>().Where(c => !c.Annule)
             .OrderByDescending(c => c.Date).ToList();
-        foreach (var c in selection)
+        await ExecuterAsync(async () =>
         {
-            try { await Historique.AnnulerGroupeAsync(c.Id); }
-            catch (Exception ex) { MessageBox.Show($"{c.Description} : {ex.Message}", "Annulation impossible"); }
-        }
-        Recharger();
+            foreach (var c in selection)
+            {
+                try { await Historique.AnnulerGroupeAsync(c.Id); }
+                catch (ConflitAnnulationException ex)
+                {
+                    if (DemanderForcage(ex.Message))
+                    {
+                        try { await Historique.AnnulerGroupeAsync(c.Id, forcer: true); }
+                        catch (Exception ex2) { MessageBox.Show($"{c.Description} : {ex2.Message}", "Annulation impossible"); }
+                    }
+                }
+                catch (Exception ex) { MessageBox.Show($"{c.Description} :\n{ex.Message}", "Annulation impossible"); }
+            }
+        });
     }
+
+    private static bool DemanderForcage(string detail) =>
+        MessageBox.Show(detail + "\n\nRemettre quand même la valeur d'origine ? Cela écrase le changement fait depuis.",
+            "Valeur modifiée depuis", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
     private async void ToutAnnuler_Click(object s, RoutedEventArgs e)
     {
         var actifs = Historique.Lire().Count(c => !c.Annule);
-        if (actifs == 0) { MessageBox.Show("Rien à annuler."); return; }
+        if (actifs == 0) { MessageBox.Show(Historique.Probleme ?? "Rien à annuler."); return; }
         if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ?",
                 "Tout annuler", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
-        var erreurs = await Historique.AnnulerToutAsync();
-        Recharger();
-        MessageBox.Show(erreurs.Count == 0 ? "Tout a été annulé. Un redémarrage peut être nécessaire pour certains réglages."
-            : "Certaines annulations ont échoué :\n" + string.Join("\n", erreurs), "Tout annuler");
+        await ExecuterAsync(async () =>
+        {
+            var resultat = await Historique.AnnulerToutAsync();
+            if (resultat.Conflits.Count > 0 && DemanderForcage(
+                    $"{resultat.Conflits.Count} réglage(s) ont été modifiés depuis par Windows, toi ou un autre réglage :\n" +
+                    string.Join("\n", resultat.Conflits.Select(c => "• " + c.Description).Distinct().Take(15))))
+            {
+                foreach (var c in resultat.Conflits)
+                {
+                    try { await Historique.AnnulerAsync(c.Id, forcer: true); }
+                    catch (Exception ex) { resultat.Erreurs.Add($"{c.Description} : {ex.Message}"); }
+                }
+            }
+            MessageBox.Show(resultat.Erreurs.Count == 0
+                    ? "Annulation terminée. Un redémarrage peut être nécessaire pour certains réglages."
+                    : "Certaines annulations ont échoué :\n" + string.Join("\n", resultat.Erreurs), "Tout annuler");
+        });
     }
 
     private void Journal_Click(object s, RoutedEventArgs e) =>

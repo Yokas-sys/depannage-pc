@@ -18,23 +18,28 @@ public partial class RepairPage : UserControl
 
     public RepairPage() => InitializeComponent();
 
-    private record Etape(string Titre, string Fichier, string Arguments, Encoding Encodage);
+    /// <summary>
+    /// <paramref name="Interruptible"/> = faux pour les étapes qui réparent : couper DISM en pleine
+    /// écriture peut laisser la réserve de composants dans un état pire qu'avant.
+    /// </summary>
+    private record Etape(string Titre, string Fichier, string Arguments, Encoding Encodage, bool Interruptible);
 
-    private static Etape EtapeDism(string titre, string option) =>
-        new(titre, Dism, $"/Online /Cleanup-Image /{option}", ExecuteurCommande.EncodageOem);
+    private static Etape EtapeDism(string titre, string option, bool interruptible) =>
+        new(titre, Dism, $"/Online /Cleanup-Image /{option}", ExecuteurCommande.EncodageOem, interruptible);
 
-    // SFC écrit en UTF-16 quand sa sortie est redirigée.
-    private static Etape EtapeSfc() => new("SFC /scannow", Sfc, "/scannow", Encoding.Unicode);
+    // SFC écrit en UTF-16 quand sa sortie est redirigée. L'arrêter ne stoppe pas la réparation
+    // menée par Windows en coulisses : on ne propose donc pas de l'annuler.
+    private static Etape EtapeSfc() => new("SFC /scannow", Sfc, "/scannow", Encoding.Unicode, false);
 
-    private void CheckHealth_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM CheckHealth", "CheckHealth"));
-    private void ScanHealth_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM ScanHealth", "ScanHealth"));
-    private void RestoreHealth_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM RestoreHealth", "RestoreHealth"));
+    private void CheckHealth_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM CheckHealth", "CheckHealth", true));
+    private void ScanHealth_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM ScanHealth", "ScanHealth", true));
+    private void RestoreHealth_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM RestoreHealth", "RestoreHealth", false));
     private void Sfc_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeSfc());
-    private void Composants_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM StartComponentCleanup", "StartComponentCleanup"));
+    private void Composants_Click(object s, RoutedEventArgs e) => _ = LancerAsync(EtapeDism("DISM StartComponentCleanup", "StartComponentCleanup", false));
 
     private void ToutReparer_Click(object s, RoutedEventArgs e) => _ = LancerAsync(
-        EtapeDism("DISM CheckHealth", "CheckHealth"),
-        EtapeDism("DISM RestoreHealth", "RestoreHealth"),
+        EtapeDism("DISM CheckHealth", "CheckHealth", true),
+        EtapeDism("DISM RestoreHealth", "RestoreHealth", false),
         EtapeSfc());
 
     private void Annuler_Click(object s, RoutedEventArgs e) => _annulation?.Cancel();
@@ -53,7 +58,9 @@ public partial class RepairPage : UserControl
             for (var i = 0; i < etapes.Length; i++)
             {
                 var etape = etapes[i];
-                Statut.Text = $"Étape {i + 1}/{etapes.Length} : {etape.Titre} en cours...";
+                Statut.Text = $"Étape {i + 1}/{etapes.Length} : {etape.Titre} en cours..." +
+                              (etape.Interruptible ? "" : " Cette étape répare Windows : elle ne peut pas être interrompue, laisse le PC allumé.");
+                BoutonAnnuler.IsEnabled = etape.Interruptible;
                 Ajouter($"===== {etape.Titre} =====");
                 var code = await ExecuteurCommande.ExecuterAsync(etape.Fichier, etape.Arguments, etape.Encodage,
                     ligne => Dispatcher.BeginInvoke(() => Ajouter(ligne)), _annulation.Token);
@@ -95,7 +102,7 @@ public partial class RepairPage : UserControl
     {
         try
         {
-            var fichier = Path.Combine(Journal.Dossier, $"{Environment.MachineName}_reparation_{DateTime.Now:yyyy-MM-dd_HH-mm}.txt");
+            var fichier = Path.Combine(Journal.Dossier, $"{Environment.MachineName}_reparation_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.txt");
             File.WriteAllText(fichier, Sortie.Text);
             Journal.Ecrire("Sortie de réparation enregistrée : " + fichier);
         }

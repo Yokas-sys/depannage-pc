@@ -1,5 +1,5 @@
 import json, sys
-regs=json.load(open('/tmp/conv/regs.json'))
+regs=json.load(open(sys.argv[2] if len(sys.argv)>2 else 'regs.json'))
 ORDRE=["Minimum","Recommande","Agressif","Total",""]
 # id, categorie, nom, ce que ça fait, ce que ça change pour toi, risque, profil
 C=[
@@ -12,7 +12,7 @@ C=[
 ("Disable_Settings_365_Ads","Publicité","Retirer les pubs Microsoft 365 des Paramètres",
  "Masque les encarts qui poussent à s'abonner à Microsoft 365 sur la page d'accueil des Paramètres.","Aucun, si ce n'est moins de pub.","Faible","Minimum"),
 ("Disable_Telemetry","Confidentialité","Réduire la télémétrie et la publicité ciblée",
- "Envoie à Microsoft le minimum de données de diagnostic, coupe l'identifiant publicitaire, l'historique d'activité, le suivi des applis lancées et le service de rapport d'erreurs.",
+ "Envoie à Microsoft le minimum de données de diagnostic, coupe l'identifiant publicitaire, l'historique d'activité, et l'envoi des données de diagnostic en arrière-plan.",
  "Rien ne change dans ton usage. Windows peut afficher « Certains paramètres sont gérés par votre organisation » sur la page Confidentialité : c'est la trace de ce réglage, pas un piratage.","Faible","Minimum"),
 ("Disable_Update_ASAP","Windows Update","Ne pas recevoir les nouveautés en avant-première",
  "Windows n'installe plus les nouvelles fonctions dès leur sortie, souvent moins testées.","Les mises à jour de sécurité continuent normalement. Les nouveautés arrivent un peu plus tard, une fois stabilisées.","Faible","Minimum"),
@@ -57,14 +57,14 @@ C=[
 ("Disable_Transparency","Apparence","Désactiver la transparence","Remplace les effets de flou et de transparence par des couleurs pleines.","Interface un peu plus fluide sur les PC modestes, look plus plat.","Faible","Agressif"),
 # ---------- Total ----------
 ("Disable_Game_Bar_Integration","Jeux","Désactiver la Xbox Game Bar","Coupe la Game Bar (Win+G) et ses fenêtres surgissantes.","Plus de superposition Xbox en jeu ni de capture avec Win+G.","Moyen","Agressif"),
-("Disable_Animations","Apparence","Désactiver les animations","Coupe les animations d'ouverture, de fermeture et de défilement.","Interface plus vive mais plus sèche. Modifie aussi quelques effets visuels liés.","Faible","Agressif"),
+("Disable_Animations","Apparence","Désactiver les animations","Coupe les animations des menus, des listes et des info-bulles.","Interface plus vive mais plus sèche. Tes autres préférences visuelles ne bougent pas. Pris en compte à la prochaine ouverture de session.","Faible","Agressif"),
 ("Disable_Location_Services","Confidentialité","Désactiver la localisation","Coupe la localisation pour Windows et toutes les applis.","La météo locale, les cartes et « Localiser mon appareil » ne fonctionnent plus.","Moyen","Total"),
 ("Disable_Find_My_Device","Confidentialité","Désactiver « Localiser mon appareil »","Le PC n'envoie plus sa position à ton compte Microsoft.","Tu ne pourras plus retrouver le PC en cas de perte ou de vol.","Moyen","Total"),
 ("Disable_Bitlocker_Auto_Encryption","Système","Empêcher le chiffrement automatique BitLocker","Windows ne chiffre plus le disque tout seul lors d'une réinstallation.",
  "Ne déchiffre pas un disque déjà chiffré. Sans chiffrement, un voleur peut lire le disque.","Moyen","Total"),
 ("Disable_Driver_Updates","Windows Update","Bloquer les pilotes via Windows Update","Windows Update n'installe plus de pilotes.",
  "Utile seulement si un pilote récent pose problème. Sinon tu devras mettre à jour tes pilotes toi-même.","Élevé","Total"),
-("Disable_Enhance_Pointer_Precision","Confort","Désactiver l'accélération de la souris","La souris se déplace exactement selon ton geste, quelle que soit la vitesse.","Apprécié en jeu ; il faut parfois augmenter la vitesse du pointeur.","Faible","Agressif"),
+("Disable_Enhance_Pointer_Precision","Confort","Désactiver l'accélération de la souris","La souris se déplace exactement selon ton geste, quelle que soit la vitesse.","Apprécié en jeu ; il faut parfois augmenter la vitesse du pointeur. Pris en compte à la prochaine ouverture de session.","Faible","Agressif"),
 # ---------- À la carte (goûts personnels, hors profils) ----------
 ("Disable_Show_More_Options_Context_Menu","Personnalisation","Clic droit complet (style Windows 10)","Affiche directement le menu du clic droit complet, sans « Afficher plus d'options ».","Le menu redevient celui de Windows 10. Nécessite de redémarrer l'Explorateur.","Faible",""),
 ("Align_Taskbar_Left","Personnalisation","Aligner la barre des tâches à gauche","Place le bouton Démarrer et les icônes à gauche, comme avant.","Seulement l'apparence change.","Faible",""),
@@ -114,6 +114,57 @@ add("Agressif","grandpublic",[("4DF9E0F8.Netflix","Netflix"),("SpotifyAB.Spotify
 add("Agressif","utilitaire",[("Microsoft.BingWeather","Météo"),("Microsoft.WindowsMaps","Cartes"),("Microsoft.ZuneVideo","Films et TV"),("Microsoft.Todos","To Do"),("Microsoft.MicrosoftJournal","Journal"),("Microsoft.PowerAutomateDesktop","Power Automate"),("Microsoft.windowscommunicationsapps","Courrier et Calendrier (ancien)"),("Microsoft.People","Contacts"),("Microsoft.OutlookForWindows","Outlook (nouveau)"),("Microsoft.YourPhone","Lien avec Windows (téléphone)"),("MicrosoftWindows.CrossDevice","Expérience multi-appareils"),("Microsoft.GamingApp","Xbox"),("Microsoft.XboxGameOverlay","Xbox Game Bar (ancien)"),("Microsoft.XboxGamingOverlay","Xbox Game Bar"),("Microsoft.BingSearch","Recherche Bing"),("MicrosoftCorporationII.Windows365","Windows 365"),("Microsoft.Whiteboard","Whiteboard"),("Microsoft.StartExperiencesApp","Suggestions du menu Démarrer"),("Microsoft.M365Companions","Compagnons Microsoft 365")])
 add("Agressif","constructeur",[("AD2F1837.HPJumpStarts","HP JumpStart"),("AD2F1837.HPWelcome","HP Welcome"),("AD2F1837.HPConnectedMusic","HP Connected Music"),("AD2F1837.HPConnectedPhotopoweredbySnapfish","HP Connected Photo"),("AcerIncorporated.AcerRegistration","Acer Registration"),("DellInc.DellDigitalDelivery","Dell Digital Delivery"),("SAMSUNGELECTRONICSCO.LTD.SamsungWelcome","Samsung Welcome"),("LGElectronics.LGMonitorApp","LG Monitor App")])
 add("Total","outil",[("Microsoft.MicrosoftStickyNotes","Pense-bêtes"),("Microsoft.WindowsAlarms","Horloge et alarmes"),("Microsoft.WindowsSoundRecorder","Enregistreur audio"),("Microsoft.Office.OneNote","OneNote"),("MSTeams","Teams (peut servir au travail)"),("MicrosoftCorporationII.MicrosoftFamily","Contrôle parental (Family)"),("AD2F1837.HPAIExperienceCenter","HP AI Experience Center")])
+
+# ---------- Corrections DépannagePC (revue de sécurité et de fiabilité) ----------
+R={r["Id"]:r for r in out}
+def extraire(src, pred):
+    pris=[o for o in R[src]["Operations"] if pred(o)]
+    R[src]["Operations"]=[o for o in R[src]["Operations"] if not pred(o)]
+    assert pris, src
+    return pris
+def nouveau(i,cat,nom,fait,change,risque,profil,ops):
+    r={"Id":i,"Categorie":cat,"Nom":nom,"CeQueCaFait":fait,"CeQueCaChange":change,"Risque":risque,"Profil":profil,"Operations":ops}
+    out.append(r); R[i]=r
+# La télémétrie ne doit pas casser la dictée, l'historique Win+R ni les rapports de plantage.
+nouveau("Disable_Online_Speech","Confidentialité","Couper la reconnaissance vocale en ligne",
+ "N'envoie plus ta voix aux serveurs de Microsoft.",
+ "La dictée (Win+H) et l'accès vocal ne fonctionnent plus. À ne cocher que si tu ne parles jamais à ton PC.","Moyen","",
+ extraire("Disable_Telemetry", lambda o: o["Nom"] in ("HasAccepted","AcceptedPrivacyPolicy")))
+nouveau("Disable_Start_Tracking","Confidentialité","Ne plus mémoriser les programmes lancés",
+ "Windows arrête de noter les programmes que tu ouvres.",
+ "La liste « Les plus utilisées » du menu Démarrer et l'historique de Win+R se vident.","Faible","",
+ extraire("Disable_Telemetry", lambda o: o["Nom"]=="Start_TrackProgs"))
+nouveau("Disable_Error_Reporting","Confidentialité","Désactiver les rapports de plantage",
+ "Coupe le service qui enregistre et envoie les rapports quand une appli plante.",
+ "Microsoft ne reçoit plus tes plantages, et il devient plus difficile d'en trouver la cause en cas de souci.","Moyen","Total",
+ extraire("Disable_Telemetry", lambda o: "WerSvc" in o["Cle"]))
+# AUOptions=4 impose une planification d'installation : seul « pas de redémarrage auto » est voulu.
+extraire("Prevent_Auto_Reboot", lambda o: o["Nom"]=="AUOptions")
+# Clé d'état réécrite par Windows : l'écrire ne sert à rien.
+extraire("Disable_Driver_Updates", lambda o: "PolicyState" in o["Cle"])
+# Drapeau interne non documenté : pas dans un profil.
+R["Disable_Start_WebView2"]["Profil"]=""
+R["Disable_Start_WebView2"]["CeQueCaChange"]="Moins de mémoire utilisée. Réglage interne non documenté de Windows : une future mise à jour peut le rendre inutile ou changer l'apparence de la recherche."
+# Peut empêcher l'installation complète de pilotes de périphériques.
+R["Disable_Device_Auto_App_Download"].update(Profil="Total",
+ CeQueCaChange="Certains périphériques (imprimantes, souris, casques) peuvent ne plus s'installer complètement : leur logiciel devra être installé à la main depuis le site du fabricant.")
+R["Disable_Location_Services"]["CeQueCaChange"]="La météo locale, les cartes, « Localiser mon appareil », le fuseau horaire automatique et l'horaire automatique de l'éclairage nocturne ne fonctionnent plus."
+R["Disable_Edge_AI_Features"]["CeQueCaChange"]="Edge affiche « géré par votre organisation ». La barre latérale d'Edge disparaît en entier, pas seulement Copilot."
+# Animations : ne changer que les bits d'animation, pas tout le masque de préférences.
+R["Disable_Animations"]["Operations"]=[{"Action":"Bits","Ruche":"CurrentUser","Cle":"Control Panel\\Desktop","Nom":"UserPreferencesMask",
+ "Type":"Binary","Masque":"0E0C000002000000","Valeur":"0000000000000000"}]
+for r in out:
+    for o in r["Operations"]:
+        if o.get("Type")=="String" and "%" in o.get("Valeur",""): o["Type"]="ExpandString"
+        # Un service absent ne doit pas être créé de toutes pièces.
+        if o["Cle"].upper().startswith("SYSTEM\\CURRENTCONTROLSET\\SERVICES\\"): o["SiCleExiste"]=True
+out.sort(key=lambda r: ORDRE.index(r["Profil"]))
+# Applis : rien dont un joueur, un travailleur ou un utilisateur de Windows 10 a besoin dans les profils courants.
+DEPLACER={"Microsoft.GamingApp":"Total","Microsoft.XboxGameOverlay":"Total","Microsoft.XboxGamingOverlay":"Total",
+ "Microsoft.ZuneVideo":"Total","Microsoft.OutlookForWindows":"Total","Microsoft.YourPhone":"Total",
+ "DellInc.DellDigitalDelivery":"Total","Clipchamp.Clipchamp":"Recommande","Microsoft.MicrosoftSolitaireCollection":"Recommande"}
+A=[(i,n,g,DEPLACER.get(i,p)) for i,n,g,p in A]
+A.sort(key=lambda a: ORDRE.index(a[3]))
 apps=[{"Id":i,"Nom":n,"Profil":p,"CeQueCest":G[g][0],"SiTuLaRetires":G[g][1]} for i,n,g,p in A]
 json.dump({"Source":"Réglages adaptés de Win11Debloat (github.com/Raphire/Win11Debloat, licence MIT), classés par DépannagePC",
   "Profils":[
@@ -124,10 +175,10 @@ json.dump({"Source":"Réglages adaptés de Win11Debloat (github.com/Raphire/Win1
     "CeQueCaFait":"Minimum + coupe l'IA intrusive (Copilot, Recall), la recherche Bing, les widgets, Edge en arrière-plan et les redémarrages surprise. Active le vrai arrêt du PC et accélère le démarrage.",
     "CeQueTuRemarqueras":"Un PC plus rapide et plus calme. Edge et Windows peuvent afficher « géré par votre organisation » : c'est normal."},
    {"Id":"Agressif","Nom":"Agressif","PourQui":"Joueurs et PC modestes qui veulent chaque goutte de performance.",
-    "CeQueCaFait":"Recommandé + coupe transparence, animations, Xbox Game Bar et enregistrement de jeu, l'IA des applis, les logiciels constructeurs automatiques, et retire les applis grand public (streaming, réseaux sociaux, météo, cartes...).",
+    "CeQueCaFait":"Recommandé + coupe transparence, animations, Xbox Game Bar et enregistrement de jeu, l'IA des applis, et propose de retirer les applis grand public (streaming, réseaux sociaux, météo, cartes...). L'appli Xbox et le Game Pass restent.",
     "CeQueTuRemarqueras":"Une interface plus sèche et quelques applis secondaires en moins. Tout l'essentiel reste."},
    {"Id":"Total","Nom":"Total","PourQui":"Poste dédié au calcul ou à la recherche, qui doit avoir le moins de parasites possible.",
-    "CeQueCaFait":"Agressif + coupe la localisation, « Localiser mon appareil », le chiffrement automatique et les pilotes via Windows Update, et retire les petits outils (pense-bêtes, alarmes, OneNote, Teams).",
+    "CeQueCaFait":"Agressif + coupe la localisation, « Localiser mon appareil », le chiffrement automatique, les pilotes via Windows Update, les logiciels constructeurs automatiques et les rapports de plantage, et retire Xbox, Outlook, Lien avec Windows et les petits outils (pense-bêtes, alarmes, OneNote, Teams).",
     "CeQueTuRemarqueras":"Certaines fonctions disparaissent vraiment. À réserver aux connaisseurs qui savent mettre à jour leurs pilotes."}],
   "Reglages":out,"Applis":apps},open(sys.argv[1],'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 from collections import Counter

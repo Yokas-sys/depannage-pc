@@ -64,7 +64,8 @@ public static class Diagnostic
             Nom: d["FriendlyName"]?.ToString() ?? "Disque",
             Sante: Convert.ToInt32(d["HealthStatus"] ?? 0))).ToList();
         if (disques.Count == 0) return null;
-        var malades = disques.Where(d => d.Sante != 0).ToList();
+        // 0 = sain, 1 = avertissement, 2 = défaillant, 5 = inconnu (fréquent sur USB et disques virtuels).
+        var malades = disques.Where(d => d.Sante is 1 or 2).ToList();
         if (malades.Any(d => d.Sante == 2))
             return new(Niveau.Probleme, "Un disque est en mauvaise santé",
                 string.Join(", ", malades.Select(d => d.Nom)) + " : sauvegarde les données dès maintenant et prévois son remplacement.");
@@ -104,7 +105,8 @@ public static class Diagnostic
         var duree = TimeSpan.FromMilliseconds(Environment.TickCount64);
         var texte = duree.TotalDays >= 1 ? $"{duree.TotalDays:0} jour(s)" : $"{duree.TotalHours:0} heure(s)";
         return duree.TotalDays > 7
-            ? new(Niveau.Attention, "PC allumé depuis longtemps", $"Pas de redémarrage depuis {texte}. Un redémarrage libère la mémoire et termine les mises à jour.")
+            ? new(Niveau.Attention, "Pas de vrai redémarrage depuis longtemps",
+                $"Windows tourne sans interruption depuis {texte}. Avec le démarrage rapide, « Arrêter » ne remet pas Windows à zéro : utilise « Redémarrer » de temps en temps pour libérer la mémoire et terminer les mises à jour.")
             : new(Niveau.Ok, "Redémarré récemment", $"Allumé depuis {texte}.");
     }
 
@@ -171,7 +173,7 @@ public static class Diagnostic
             return Capteurs.PawnIoInstalle ? null
                 : new(Niveau.Attention, "Température du processeur illisible", "Installe le pilote PawnIO pour la lire (voir l'écran Températures).", "Voir", "dashboard");
         if (cpu >= 90)
-            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C au repos : poussière, pâte thermique ou ventilateur à vérifier.", "Voir", "dashboard");
+            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C : si le PC ne fait rien de lourd en ce moment, vérifie la poussière, la pâte thermique et le ventilateur.", "Voir", "dashboard");
         if (cpu >= 75)
             return new(Niveau.Attention, "Processeur chaud", $"{cpu:0} °C : surveille la ventilation.", "Voir", "dashboard");
         return new(Niveau.Ok, "Température normale", $"Processeur à {cpu:0} °C.", "Voir", "dashboard");
@@ -182,13 +184,19 @@ public static class Diagnostic
         using var recherche = new ManagementObjectSearcher("SELECT TotalVisibleMemorySize, FreePhysicalMemory FROM Win32_OperatingSystem");
         var os = recherche.Get().Cast<ManagementObject>().First();
         var totalGo = Convert.ToDouble(os["TotalVisibleMemorySize"]) / 1024 / 1024;
+        // Mémoire réellement installée : la carte graphique intégrée en réserve une partie, ce qui
+        // ferait passer un PC de 8 Go pour un PC de 7 Go.
+        var installeGo = GetPhysicallyInstalledSystemMemory(out var ko) ? ko / 1024.0 / 1024 : totalGo;
         var libreGo = Convert.ToDouble(os["FreePhysicalMemory"]) / 1024 / 1024;
         var utilise = 100 * (1 - libreGo / totalGo);
-        var detail = $"{totalGo:0} Go au total, {utilise:0} % utilisés.";
-        if (totalGo < 7.5)
+        var detail = $"{installeGo:0} Go installés, {utilise:0} % utilisés.";
+        if (installeGo < 7.5)
             return new(Niveau.Attention, "Peu de mémoire vive", detail + " Avec moins de 8 Go, Windows 11 est souvent lent.");
         return utilise > 90
             ? new(Niveau.Attention, "Mémoire presque pleine", detail + " Ferme des programmes ou redémarre.")
             : new(Niveau.Ok, "Mémoire vive suffisante", detail);
     }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool GetPhysicallyInstalledSystemMemory(out long totalKo);
 }

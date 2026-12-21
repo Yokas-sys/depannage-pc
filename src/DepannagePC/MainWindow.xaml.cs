@@ -12,8 +12,17 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        InfoMachine.Text = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
+        InfoMachine.Text = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}\nCompte visé : {Utilisateur.Nom}";
         Menu.SelectedIndex = 0;
+        Loaded += (_, _) =>
+        {
+            if (Utilisateur.EstAutreCompte)
+                MessageBox.Show(
+                    $"La session ouverte est celle de {Utilisateur.Nom}, mais DépannagePC a été lancé avec le compte {Utilisateur.NomCompteExecution}.\n\n" +
+                    $"Les réglages et le démarrage s'appliquent bien à {Utilisateur.Nom}. Le retrait d'applis est désactivé, " +
+                    "car Windows ne permettrait pas de les réinstaller depuis ce compte.",
+                    "Compte de la session", MessageBoxButton.OK, MessageBoxImage.Information);
+        };
     }
 
     private void Menu_SelectionChanged(object sender, SelectionChangedEventArgs e)

@@ -18,9 +18,9 @@ public partial class StartupPage : UserControl
         catch (Exception ex) { MessageBox.Show("Lecture impossible : " + ex.Message); }
     }
 
-    private void Changer(bool activer) => Appliquer(Grille.SelectedItems.OfType<EntreeDemarrage>().ToList(), activer);
+    private async void Changer(bool activer) => await AppliquerAsync(Grille.SelectedItems.OfType<EntreeDemarrage>().ToList(), activer);
 
-    private void Appliquer(List<EntreeDemarrage> selection, bool activer)
+    private async Task AppliquerAsync(List<EntreeDemarrage> selection, bool activer)
     {
         if (selection.Count == 0) return;
         var proteges = selection.Where(e => !e.Modifiable).ToList();
@@ -29,15 +29,22 @@ public partial class StartupPage : UserControl
             MessageBox.Show("Ignorés car protégés : " + string.Join(", ", proteges.Select(p => p.Nom)), "Programmes protégés");
             selection = selection.Except(proteges).ToList();
         }
-        foreach (var entree in selection)
+        var erreurs = new List<string>();
+        var lance = await Operations.EssayerAsync(() =>
         {
-            try { Demarrage.DefinirEtat(entree, activer); }
-            catch (Exception ex) { MessageBox.Show($"« {entree.Nom} » : {ex.Message}"); }
-        }
+            foreach (var entree in selection)
+            {
+                try { Demarrage.DefinirEtat(entree, activer); }
+                catch (Exception ex) { erreurs.Add($"« {entree.Nom} » : {ex.Message}"); }
+            }
+            return Task.CompletedTask;
+        });
+        if (!lance) MessageBox.Show(Operations.MessageOccupe);
+        if (erreurs.Count > 0) MessageBox.Show(string.Join("\n", erreurs), "Certains changements ont échoué");
         Actualiser();
     }
 
-    private void DesactiverRecommandes_Click(object s, RoutedEventArgs e)
+    private async void DesactiverRecommandes_Click(object s, RoutedEventArgs e)
     {
         var cibles = (Grille.ItemsSource as IEnumerable<EntreeDemarrage> ?? Enumerable.Empty<EntreeDemarrage>())
             .Where(x => x.Active && x.Classement == Classement.Recommande).ToList();
@@ -45,7 +52,7 @@ public partial class StartupPage : UserControl
         var ok = MessageBox.Show("Désactiver au démarrage :\n\n" + string.Join("\n", cibles.Select(c => "• " + c.Nom)) +
             "\n\nCes programmes restent installés et utilisables. Tu peux tout annuler depuis l'Historique.",
             "Confirmer", MessageBoxButton.OKCancel, MessageBoxImage.Question);
-        if (ok == MessageBoxResult.OK) Appliquer(cibles, false);
+        if (ok == MessageBoxResult.OK) await AppliquerAsync(cibles, false);
     }
 
     private void Desactiver_Click(object s, RoutedEventArgs e) => Changer(false);

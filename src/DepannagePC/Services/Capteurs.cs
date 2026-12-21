@@ -49,9 +49,9 @@ public sealed class Capteurs : IDisposable
     {
         lock (_verrou)
         {
-        if (_ouvert) return;
-        _ordinateur.Open();
-        _ouvert = true;
+            if (_ouvert) return;
+            _ordinateur.Open();
+            _ouvert = true;
         }
         Journal.Ecrire("Capteurs initialisés : " + string.Join(", ", _ordinateur.Hardware.Select(h => h.Name)));
     }
@@ -83,7 +83,10 @@ public sealed class Capteurs : IDisposable
 
     public void Dispose()
     {
-        if (_ouvert) _ordinateur.Close();
-        _ouvert = false;
+        lock (_verrou)
+        {
+            if (_ouvert) _ordinateur.Close();
+            _ouvert = false;
+        }
     }
 }

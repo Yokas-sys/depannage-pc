@@ -40,13 +40,14 @@ public static class Demarrage
     public static List<EntreeDemarrage> Lister()
     {
         var liste = new List<EntreeDemarrage>();
-        LireRegistre(liste, RegistryHive.CurrentUser, Run, "Registre (utilisateur)", Approuve + "Run");
+        // Le compte de la session, même si l'appli a été élevée avec un autre compte admin.
+        var sid = Utilisateur.Sid + "\\";
+        LireRegistre(liste, RegistryHive.Users, sid + Run, "Registre (utilisateur)", sid + Approuve + "Run");
         LireRegistre(liste, RegistryHive.LocalMachine, Run, "Registre (tous, 64 bits)", Approuve + "Run");
         LireRegistre(liste, RegistryHive.LocalMachine, Run32, "Registre (tous, 32 bits)", Approuve + "Run32");
-        LireDossier(liste, Environment.GetFolderPath(Environment.SpecialFolder.Startup),
-            "Dossier Démarrage (utilisateur)", RegistryHive.CurrentUser);
+        LireDossier(liste, Utilisateur.DossierDemarrage(), "Dossier Démarrage (utilisateur)", RegistryHive.Users, sid);
         LireDossier(liste, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup),
-            "Dossier Démarrage (tous)", RegistryHive.LocalMachine);
+            "Dossier Démarrage (tous)", RegistryHive.LocalMachine, "");
         foreach (var e in liste) e.Classement = Classer(e);
         return liste.OrderBy(e => e.Classement == Classement.Recommande ? 0 : 1)
             .ThenBy(e => e.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -75,7 +76,7 @@ public static class Demarrage
         }
     }
 
-    private static void LireDossier(List<EntreeDemarrage> liste, string dossier, string emplacement, RegistryHive ruche)
+    private static void LireDossier(List<EntreeDemarrage> liste, string dossier, string emplacement, RegistryHive ruche, string prefixe)
     {
         if (string.IsNullOrEmpty(dossier) || !Directory.Exists(dossier)) return;
         foreach (var fichier in Directory.EnumerateFiles(dossier))
@@ -87,9 +88,9 @@ public static class Demarrage
                 Nom = Path.GetFileNameWithoutExtension(fichier),
                 Commande = fichier,
                 Emplacement = emplacement,
-                Active = EstActive(ruche, Approuve + "StartupFolder", nomFichier),
+                Active = EstActive(ruche, prefixe + Approuve + "StartupFolder", nomFichier),
                 RucheApprouve = ruche,
-                CleApprouve = Approuve + "StartupFolder",
+                CleApprouve = prefixe + Approuve + "StartupFolder",
                 NomApprouve = nomFichier,
             });
         }
@@ -126,14 +127,18 @@ public static class Demarrage
         entree.Active = activer;
     }
 
+    /// <summary>Vrai pour les seules clés que l'écran Démarrage modifie (sert à valider l'historique).</summary>
+    public static bool EstCleApprouve(string cle) =>
+        new[] { "Run", "Run32", "StartupFolder" }.Any(f => string.Equals(cle, Approuve + f, StringComparison.OrdinalIgnoreCase));
+
     // ---------- Classement ----------
     // Correspondance sur le nom et la commande, en minuscules.
 
     private static readonly string[] MotsProteges =
     {
         // Sécurité
-        "securityhealth", "windows defender", "msmpeng", "avast", "avg", "kaspersky", "avp.exe", "bitdefender",
-        "eset", "egui", "norton", "mcafee", "malwarebytes", "sophos", "trend micro", "f-secure", "webroot", "g data",
+        "securityhealth", "windows defender", "msmpeng", "avast", "avgui", "avg antivirus", "avgsvc", "kaspersky", "avp.exe", "bitdefender",
+        "eset security", "eset nod32", "egui.exe", "ekrn", "norton", "mcafee", "malwarebytes", "sophos", "trend micro", "f-secure", "webroot", "g data",
         // Son
         "realtek", "rtkaud", "rthdvcpl", "waves", "maxxaudio", "nahimic", "dolby", "dtsapo", "dts audio", "sonic studio", "conexant",
         // Pilotes graphiques et puces
@@ -151,21 +156,24 @@ public static class Demarrage
     {
         "onedrive", "dropbox", "google drive", "googledrivefs", "icloud", "backup", "sauvegarde",
         "vpn", "keepass", "bitwarden", "1password", "dashlane", "teamviewer", "anydesk", "printer", "imprimante",
+        "teams", "msteams", "outlook",
     };
 
     private static readonly string[] MotsRecommandes =
     {
         "spotify", "discord", "steam", "epicgames", "epic games", "battle.net", "ubisoft", "uplay", "origin.exe",
-        "ea desktop", "eadesktop", "skype", "teams", "msteams", "zoom", "slack", "whatsapp", "telegram",
+        "ea desktop", "eadesktop", "skype", "zoom", "slack", "whatsapp", "telegram",
         "ccxprocess", "adobe creative cloud", "adobegcclient", "acrotray", "itunes", "ituneshelper",
         "microsoftedgeautolaunch", "cortana", "opera browser assistant", "utorrent", "bittorrent", "qbittorrent", "ccleaner",
         "googleupdate", "brave", "vivaldi", "gog galaxy", "riot client", "overwolf", "wallpaper engine", "quicktime",
         "java update", "jusched", "cyberlink", "nero", "wondershare",
     };
 
-    private static Classement Classer(EntreeDemarrage e)
+    private static Classement Classer(EntreeDemarrage e) => Classer(e.Nom, e.Commande);
+
+    internal static Classement Classer(string nom, string commande)
     {
-        var texte = (e.Nom + " " + e.Commande).ToLowerInvariant();
+        var texte = (nom + " " + commande).ToLowerInvariant();
         if (MotsProteges.Any(texte.Contains)) return Classement.Protege;
         if (MotsPrudence.Any(texte.Contains)) return Classement.Prudence;
         if (MotsRecommandes.Any(texte.Contains)) return Classement.Recommande;

@@ -22,9 +22,16 @@ public sealed class Changement
     public string Etat => Annule ? $"Annulé le {DateAnnulation:dd/MM HH:mm}" : "Actif";
 }
 
+/// <summary>La valeur a été modifiée depuis par Windows, l'utilisateur ou un autre réglage.</summary>
+public sealed class ConflitAnnulationException(string message) : Exception(message);
+
+/// <summary>Le fichier d'historique est illisible : on refuse d'écrire par-dessus.</summary>
+public sealed class HistoriqueIndisponibleException(string message) : Exception(message);
+
 /// <summary>
 /// Historique persistant des changements (survit au redémarrage), stocké par machine dans
-/// %ProgramData%\DepannagePC. Chaque entrée peut être annulée, une par une ou toutes d'un coup.
+/// %ProgramData%\DepannagePC, dossier réservé aux administrateurs. Chaque entrée peut être
+/// annulée, une par une ou toutes d'un coup.
 /// </summary>
 public static class Historique
 {
@@ -35,36 +42,85 @@ public static class Historique
     private static readonly object Verrou = new();
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
 
-    public static string Dossier { get; } = Path.Combine(
+    /// <summary>Modifiable par les tests uniquement.</summary>
+    internal static string Dossier { get; set; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "DepannagePC");
+    /// <summary>Les tests tournent sans droits admin dans un dossier temporaire.</summary>
+    internal static bool ProtegerDossier { get; set; } = true;
+    /// <summary>Liste blanche des opérations que l'annulation accepte d'exécuter.</summary>
+    internal static Func<RegistryHive, string, string, bool> OperationAutorisee { get; set; } = OperationConnue;
+
     private static string Fichier => Path.Combine(Dossier, "historique.json");
     public static string DossierSauvegardes => Path.Combine(Dossier, "Sauvegardes");
+    public static string DossierAffiche => Dossier;
+
+    private static bool _protege;
 
     public static event Action? Modifie;
 
+    /// <summary>Message à afficher quand l'historique est illisible, sinon null.</summary>
+    public static string? Probleme { get; private set; }
+
+    private static void Preparer()
+    {
+        if (_protege || !ProtegerDossier) { Directory.CreateDirectory(Dossier); return; }
+        DossierProtege.Securiser(Dossier);
+        _protege = true;
+    }
+
+    /// <summary>Lecture pour l'affichage : ne lève pas d'exception.</summary>
     public static List<Changement> Lire()
+    {
+        try { return Charger(); }
+        catch (Exception ex) { Probleme = ex.Message; return new(); }
+    }
+
+    /// <summary>
+    /// Lecture stricte. Un fichier abîmé est copié à côté et bloque toute écriture, pour ne jamais
+    /// effacer les informations d'annulation qu'il contient encore.
+    /// </summary>
+    private static List<Changement> Charger()
     {
         lock (Verrou)
         {
+            Preparer();
+            if (!File.Exists(Fichier)) { Probleme = null; return new(); }
+            if (ProtegerDossier && !DossierProtege.FichierDeConfiance(Fichier))
+                throw Indisponible("L'historique n'a pas été écrit par DépannagePC : il est ignoré par sécurité.");
             try
             {
-                return File.Exists(Fichier)
-                    ? JsonSerializer.Deserialize<List<Changement>>(File.ReadAllText(Fichier)) ?? new()
-                    : new();
+                var liste = JsonSerializer.Deserialize<List<Changement>>(File.ReadAllText(Fichier)) ?? new();
+                Probleme = null;
+                return liste;
             }
-            catch (Exception ex)
+            catch (JsonException ex)
             {
+                var copie = Path.Combine(Dossier, $"historique.corrompu-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+                if (!Directory.EnumerateFiles(Dossier, "historique.corrompu-*.json").Any()) File.Copy(Fichier, copie);
                 Journal.Ecrire("Historique illisible : " + ex.Message);
-                return new();
+                throw Indisponible(
+                    "L'historique est abîmé. Aucune modification n'est possible tant qu'il n'est pas réparé, pour ne pas perdre les annulations. " +
+                    $"Une copie a été gardée dans {Dossier}. Pour repartir de zéro, supprime historique.json dans ce dossier.");
             }
         }
     }
 
+    private static HistoriqueIndisponibleException Indisponible(string message)
+    {
+        Probleme = message;
+        return new HistoriqueIndisponibleException(message);
+    }
+
+    /// <summary>À appeler avant de modifier le PC : refuse si l'historique ne peut pas enregistrer le changement.</summary>
+    public static void VerifierDisponible() => Charger();
+
     private static void Sauver(List<Changement> liste)
     {
-        Directory.CreateDirectory(Dossier);
-        var temporaire = Fichier + ".tmp";
-        File.WriteAllText(temporaire, JsonSerializer.Serialize(liste, OptionsJson));
+        Preparer();
+        // Nom imprévisible et création exclusive : personne ne peut préparer le fichier à l'avance.
+        var temporaire = Path.Combine(Dossier, $"historique.{Guid.NewGuid():N}.tmp");
+        using (var flux = new FileStream(temporaire, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            JsonSerializer.Serialize(flux, liste, OptionsJson);
         File.Move(temporaire, Fichier, overwrite: true);
     }
 
@@ -72,7 +128,7 @@ public static class Historique
     {
         lock (Verrou)
         {
-            var liste = Lire();
+            var liste = Charger();
             liste.Add(c);
             Sauver(liste);
         }
@@ -83,13 +139,17 @@ public static class Historique
     // ---------- Registre : valeur ----------
 
     /// <summary>
-    /// Écrit une valeur de registre après avoir mémorisé l'ancienne (ou son absence).
-    /// Si la valeur est déjà celle voulue, rien n'est fait ni enregistré.
+    /// Écrit une valeur de registre après avoir mémorisé l'ancienne (ou son absence), la nouvelle
+    /// et les clés créées pour l'occasion. Si la valeur est déjà celle voulue, rien n'est fait.
+    /// La ruche CurrentUser vise le compte de la session (voir <see cref="Utilisateur"/>).
     /// </summary>
     public static void ModifierValeurRegistre(string module, string description, RegistryHive ruche,
         string cle, string nom, object nouvelleValeur, RegistryValueKind type, string? groupe = null)
     {
+        (ruche, cle) = Utilisateur.Cibler(ruche, cle);
+        VerifierDisponible();
         using var racine = RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
+        var cleCreee = PremiereCleAbsente(racine, cle);
         using var k = racine.CreateSubKey(cle, writable: true);
         var ancienne = k.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
         var ancienType = ancienne is null ? (RegistryValueKind?)null : k.GetValueKind(nom);
@@ -111,6 +171,9 @@ public static class Historique
                 ["nom"] = nom,
                 ["ancienType"] = ancienType?.ToString(),
                 ["ancienneValeur"] = ancienne is null ? null : Serialiser(ancienne, ancienType!.Value),
+                ["nouveauType"] = type.ToString(),
+                ["nouvelleValeur"] = Serialiser(nouvelleValeur, type),
+                ["cleCreee"] = cleCreee,
             }
         });
     }
@@ -119,6 +182,8 @@ public static class Historique
     public static void SupprimerValeurRegistre(string module, string description, RegistryHive ruche,
         string cle, string nom, string? groupe = null)
     {
+        (ruche, cle) = Utilisateur.Cibler(ruche, cle);
+        VerifierDisponible();
         using var racine = RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
         using var k = racine.OpenSubKey(cle, writable: true);
         var ancienne = k?.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
@@ -138,8 +203,23 @@ public static class Historique
                 ["nom"] = nom,
                 ["ancienType"] = ancienType.ToString(),
                 ["ancienneValeur"] = Serialiser(ancienne, ancienType),
+                ["nouveauType"] = null,
+                ["nouvelleValeur"] = null,
             }
         });
+    }
+
+    /// <summary>Chemin de la première clé qui n'existe pas encore sur le chemin, ou null si tout existe.</summary>
+    private static string? PremiereCleAbsente(RegistryKey racine, string cle)
+    {
+        var morceaux = cle.Split('\\', StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 1; i <= morceaux.Length; i++)
+        {
+            var chemin = string.Join('\\', morceaux[..i]);
+            using var k = racine.OpenSubKey(chemin);
+            if (k is null) return chemin;
+        }
+        return null;
     }
 
     // ---------- Registre : clé supprimée (avec export .reg) ----------
@@ -147,6 +227,7 @@ public static class Historique
     /// <summary>Exporte la clé en .reg, puis la supprime. L'annulation réimporte le .reg.</summary>
     public static async Task SupprimerCleRegistreAsync(string module, string description, string cheminComplet)
     {
+        VerifierDisponible();
         Directory.CreateDirectory(DossierSauvegardes);
         var fichierReg = Path.Combine(DossierSauvegardes, $"{DateTime.Now:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.reg");
         var code = await ExecuterReg($"export \"{cheminComplet}\" \"{fichierReg}\" /y");
@@ -170,34 +251,49 @@ public static class Historique
 
     // ---------- Annulation ----------
 
-    /// <summary>Annule ce changement et tous ceux du même groupe.</summary>
-    public static async Task AnnulerGroupeAsync(Guid id)
+    /// <summary>
+    /// Annule ce changement et tous ceux du même groupe, du plus récent au plus ancien. Une erreur
+    /// sur une étape n'arrête pas les autres ; les erreurs sont regroupées à la fin.
+    /// </summary>
+    public static async Task AnnulerGroupeAsync(Guid id, bool forcer = false)
     {
-        var liste = Lire();
+        var liste = Charger();
         var c = liste.FirstOrDefault(x => x.Id == id);
         if (c is null) return;
         var cibles = c.Groupe is null ? new List<Changement> { c }
-            : liste.Where(x => x.Groupe == c.Groupe && !x.Annule).OrderByDescending(x => x.Date).ToList();
-        foreach (var x in cibles) await AnnulerAsync(x.Id);
+            : liste.Where(x => x.Groupe == c.Groupe && !x.Annule).Reverse().ToList();
+        var conflits = new List<string>();
+        var erreurs = new List<string>();
+        foreach (var x in cibles)
+        {
+            try { await AnnulerAsync(x.Id, forcer); }
+            catch (ConflitAnnulationException ex) { conflits.Add(ex.Message); }
+            catch (Exception ex) { erreurs.Add(ex.Message); }
+        }
+        if (erreurs.Count > 0) throw new InvalidOperationException(string.Join("\n", erreurs.Concat(conflits)));
+        if (conflits.Count > 0) throw new ConflitAnnulationException(string.Join("\n", conflits));
     }
 
-    public static async Task AnnulerAsync(Guid id)
+    public static async Task AnnulerAsync(Guid id, bool forcer = false)
     {
-        Changement? c;
-        lock (Verrou) c = Lire().FirstOrDefault(x => x.Id == id);
+        var c = Charger().FirstOrDefault(x => x.Id == id);
         if (c is null || c.Annule) return;
 
         switch (c.Type)
         {
             case TypeValeurRegistre:
-                AnnulerValeurRegistre(c);
+                AnnulerValeurRegistre(c, forcer);
                 break;
             case TypeCleRegistreSupprimee:
-                var code = await ExecuterReg($"import \"{c.Donnees["sauvegarde"]}\"");
+                var sauvegarde = c.Donnees["sauvegarde"] ?? "";
+                if (!EstDans(sauvegarde, DossierSauvegardes) || !sauvegarde.EndsWith(".reg", StringComparison.OrdinalIgnoreCase)
+                    || sauvegarde.Contains('"') || (ProtegerDossier && !DossierProtege.FichierDeConfiance(sauvegarde)))
+                    throw new InvalidOperationException("Sauvegarde du registre non fiable : annulation refusée.");
+                var code = await ExecuterReg($"import \"{sauvegarde}\"");
                 if (code != 0) throw new InvalidOperationException($"Réimport du registre refusé (code {code}).");
                 break;
             case TypeAppliRetiree:
-                await Debloat.ReinstallerAppliAsync(c.Donnees["manifeste"]!);
+                await Debloat.ReinstallerAppliAsync(c);
                 break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");
@@ -205,7 +301,7 @@ public static class Historique
 
         lock (Verrou)
         {
-            var liste = Lire();
+            var liste = Charger();
             var cible = liste.First(x => x.Id == id);
             cible.Annule = true;
             cible.DateAnnulation = DateTime.Now;
@@ -215,47 +311,131 @@ public static class Historique
         Modifie?.Invoke();
     }
 
-    /// <summary>Annule tous les changements actifs, du plus récent au plus ancien.</summary>
-    public static async Task<List<string>> AnnulerToutAsync()
+    public sealed record ResultatAnnulation(List<string> Erreurs, List<Changement> Conflits);
+
+    /// <summary>
+    /// Annule tous les changements actifs, du plus récent au plus ancien. Ceux dont la valeur a
+    /// changé depuis sont laissés de côté et renvoyés, pour que l'utilisateur décide.
+    /// </summary>
+    public static async Task<ResultatAnnulation> AnnulerToutAsync(bool forcer = false)
     {
-        var erreurs = new List<string>();
-        foreach (var c in Lire().Where(x => !x.Annule).OrderByDescending(x => x.Date).ToList())
+        var resultat = new ResultatAnnulation(new(), new());
+        var actifs = Charger().Where(x => !x.Annule).Reverse().ToList();
+        foreach (var c in actifs)
         {
-            try { await AnnulerAsync(c.Id); }
-            catch (Exception ex) { erreurs.Add($"{c.Description} : {ex.Message}"); }
+            try { await AnnulerAsync(c.Id, forcer); }
+            catch (ConflitAnnulationException) { resultat.Conflits.Add(c); }
+            catch (Exception ex) { resultat.Erreurs.Add($"{c.Description} : {ex.Message}"); }
         }
-        return erreurs;
+        return resultat;
     }
 
-    private static void AnnulerValeurRegistre(Changement c)
+    private static void AnnulerValeurRegistre(Changement c, bool forcer)
     {
-        var ruche = Enum.Parse<RegistryHive>(c.Donnees["ruche"]!);
+        if (!Enum.TryParse<RegistryHive>(c.Donnees.GetValueOrDefault("ruche"), out var ruche))
+            throw new InvalidOperationException("Ruche inconnue : annulation refusée.");
+        var cle = c.Donnees.GetValueOrDefault("cle") ?? "";
+        var nom = c.Donnees.GetValueOrDefault("nom") ?? "";
+        if (!OperationAutorisee(ruche, cle, nom))
+            throw new InvalidOperationException($"Clé non prévue par DépannagePC ({cle}\\{nom}) : annulation refusée par sécurité.");
+
         using var racine = RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
-        using var k = racine.CreateSubKey(c.Donnees["cle"]!, writable: true);
-        var nom = c.Donnees["nom"]!;
+
+        // La valeur doit être celle que DépannagePC a écrite ; sinon quelqu'un l'a changée depuis.
+        if (!forcer && c.Donnees.ContainsKey("nouvelleValeur"))
+        {
+            using var lecture = racine.OpenSubKey(cle);
+            var actuelle = lecture?.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            var attendue = c.Donnees["nouvelleValeur"];
+            var actuelleTexte = actuelle is null ? null : Serialiser(actuelle, lecture!.GetValueKind(nom));
+            if (actuelleTexte != attendue)
+                throw new ConflitAnnulationException($"« {c.Description} » : la valeur a été modifiée depuis (par Windows, toi ou un autre réglage).");
+        }
+
         if (c.Donnees["ancienType"] is not { } typeTexte)
         {
-            k.DeleteValue(nom, throwOnMissingValue: false);
-            return;
+            using var k = racine.OpenSubKey(cle, writable: true);
+            k?.DeleteValue(nom, throwOnMissingValue: false);
         }
-        var type = Enum.Parse<RegistryValueKind>(typeTexte);
-        k.SetValue(nom, Deserialiser(c.Donnees["ancienneValeur"]!, type), type);
+        else
+        {
+            using var k = racine.CreateSubKey(cle, writable: true);
+            var type = Enum.Parse<RegistryValueKind>(typeTexte);
+            k.SetValue(nom, Deserialiser(c.Donnees["ancienneValeur"]!, type), type == RegistryValueKind.Unknown ? RegistryValueKind.Binary : type);
+        }
+
+        if (c.Donnees.GetValueOrDefault("cleCreee") is { } cleCreee)
+            SupprimerClesVides(racine, cle, cleCreee);
+    }
+
+    /// <summary>Supprime, de la plus profonde à <paramref name="jusqua"/>, les clés devenues vides que l'appli avait créées.</summary>
+    private static void SupprimerClesVides(RegistryKey racine, string cle, string jusqua)
+    {
+        if (!cle.Equals(jusqua, StringComparison.OrdinalIgnoreCase) &&
+            !cle.StartsWith(jusqua + "\\", StringComparison.OrdinalIgnoreCase)) return;
+        var courante = cle;
+        while (courante.Length >= jusqua.Length)
+        {
+            using (var k = racine.OpenSubKey(courante))
+            {
+                if (k is null) { }
+                else if (k.ValueCount > 0 || k.SubKeyCount > 0) return;
+                else racine.DeleteSubKey(courante, throwOnMissingSubKey: false);
+            }
+            var i = courante.LastIndexOf('\\');
+            if (i < 0) return;
+            courante = courante[..i];
+        }
+    }
+
+    // ---------- Validation ----------
+
+    /// <summary>
+    /// N'accepte que des clés que l'appli sait écrire : le catalogue de débloat et les clés
+    /// StartupApproved du démarrage. Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
+    /// </summary>
+    private static bool OperationConnue(RegistryHive ruche, string cle, string nom)
+    {
+        if (ruche == RegistryHive.Users)
+        {
+            var i = cle.IndexOf('\\');
+            if (i <= 0 || !cle.StartsWith("S-1-5-", StringComparison.OrdinalIgnoreCase)) return false;
+            var reste = cle[(i + 1)..];
+            if (Demarrage.EstCleApprouve(reste) || Debloat.EstOperationConnue(RegistryHive.CurrentUser, reste, nom)) return true;
+        }
+        if (ruche == RegistryHive.CurrentUser && Demarrage.EstCleApprouve(cle)) return true;
+        if (ruche == RegistryHive.LocalMachine && Demarrage.EstCleApprouve(cle)) return true;
+        return Debloat.EstOperationConnue(ruche, cle, nom);
+    }
+
+    internal static bool EstDans(string chemin, string dossier)
+    {
+        try
+        {
+            var complet = Path.GetFullPath(chemin);
+            var base_ = Path.GetFullPath(dossier).TrimEnd('\\') + "\\";
+            return complet.StartsWith(base_, StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
     }
 
     // ---------- Sérialisation des valeurs de registre ----------
 
-    private static string Serialiser(object valeur, RegistryValueKind type) => type switch
+    internal static string Serialiser(object valeur, RegistryValueKind type) => valeur switch
     {
-        RegistryValueKind.Binary => Convert.ToBase64String((byte[])valeur),
-        RegistryValueKind.MultiString => JsonSerializer.Serialize((string[])valeur),
-        RegistryValueKind.DWord => Convert.ToInt32(valeur).ToString(),
-        RegistryValueKind.QWord => Convert.ToInt64(valeur).ToString(),
-        _ => valeur.ToString() ?? ""
+        byte[] octets => Convert.ToBase64String(octets),
+        string[] lignes => JsonSerializer.Serialize(lignes),
+        _ => type switch
+        {
+            RegistryValueKind.DWord => Convert.ToInt32(valeur).ToString(),
+            RegistryValueKind.QWord => Convert.ToInt64(valeur).ToString(),
+            _ => valeur.ToString() ?? ""
+        }
     };
 
-    private static object Deserialiser(string texte, RegistryValueKind type) => type switch
+    internal static object Deserialiser(string texte, RegistryValueKind type) => type switch
     {
-        RegistryValueKind.Binary => Convert.FromBase64String(texte),
+        RegistryValueKind.Binary or RegistryValueKind.None or RegistryValueKind.Unknown => Convert.FromBase64String(texte),
         RegistryValueKind.MultiString => JsonSerializer.Deserialize<string[]>(texte) ?? Array.Empty<string>(),
         RegistryValueKind.DWord => int.Parse(texte),
         RegistryValueKind.QWord => long.Parse(texte),

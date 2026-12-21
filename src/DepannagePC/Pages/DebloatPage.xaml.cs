@@ -28,6 +28,9 @@ public partial class DebloatPage : UserControl
         catch (Exception ex) { _applis = new(); Journal.Ecrire("Liste des applis : " + ex.Message); }
         GrilleApplis.ItemsSource = _applis;
         MettreAJourStatut();
+        if (Utilisateur.EstAutreCompte)
+            Statut.Text += $"\nApplis : DépannagePC tourne avec le compte {Utilisateur.NomCompteExecution}, pas celui de {Utilisateur.Nom}. " +
+                           "Le retrait d'applis est désactivé pour éviter une suppression impossible à annuler.";
     }
 
     private void MettreAJourStatut()
@@ -71,9 +74,11 @@ public partial class DebloatPage : UserControl
     private void ChoisirProfil(Profil p)
     {
         var r = _reglages.Count(x => x.Rang <= Debloat.RangProfil(p.Id) && !x.DejaApplique);
-        var a = _applis.Count(x => x.Rang <= Debloat.RangProfil(p.Id));
+        var a = _applis.Count(x => x.Preinstallee && x.Rang <= Debloat.RangProfil(p.Id));
+        var perso = _applis.Count(x => !x.Preinstallee && x.Rang <= Debloat.RangProfil(p.Id));
         ChoisirRang(Debloat.RangProfil(p.Id),
-            $"Profil {p.Nom} choisi : {r} réglage(s) et {a} appli(s) cochés. Lis les lignes ci-dessous et décoche ce que tu veux garder.");
+            $"Profil {p.Nom} choisi : {r} réglage(s) et {a} appli(s) cochés. Lis les lignes ci-dessous et décoche ce que tu veux garder." +
+            (perso > 0 ? $" {perso} appli(s) que tu as installée(s) toi-même ne sont pas cochées : coche-les seulement si tu ne t'en sers pas." : ""));
         foreach (var c in CartesProfils.Children.OfType<Border>())
             c.BorderBrush = c.Tag == p ? BordActif : Brushes.Transparent;
     }
@@ -88,7 +93,8 @@ public partial class DebloatPage : UserControl
     private void ChoisirRang(int rang, string description)
     {
         foreach (var r in _reglages) r.Selectionne = !r.DejaApplique && r.Rang <= rang;
-        foreach (var a in _applis) a.Selectionne = a.Rang <= rang;
+        // Une appli installée par l'utilisateur n'est jamais cochée d'office : il s'en sert peut-être.
+        foreach (var a in _applis) a.Selectionne = a.Preinstallee && !Utilisateur.EstAutreCompte && a.Rang <= rang;
         GrilleReglages.Items.Refresh();
         GrilleApplis.Items.Refresh();
         DescriptionProfil.Text = description;
@@ -101,44 +107,58 @@ public partial class DebloatPage : UserControl
         GrilleApplis.CommitEdit(DataGridEditingUnit.Row, true);
         var reglages = _reglages.Where(r => r.Selectionne && !r.DejaApplique).ToList();
         var applis = _applis.Where(a => a.Selectionne).ToList();
+        if (applis.Count > 0 && Utilisateur.EstAutreCompte)
+        {
+            MessageBox.Show($"Le retrait d'applis est désactivé : DépannagePC tourne avec le compte {Utilisateur.NomCompteExecution}, " +
+                            $"pas celui de {Utilisateur.Nom}. Les réglages seront appliqués, les applis restent.", "Applis");
+            applis.Clear();
+        }
         if (reglages.Count == 0 && applis.Count == 0) { MessageBox.Show("Choisis un profil ou coche au moins une ligne."); return; }
 
         var aLire = reglages.Where(r => r.Risque != "Faible")
             .Select(r => $"• {r.Nom} : {r.CeQueCaChange}").ToList();
+        var perso = applis.Where(a => !a.Preinstallee).Select(a => a.Nom).ToList();
         var texte = $"{reglages.Count} réglage(s) et {applis.Count} appli(s) à retirer." +
                     (aLire.Count > 0 ? "\n\nÀ lire avant de valider :\n" + string.Join("\n", aLire) : "") +
-                    "\n\nUn point de restauration sera créé d'abord. Tout restera annulable depuis l'Historique.";
+                    (perso.Count > 0 ? "\n\nInstallées par toi, réinstallables seulement depuis le Microsoft Store (leurs données locales seront perdues) : " + string.Join(", ", perso) : "") +
+                    "\n\nUn point de restauration sera créé d'abord. Les réglages restent annulables depuis l'Historique ; les applis livrées avec Windows s'y réinstallent aussi.";
         if (MessageBox.Show(texte, "Confirmer", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
 
         IsEnabled = false;
         try
         {
-            Statut.Text = "Création du point de restauration...";
-            var (ok, message) = await Securite.CreerPointRestaurationAsync("DépannagePC - avant optimisation");
-            if (!ok && MessageBox.Show(message + "\n\nContinuer quand même ? Les changements resteront annulables depuis l'Historique.",
-                    "Point de restauration", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-                return;
+            var lance = await Operations.EssayerAsync(async () =>
+            {
+                Statut.Text = "Création du point de restauration...";
+                Historique.VerifierDisponible();
+                var (ok, message) = await Securite.CreerPointRestaurationAsync("DépannagePC - avant optimisation");
+                if (!ok && MessageBox.Show(message + "\n\nContinuer quand même ? Les changements resteront annulables depuis l'Historique.",
+                        "Point de restauration", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                    return;
 
-            var erreurs = new List<string>();
-            foreach (var r in reglages)
-            {
-                Statut.Text = "Réglage : " + r.Nom;
-                try { await Task.Run(() => Debloat.Appliquer(r)); }
-                catch (Exception ex) { erreurs.Add($"{r.Nom} : {ex.Message}"); }
-            }
-            foreach (var a in applis)
-            {
-                Statut.Text = "Retrait : " + a.Nom;
-                try { await Debloat.RetirerAppliAsync(a); }
-                catch (Exception ex) { erreurs.Add($"{a.Nom} : {ex.Message}"); }
-            }
-            _charge = false;
-            await ChargerAsync();
-            MessageBox.Show(erreurs.Count == 0
-                    ? "Terminé. Redémarre le PC pour que tous les réglages soient pris en compte.\nEn cas de souci : Historique > Tout annuler."
-                    : "Terminé, avec quelques erreurs :\n" + string.Join("\n", erreurs),
-                "Optimisation");
+                var erreurs = new List<string>();
+                foreach (var r in reglages)
+                {
+                    Statut.Text = "Réglage : " + r.Nom;
+                    try { await Task.Run(() => Debloat.Appliquer(r)); }
+                    catch (Exception ex) { erreurs.Add($"{r.Nom} : {ex.Message}"); }
+                }
+                foreach (var a in applis)
+                {
+                    Statut.Text = "Retrait : " + a.Nom;
+                    try { await Debloat.RetirerAppliAsync(a); }
+                    catch (Exception ex) { erreurs.Add($"{a.Nom} : {ex.Message}"); }
+                }
+                _charge = false;
+                await ChargerAsync();
+                MessageBox.Show(erreurs.Count == 0
+                        ? "Terminé. Redémarre le PC pour que tous les réglages soient pris en compte.\nEn cas de souci : Historique > Tout annuler."
+                        : "Terminé, avec quelques erreurs :\n" + string.Join("\n", erreurs),
+                    "Optimisation");
+            });
+            if (!lance) MessageBox.Show(Operations.MessageOccupe);
         }
+        catch (Exception ex) { MessageBox.Show(ex.Message, "Optimisation impossible", MessageBoxButton.OK, MessageBoxImage.Warning); }
         finally { IsEnabled = true; }
     }
 }

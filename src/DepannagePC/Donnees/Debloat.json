@@ -19,14 +19,14 @@
    "Id": "Agressif",
    "Nom": "Agressif",
    "PourQui": "Joueurs et PC modestes qui veulent chaque goutte de performance.",
-   "CeQueCaFait": "Recommandé + coupe transparence, animations, Xbox Game Bar et enregistrement de jeu, l'IA des applis, les logiciels constructeurs automatiques, et retire les applis grand public (streaming, réseaux sociaux, météo, cartes...).",
+   "CeQueCaFait": "Recommandé + coupe transparence, animations, Xbox Game Bar et enregistrement de jeu, l'IA des applis, et propose de retirer les applis grand public (streaming, réseaux sociaux, météo, cartes...). L'appli Xbox et le Game Pass restent.",
    "CeQueTuRemarqueras": "Une interface plus sèche et quelques applis secondaires en moins. Tout l'essentiel reste."
   },
   {
    "Id": "Total",
    "Nom": "Total",
    "PourQui": "Poste dédié au calcul ou à la recherche, qui doit avoir le moins de parasites possible.",
-   "CeQueCaFait": "Agressif + coupe la localisation, « Localiser mon appareil », le chiffrement automatique et les pilotes via Windows Update, et retire les petits outils (pense-bêtes, alarmes, OneNote, Teams).",
+   "CeQueCaFait": "Agressif + coupe la localisation, « Localiser mon appareil », le chiffrement automatique, les pilotes via Windows Update, les logiciels constructeurs automatiques et les rapports de plantage, et retire Xbox, Outlook, Lien avec Windows et les petits outils (pense-bêtes, alarmes, OneNote, Teams).",
    "CeQueTuRemarqueras": "Certaines fonctions disparaissent vraiment. À réserver aux connaisseurs qui savent mettre à jour leurs pilotes."
   }
  ],
@@ -284,7 +284,7 @@
    "Id": "Disable_Telemetry",
    "Categorie": "Confidentialité",
    "Nom": "Réduire la télémétrie et la publicité ciblée",
-   "CeQueCaFait": "Envoie à Microsoft le minimum de données de diagnostic, coupe l'identifiant publicitaire, l'historique d'activité, le suivi des applis lancées et le service de rapport d'erreurs.",
+   "CeQueCaFait": "Envoie à Microsoft le minimum de données de diagnostic, coupe l'identifiant publicitaire, l'historique d'activité, et l'envoi des données de diagnostic en arrière-plan.",
    "CeQueCaChange": "Rien ne change dans ton usage. Windows peut afficher « Certains paramètres sont gérés par votre organisation » sur la page Confidentialité : c'est la trace de ce réglage, pas un piratage.",
    "Risque": "Faible",
    "Profil": "Minimum",
@@ -302,14 +302,6 @@
      "Ruche": "CurrentUser",
      "Cle": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
      "Nom": "TailoredExperiencesWithDiagnosticDataEnabled",
-     "Type": "DWord",
-     "Valeur": "0"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
-     "Nom": "HasAccepted",
      "Type": "DWord",
      "Valeur": "0"
     },
@@ -347,25 +339,9 @@
     },
     {
      "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Software\\Microsoft\\Personalization\\Settings",
-     "Nom": "AcceptedPrivacyPolicy",
-     "Type": "DWord",
-     "Valeur": "0"
-    },
-    {
-     "Action": "Ecrire",
      "Ruche": "LocalMachine",
      "Cle": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection",
      "Nom": "AllowTelemetry",
-     "Type": "DWord",
-     "Valeur": "0"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-     "Nom": "Start_TrackProgs",
      "Type": "DWord",
      "Valeur": "0"
     },
@@ -445,15 +421,8 @@
      "Cle": "SYSTEM\\CurrentControlSet\\Services\\DiagTrack",
      "Nom": "Start",
      "Type": "DWord",
-     "Valeur": "4"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SYSTEM\\CurrentControlSet\\Services\\WerSvc",
-     "Nom": "Start",
-     "Type": "DWord",
-     "Valeur": "4"
+     "Valeur": "4",
+     "SiCleExiste": true
     }
    ]
   },
@@ -625,7 +594,8 @@
      "Cle": "SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc",
      "Nom": "Start",
      "Type": "DWord",
-     "Valeur": "3"
+     "Valeur": "3",
+     "SiCleExiste": true
     }
    ]
   },
@@ -899,11 +869,87 @@
    ]
   },
   {
+   "Id": "Disable_Explorer_Preloading",
+   "Categorie": "Performance",
+   "Nom": "Ne pas précharger l'Explorateur de fichiers",
+   "CeQueCaFait": "Windows ne garde plus l'Explorateur en mémoire quand aucune fenêtre n'est ouverte.",
+   "CeQueCaChange": "Un peu de mémoire libérée ; la première fenêtre de l'Explorateur s'ouvre une fraction de seconde plus lentement.",
+   "Risque": "Faible",
+   "Profil": "Recommande",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "CurrentUser",
+     "Cle": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "Nom": "ShouldPrelaunchFileExplorer",
+     "Type": "DWord",
+     "Valeur": "0"
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Fast_Startup",
+   "Categorie": "Système",
+   "Nom": "Désactiver le démarrage rapide",
+   "CeQueCaFait": "Chaque extinction devient un vrai arrêt complet au lieu d'une demi-veille.",
+   "CeQueCaChange": "Règle beaucoup de bugs de pilotes et de mises à jour bloquées. L'allumage prend quelques secondes de plus.",
+   "Risque": "Faible",
+   "Profil": "Recommande",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "LocalMachine",
+     "Cle": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+     "Nom": "HiberbootEnabled",
+     "Type": "DWord",
+     "Valeur": "0"
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Delivery_Optimization",
+   "Categorie": "Windows Update",
+   "Nom": "Ne pas partager les mises à jour avec d'autres PC",
+   "CeQueCaFait": "Ton PC n'envoie plus de morceaux de mises à jour aux autres ordinateurs via Internet.",
+   "CeQueCaChange": "Économise ta connexion. Les mises à jour arrivent toujours.",
+   "Risque": "Faible",
+   "Profil": "Recommande",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "Users",
+     "Cle": "S-1-5-20\\Software\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Settings",
+     "Nom": "DownloadMode",
+     "Type": "DWord",
+     "Valeur": "0"
+    }
+   ]
+  },
+  {
+   "Id": "Prevent_Auto_Reboot",
+   "Categorie": "Windows Update",
+   "Nom": "Pas de redémarrage automatique pendant que tu travailles",
+   "CeQueCaFait": "Windows télécharge et installe les mises à jour, mais attend que tu redémarres toi-même.",
+   "CeQueCaChange": "Plus de redémarrage surprise. Pense à redémarrer quand Windows le demande. La page Windows Update affiche « géré par votre organisation ».",
+   "Risque": "Faible",
+   "Profil": "Recommande",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "LocalMachine",
+     "Cle": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+     "Nom": "NoAutoRebootWithLoggedOnUsers",
+     "Type": "DWord",
+     "Valeur": "1"
+    }
+   ]
+  },
+  {
    "Id": "Disable_Edge_AI_Features",
    "Categorie": "IA",
    "Nom": "Désactiver les fonctions IA d'Edge",
    "CeQueCaFait": "Retire Copilot et les fonctions IA intégrées à Edge.",
-   "CeQueCaChange": "Edge affiche « géré par votre organisation ».",
+   "CeQueCaChange": "Edge affiche « géré par votre organisation ». La barre latérale d'Edge disparaît en entier, pas seulement Copilot.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1215,44 +1261,6 @@
    ]
   },
   {
-   "Id": "Disable_Start_WebView2",
-   "Categorie": "Performance",
-   "Nom": "Alléger la recherche du menu Démarrer",
-   "CeQueCaFait": "Utilise un affichage plus simple pour la recherche du menu Démarrer.",
-   "CeQueCaChange": "Moins de mémoire utilisée ; l'apparence de la recherche peut légèrement changer.",
-   "Risque": "Faible",
-   "Profil": "Recommande",
-   "Operations": [
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260",
-     "Nom": "EnabledState",
-     "Type": "DWord",
-     "Valeur": "1"
-    }
-   ]
-  },
-  {
-   "Id": "Disable_Explorer_Preloading",
-   "Categorie": "Performance",
-   "Nom": "Ne pas précharger l'Explorateur de fichiers",
-   "CeQueCaFait": "Windows ne garde plus l'Explorateur en mémoire quand aucune fenêtre n'est ouverte.",
-   "CeQueCaChange": "Un peu de mémoire libérée ; la première fenêtre de l'Explorateur s'ouvre une fraction de seconde plus lentement.",
-   "Risque": "Faible",
-   "Profil": "Recommande",
-   "Operations": [
-    {
-     "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
-     "Nom": "ShouldPrelaunchFileExplorer",
-     "Type": "DWord",
-     "Valeur": "0"
-    }
-   ]
-  },
-  {
    "Id": "Disable_DVR",
    "Categorie": "Jeux",
    "Nom": "Désactiver l'enregistrement de jeu en arrière-plan",
@@ -1284,106 +1292,6 @@
      "Nom": "AllowGameDVR",
      "Type": "DWord",
      "Valeur": "0"
-    }
-   ]
-  },
-  {
-   "Id": "Disable_Fast_Startup",
-   "Categorie": "Système",
-   "Nom": "Désactiver le démarrage rapide",
-   "CeQueCaFait": "Chaque extinction devient un vrai arrêt complet au lieu d'une demi-veille.",
-   "CeQueCaChange": "Règle beaucoup de bugs de pilotes et de mises à jour bloquées. L'allumage prend quelques secondes de plus.",
-   "Risque": "Faible",
-   "Profil": "Recommande",
-   "Operations": [
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
-     "Nom": "HiberbootEnabled",
-     "Type": "DWord",
-     "Valeur": "0"
-    }
-   ]
-  },
-  {
-   "Id": "Disable_Delivery_Optimization",
-   "Categorie": "Windows Update",
-   "Nom": "Ne pas partager les mises à jour avec d'autres PC",
-   "CeQueCaFait": "Ton PC n'envoie plus de morceaux de mises à jour aux autres ordinateurs via Internet.",
-   "CeQueCaChange": "Économise ta connexion. Les mises à jour arrivent toujours.",
-   "Risque": "Faible",
-   "Profil": "Recommande",
-   "Operations": [
-    {
-     "Action": "Ecrire",
-     "Ruche": "Users",
-     "Cle": "S-1-5-20\\Software\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Settings",
-     "Nom": "DownloadMode",
-     "Type": "DWord",
-     "Valeur": "0"
-    }
-   ]
-  },
-  {
-   "Id": "Prevent_Auto_Reboot",
-   "Categorie": "Windows Update",
-   "Nom": "Pas de redémarrage automatique pendant que tu travailles",
-   "CeQueCaFait": "Windows télécharge et installe les mises à jour, mais attend que tu redémarres toi-même.",
-   "CeQueCaChange": "Plus de redémarrage surprise. Pense à redémarrer quand Windows le demande. La page Windows Update affiche « géré par votre organisation ».",
-   "Risque": "Faible",
-   "Profil": "Recommande",
-   "Operations": [
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
-     "Nom": "NoAutoRebootWithLoggedOnUsers",
-     "Type": "DWord",
-     "Valeur": "1"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
-     "Nom": "AUOptions",
-     "Type": "DWord",
-     "Valeur": "4"
-    }
-   ]
-  },
-  {
-   "Id": "Disable_Device_Auto_App_Download",
-   "Categorie": "Windows Update",
-   "Nom": "Bloquer l'installation auto des logiciels constructeurs",
-   "CeQueCaFait": "Empêche Windows d'installer seul les logiciels fournis par les fabricants (Armoury Crate, Lenovo Vantage, logiciels de souris...).",
-   "CeQueCaChange": "Les pilotes s'installent toujours. Les logiciels compagnons (souris RGB, utilitaires constructeur) devront être installés à la main si tu en veux.",
-   "Risque": "Moyen",
-   "Profil": "Agressif",
-   "Operations": [
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
-     "Nom": "PreventDeviceMetadataFromNetwork",
-     "Type": "DWord",
-     "Valeur": "1"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer",
-     "Nom": "DisableCoInstallers",
-     "Type": "DWord",
-     "Valeur": "1"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SYSTEM\\CurrentControlSet\\Control\\Session Manager",
-     "Nom": "DisableWpbtExecution",
-     "Type": "DWord",
-     "Valeur": "1"
     }
    ]
   },
@@ -1498,7 +1406,7 @@
      "Ruche": "LocalMachine",
      "Cle": "SOFTWARE\\Classes\\ms-gamebar\\shell\\open\\command",
      "Nom": "",
-     "Type": "String",
+     "Type": "ExpandString",
      "Valeur": "%SystemRoot%/System32/systray.exe"
     },
     {
@@ -1530,7 +1438,7 @@
      "Ruche": "LocalMachine",
      "Cle": "SOFTWARE\\Classes\\ms-gamebarservices\\shell\\open\\command",
      "Nom": "",
-     "Type": "String",
+     "Type": "ExpandString",
      "Valeur": "%SystemRoot%/System32/systray.exe"
     }
    ]
@@ -1539,18 +1447,89 @@
    "Id": "Disable_Animations",
    "Categorie": "Apparence",
    "Nom": "Désactiver les animations",
-   "CeQueCaFait": "Coupe les animations d'ouverture, de fermeture et de défilement.",
-   "CeQueCaChange": "Interface plus vive mais plus sèche. Modifie aussi quelques effets visuels liés.",
+   "CeQueCaFait": "Coupe les animations des menus, des listes et des info-bulles.",
+   "CeQueCaChange": "Interface plus vive mais plus sèche. Tes autres préférences visuelles ne bougent pas. Pris en compte à la prochaine ouverture de session.",
+   "Risque": "Faible",
+   "Profil": "Agressif",
+   "Operations": [
+    {
+     "Action": "Bits",
+     "Ruche": "CurrentUser",
+     "Cle": "Control Panel\\Desktop",
+     "Nom": "UserPreferencesMask",
+     "Type": "Binary",
+     "Masque": "0E0C000002000000",
+     "Valeur": "0000000000000000"
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Enhance_Pointer_Precision",
+   "Categorie": "Confort",
+   "Nom": "Désactiver l'accélération de la souris",
+   "CeQueCaFait": "La souris se déplace exactement selon ton geste, quelle que soit la vitesse.",
+   "CeQueCaChange": "Apprécié en jeu ; il faut parfois augmenter la vitesse du pointeur. Pris en compte à la prochaine ouverture de session.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
     {
      "Action": "Ecrire",
      "Ruche": "CurrentUser",
-     "Cle": "Control Panel\\Desktop",
-     "Nom": "UserPreferencesMask",
-     "Type": "Binary",
-     "Valeur": "9012078010000000"
+     "Cle": "Control Panel\\Mouse",
+     "Nom": "MouseSpeed",
+     "Type": "String",
+     "Valeur": "0"
+    },
+    {
+     "Action": "Ecrire",
+     "Ruche": "CurrentUser",
+     "Cle": "Control Panel\\Mouse",
+     "Nom": "MouseThreshold1",
+     "Type": "String",
+     "Valeur": "0"
+    },
+    {
+     "Action": "Ecrire",
+     "Ruche": "CurrentUser",
+     "Cle": "Control Panel\\Mouse",
+     "Nom": "MouseThreshold2",
+     "Type": "String",
+     "Valeur": "0"
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Device_Auto_App_Download",
+   "Categorie": "Windows Update",
+   "Nom": "Bloquer l'installation auto des logiciels constructeurs",
+   "CeQueCaFait": "Empêche Windows d'installer seul les logiciels fournis par les fabricants (Armoury Crate, Lenovo Vantage, logiciels de souris...).",
+   "CeQueCaChange": "Certains périphériques (imprimantes, souris, casques) peuvent ne plus s'installer complètement : leur logiciel devra être installé à la main depuis le site du fabricant.",
+   "Risque": "Moyen",
+   "Profil": "Total",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "LocalMachine",
+     "Cle": "SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
+     "Nom": "PreventDeviceMetadataFromNetwork",
+     "Type": "DWord",
+     "Valeur": "1"
+    },
+    {
+     "Action": "Ecrire",
+     "Ruche": "LocalMachine",
+     "Cle": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer",
+     "Nom": "DisableCoInstallers",
+     "Type": "DWord",
+     "Valeur": "1"
+    },
+    {
+     "Action": "Ecrire",
+     "Ruche": "LocalMachine",
+     "Cle": "SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+     "Nom": "DisableWpbtExecution",
+     "Type": "DWord",
+     "Valeur": "1"
     }
    ]
   },
@@ -1559,7 +1538,7 @@
    "Categorie": "Confidentialité",
    "Nom": "Désactiver la localisation",
    "CeQueCaFait": "Coupe la localisation pour Windows et toutes les applis.",
-   "CeQueCaChange": "La météo locale, les cartes et « Localiser mon appareil » ne fonctionnent plus.",
+   "CeQueCaChange": "La météo locale, les cartes, « Localiser mon appareil », le fuseau horaire automatique et l'horaire automatique de l'éclairage nocturne ne fonctionnent plus.",
    "Risque": "Moyen",
    "Profil": "Total",
    "Operations": [
@@ -1635,49 +1614,45 @@
      "Nom": "SearchOrderConfig",
      "Type": "DWord",
      "Valeur": "3"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "LocalMachine",
-     "Cle": "SOFTWARE\\Microsoft\\WindowsUpdate\\UpdatePolicy\\PolicyState",
-     "Nom": "ExcludeWUDrivers",
-     "Type": "DWord",
-     "Valeur": "1"
     }
    ]
   },
   {
-   "Id": "Disable_Enhance_Pointer_Precision",
-   "Categorie": "Confort",
-   "Nom": "Désactiver l'accélération de la souris",
-   "CeQueCaFait": "La souris se déplace exactement selon ton geste, quelle que soit la vitesse.",
-   "CeQueCaChange": "Apprécié en jeu ; il faut parfois augmenter la vitesse du pointeur.",
-   "Risque": "Faible",
-   "Profil": "Agressif",
+   "Id": "Disable_Error_Reporting",
+   "Categorie": "Confidentialité",
+   "Nom": "Désactiver les rapports de plantage",
+   "CeQueCaFait": "Coupe le service qui enregistre et envoie les rapports quand une appli plante.",
+   "CeQueCaChange": "Microsoft ne reçoit plus tes plantages, et il devient plus difficile d'en trouver la cause en cas de souci.",
+   "Risque": "Moyen",
+   "Profil": "Total",
    "Operations": [
     {
      "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Control Panel\\Mouse",
-     "Nom": "MouseSpeed",
-     "Type": "String",
-     "Valeur": "0"
-    },
+     "Ruche": "LocalMachine",
+     "Cle": "SYSTEM\\CurrentControlSet\\Services\\WerSvc",
+     "Nom": "Start",
+     "Type": "DWord",
+     "Valeur": "4",
+     "SiCleExiste": true
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Start_WebView2",
+   "Categorie": "Performance",
+   "Nom": "Alléger la recherche du menu Démarrer",
+   "CeQueCaFait": "Utilise un affichage plus simple pour la recherche du menu Démarrer.",
+   "CeQueCaChange": "Moins de mémoire utilisée. Réglage interne non documenté de Windows : une future mise à jour peut le rendre inutile ou changer l'apparence de la recherche.",
+   "Risque": "Faible",
+   "Profil": "",
+   "Operations": [
     {
      "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Control Panel\\Mouse",
-     "Nom": "MouseThreshold1",
-     "Type": "String",
-     "Valeur": "0"
-    },
-    {
-     "Action": "Ecrire",
-     "Ruche": "CurrentUser",
-     "Cle": "Control Panel\\Mouse",
-     "Nom": "MouseThreshold2",
-     "Type": "String",
-     "Valeur": "0"
+     "Ruche": "LocalMachine",
+     "Cle": "SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260",
+     "Nom": "EnabledState",
+     "Type": "DWord",
+     "Valeur": "1"
     }
    ]
   },
@@ -1768,6 +1743,52 @@
      "Ruche": "CurrentUser",
      "Cle": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
      "Nom": "ShowTaskViewButton",
+     "Type": "DWord",
+     "Valeur": "0"
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Online_Speech",
+   "Categorie": "Confidentialité",
+   "Nom": "Couper la reconnaissance vocale en ligne",
+   "CeQueCaFait": "N'envoie plus ta voix aux serveurs de Microsoft.",
+   "CeQueCaChange": "La dictée (Win+H) et l'accès vocal ne fonctionnent plus. À ne cocher que si tu ne parles jamais à ton PC.",
+   "Risque": "Moyen",
+   "Profil": "",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "CurrentUser",
+     "Cle": "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+     "Nom": "HasAccepted",
+     "Type": "DWord",
+     "Valeur": "0"
+    },
+    {
+     "Action": "Ecrire",
+     "Ruche": "CurrentUser",
+     "Cle": "Software\\Microsoft\\Personalization\\Settings",
+     "Nom": "AcceptedPrivacyPolicy",
+     "Type": "DWord",
+     "Valeur": "0"
+    }
+   ]
+  },
+  {
+   "Id": "Disable_Start_Tracking",
+   "Categorie": "Confidentialité",
+   "Nom": "Ne plus mémoriser les programmes lancés",
+   "CeQueCaFait": "Windows arrête de noter les programmes que tu ouvres.",
+   "CeQueCaChange": "La liste « Les plus utilisées » du menu Démarrer et l'historique de Win+R se vident.",
+   "Risque": "Faible",
+   "Profil": "",
+   "Operations": [
+    {
+     "Action": "Ecrire",
+     "Ruche": "CurrentUser",
+     "Cle": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "Nom": "Start_TrackProgs",
      "Type": "DWord",
      "Valeur": "0"
     }
@@ -2149,14 +2170,14 @@
   {
    "Id": "Clipchamp.Clipchamp",
    "Nom": "Clipchamp (montage vidéo)",
-   "Profil": "Minimum",
+   "Profil": "Recommande",
    "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
    "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MicrosoftSolitaireCollection",
    "Nom": "Solitaire Collection (avec pubs)",
-   "Profil": "Minimum",
+   "Profil": "Recommande",
    "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
    "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
   },
@@ -2273,13 +2294,6 @@
    "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
-   "Id": "Microsoft.ZuneVideo",
-   "Nom": "Films et TV",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
-  },
-  {
    "Id": "Microsoft.Todos",
    "Nom": "To Do",
    "Profil": "Agressif",
@@ -2315,43 +2329,8 @@
    "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
-   "Id": "Microsoft.OutlookForWindows",
-   "Nom": "Outlook (nouveau)",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
-  },
-  {
-   "Id": "Microsoft.YourPhone",
-   "Nom": "Lien avec Windows (téléphone)",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
-  },
-  {
    "Id": "MicrosoftWindows.CrossDevice",
    "Nom": "Expérience multi-appareils",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
-  },
-  {
-   "Id": "Microsoft.GamingApp",
-   "Nom": "Xbox",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
-  },
-  {
-   "Id": "Microsoft.XboxGameOverlay",
-   "Nom": "Xbox Game Bar (ancien)",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
-  },
-  {
-   "Id": "Microsoft.XboxGamingOverlay",
-   "Nom": "Xbox Game Bar",
    "Profil": "Agressif",
    "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
    "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
@@ -2427,13 +2406,6 @@
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
-   "Id": "DellInc.DellDigitalDelivery",
-   "Nom": "Dell Digital Delivery",
-   "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
-   "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
-  },
-  {
    "Id": "SAMSUNGELECTRONICSCO.LTD.SamsungWelcome",
    "Nom": "Samsung Welcome",
    "Profil": "Agressif",
@@ -2444,6 +2416,55 @@
    "Id": "LGElectronics.LGMonitorApp",
    "Nom": "LG Monitor App",
    "Profil": "Agressif",
+   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
+  },
+  {
+   "Id": "Microsoft.ZuneVideo",
+   "Nom": "Films et TV",
+   "Profil": "Total",
+   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+  },
+  {
+   "Id": "Microsoft.OutlookForWindows",
+   "Nom": "Outlook (nouveau)",
+   "Profil": "Total",
+   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+  },
+  {
+   "Id": "Microsoft.YourPhone",
+   "Nom": "Lien avec Windows (téléphone)",
+   "Profil": "Total",
+   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+  },
+  {
+   "Id": "Microsoft.GamingApp",
+   "Nom": "Xbox",
+   "Profil": "Total",
+   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+  },
+  {
+   "Id": "Microsoft.XboxGameOverlay",
+   "Nom": "Xbox Game Bar (ancien)",
+   "Profil": "Total",
+   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+  },
+  {
+   "Id": "Microsoft.XboxGamingOverlay",
+   "Nom": "Xbox Game Bar",
+   "Profil": "Total",
+   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+  },
+  {
+   "Id": "DellInc.DellDigitalDelivery",
+   "Nom": "Dell Digital Delivery",
+   "Profil": "Total",
    "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
