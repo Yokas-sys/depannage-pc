@@ -14,7 +14,7 @@
         <TextBlock Text="DépannagePC" FontSize="20" FontWeight="Bold"/>
         <TextBlock x:Name="InfoMachine" Foreground="{StaticResource TexteDiscret}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
       </StackPanel>
-      <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click"/>
+      <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click" ToolTip="Enregistre l'état actuel de Windows (réglages, pilotes, programmes) pour pouvoir y revenir depuis « Restauration du système ». Tes documents ne sont pas concernés."/>
       <ListBox x:Name="Menu" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Texte}"
                FontSize="14" SelectionChanged="Menu_SelectionChanged">
         <ListBox.ItemContainerStyle>

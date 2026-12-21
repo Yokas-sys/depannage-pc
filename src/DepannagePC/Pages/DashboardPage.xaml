@@ -5,6 +5,8 @@
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Températures et capteurs"/>
     <TextBlock DockPanel.Dock="Top" x:Name="Statut" Foreground="{StaticResource TexteDiscret}" Margin="0,0,0,10"
                Text="Initialisation des capteurs..." TextWrapping="Wrap"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,10"
+               Text="Lecture seule : cet écran ne change rien. Repères : processeur normal sous 75 °C, à surveiller jusqu'à 90 °C, trop chaud au-delà. Min et Max sont les valeurs vues depuis l'ouverture de l'appli. « Commande ventilo » est la puissance demandée au ventilateur, en %."/>
     <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
               Background="{StaticResource FondPanneau}" RowBackground="{StaticResource FondPanneau}"
               AlternatingRowBackground="#2C2C35" Foreground="{StaticResource Texte}"

@@ -6,15 +6,26 @@
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
                Text="« Tout réparer » répare d'abord l'image Windows avec DISM (connexion Internet conseillée), puis vérifie les fichiers système avec SFC. Compte 15 à 45 minutes. Un redémarrage est recommandé ensuite."/>
     <WrapPanel DockPanel.Dock="Top" x:Name="Boutons">
-      <Button Content="Tout réparer (recommandé)" Click="ToutReparer_Click"/>
-      <Button Content="DISM : vérification rapide" Background="#4B5563" Click="CheckHealth_Click"/>
-      <Button Content="DISM : analyse complète" Background="#4B5563" Click="ScanHealth_Click"/>
-      <Button Content="DISM : réparer l'image" Background="#4B5563" Click="RestoreHealth_Click"/>
-      <Button Content="SFC : vérifier les fichiers" Background="#4B5563" Click="Sfc_Click"/>
-      <Button Content="Nettoyer les composants (WinSxS)" Background="#4B5563" Click="Composants_Click"/>
+      <Button Content="Tout réparer (recommandé)" Click="ToutReparer_Click" ToolTip="Enchaîne la vérification rapide, la réparation de l'image puis la vérification des fichiers. C'est ce qu'il faut faire en cas de doute."/>
+      <Button Content="DISM : vérification rapide" Background="#4B5563" ToolTip="Regarde en quelques secondes si Windows a déjà repéré une corruption. Ne modifie rien." Click="CheckHealth_Click"/>
+      <Button Content="DISM : analyse complète" Background="#4B5563" ToolTip="Contrôle en profondeur la réserve de fichiers d'origine de Windows (5 à 15 min). Ne modifie rien." Click="ScanHealth_Click"/>
+      <Button Content="DISM : réparer l'image" Background="#4B5563" ToolTip="Remplace les fichiers abîmés de la réserve par des copies saines téléchargées chez Microsoft (10 à 30 min, Internet conseillé)." Click="RestoreHealth_Click"/>
+      <Button Content="SFC : vérifier les fichiers" Background="#4B5563" ToolTip="Compare chaque fichier système à sa copie d'origine et remplace ceux qui sont abîmés (10 à 20 min)." Click="Sfc_Click"/>
+      <Button Content="Nettoyer les composants (WinSxS)" Background="#4B5563" ToolTip="Supprime les anciennes versions de fichiers remplacées par les mises à jour. Libère souvent plusieurs Go. Les mises à jour déjà installées ne pourront plus être désinstallées." Click="Composants_Click"/>
     </WrapPanel>
+    <Expander DockPanel.Dock="Top" Header="Comprendre chaque bouton" Foreground="{StaticResource Texte}" Margin="0,0,0,8">
+      <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TexteDiscret}" Margin="8,6,0,0" LineHeight="20">
+        <Run FontWeight="SemiBold" Foreground="{StaticResource Texte}" Text="Tout réparer : "/><Run Text="le bon choix en cas de doute. Enchaîne les trois étapes ci-dessous dans le bon ordre."/><LineBreak/>
+        <Run FontWeight="SemiBold" Foreground="{StaticResource Texte}" Text="DISM vérification rapide : "/><Run Text="quelques secondes, ne modifie rien. Dit si Windows a déjà noté une corruption."/><LineBreak/>
+        <Run FontWeight="SemiBold" Foreground="{StaticResource Texte}" Text="DISM analyse complète : "/><Run Text="5 à 15 minutes, ne modifie rien. Contrôle la réserve de fichiers d'origine de Windows."/><LineBreak/>
+        <Run FontWeight="SemiBold" Foreground="{StaticResource Texte}" Text="DISM réparer l'image : "/><Run Text="10 à 30 minutes. Répare cette réserve avec des copies saines de Microsoft. Ne touche pas à tes fichiers ni à tes programmes."/><LineBreak/>
+        <Run FontWeight="SemiBold" Foreground="{StaticResource Texte}" Text="SFC : "/><Run Text="10 à 20 minutes. Remplace les fichiers système abîmés par leur version d'origine. Ne touche pas à tes fichiers ni à tes programmes."/><LineBreak/>
+        <Run FontWeight="SemiBold" Foreground="{StaticResource Texte}" Text="Nettoyer les composants : "/><Run Text="libère de la place en supprimant les anciennes versions de fichiers. Seule conséquence : les mises à jour déjà installées ne pourront plus être désinstallées."/><LineBreak/>
+        <Run Text="Ces réparations ne s'annulent pas, car elles remettent simplement les fichiers d'origine de Microsoft. Elles sont sans danger."/>
+      </TextBlock>
+    </Expander>
     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,8">
-      <Button x:Name="BoutonAnnuler" Content="Annuler" Background="#B91C1C" IsEnabled="False" Click="Annuler_Click"/>
+      <Button x:Name="BoutonAnnuler" Content="Annuler" Background="#B91C1C" IsEnabled="False" ToolTip="Arrête l'opération en cours. Sans danger : Windows reprendra la réparation plus tard si besoin." Click="Annuler_Click"/>
       <TextBlock x:Name="Statut" VerticalAlignment="Center" Margin="8,0,0,8" Foreground="{StaticResource TexteDiscret}"/>
     </StackPanel>
     <TextBox x:Name="Sortie" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"

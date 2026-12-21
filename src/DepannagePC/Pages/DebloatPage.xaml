@@ -25,15 +25,15 @@
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,10"
                Text="Choisis un profil : chaque réglage et chaque appli est expliqué ci-dessous avant que tu valides. Un point de restauration est créé avant d'appliquer, et tout reste annulable depuis l'Historique."/>
 
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" x:Name="BarreProfils" Margin="0,0,0,4"/>
-    <Border DockPanel.Dock="Top" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" x:Name="BoutonAppliquer" Content="Appliquer la sélection" Background="#16A34A"
-                Margin="12,0,0,0" VerticalAlignment="Center" Click="Appliquer_Click"/>
-        <TextBlock x:Name="DescriptionProfil" TextWrapping="Wrap" VerticalAlignment="Center"
-                   Text="Aucun profil choisi. Tu peux aussi cocher les lignes une par une."/>
-      </DockPanel>
-    </Border>
+    <UniformGrid DockPanel.Dock="Top" Rows="1" x:Name="CartesProfils" Margin="0,0,0,8"/>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button DockPanel.Dock="Right" x:Name="BoutonAppliquer" Content="Appliquer la sélection" Background="#16A34A"
+              Margin="12,0,0,0" VerticalAlignment="Center" Click="Appliquer_Click"
+              ToolTip="Crée un point de restauration, puis applique les réglages cochés et retire les applis cochées. Tout reste annulable."/>
+      <Button DockPanel.Dock="Right" Content="Tout décocher" Background="#374151" VerticalAlignment="Center" Click="Decocher_Click"/>
+      <TextBlock x:Name="DescriptionProfil" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource TexteDiscret}"
+                 Text="Clique sur un profil pour cocher ses réglages et ses applis. Tu peux ensuite décocher ce que tu veux garder."/>
+    </DockPanel>
 
     <TextBlock DockPanel.Dock="Bottom" x:Name="Statut" Foreground="{StaticResource TexteDiscret}" Margin="0,8,0,0" TextWrapping="Wrap"/>
     <TabControl x:Name="Onglets" Background="Transparent" BorderThickness="0">

@@ -14,15 +14,7 @@ public partial class DebloatPage : UserControl
     public DebloatPage()
     {
         InitializeComponent();
-        foreach (var p in Debloat.Profils)
-        {
-            var bouton = new Button { Content = "Profil " + p.Nom, Tag = p, Background = new SolidColorBrush(Color.FromRgb(0x4B, 0x55, 0x63)), ToolTip = p.Description };
-            bouton.Click += (_, _) => ChoisirProfil(p);
-            BarreProfils.Children.Add(bouton);
-        }
-        var aucun = new Button { Content = "Tout décocher", Background = new SolidColorBrush(Color.FromRgb(0x37, 0x41, 0x51)) };
-        aucun.Click += (_, _) => ChoisirRang(-1, "Aucun profil choisi. Tu peux aussi cocher les lignes une par une.");
-        BarreProfils.Children.Add(aucun);
+        foreach (var p in Debloat.Profils) CartesProfils.Children.Add(CreerCarte(p));
         Loaded += async (_, _) => { if (!_charge) await ChargerAsync(); };
     }
 
@@ -45,11 +37,51 @@ public partial class DebloatPage : UserControl
         Statut.Text = $"{_reglages.Count(r => r.DejaApplique)} réglage(s) déjà en place sur ce PC. Source : {Debloat.Source}";
     }
 
+    private static readonly Brush FondCarte = new SolidColorBrush(Color.FromRgb(0x26, 0x26, 0x2E));
+    private static readonly Brush BordActif = new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6));
+
+    /// <summary>Carte cliquable qui explique le profil : pour qui, ce que ça fait, ce que tu remarqueras.</summary>
+    private Border CreerCarte(Profil p)
+    {
+        TextBlock Ligne(string titre, string texte) => new()
+        {
+            TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), FontSize = 12,
+            Inlines =
+            {
+                new System.Windows.Documents.Run(titre) { Foreground = (Brush)FindResource("TexteDiscret") },
+                new System.Windows.Documents.Run(texte),
+            }
+        };
+        var pile = new StackPanel();
+        pile.Children.Add(new TextBlock { Text = p.Nom, FontSize = 16, FontWeight = FontWeights.SemiBold });
+        pile.Children.Add(Ligne("Pour qui : ", p.PourQui));
+        pile.Children.Add(Ligne("Ce que ça fait : ", p.CeQueCaFait));
+        pile.Children.Add(Ligne("Ce que tu remarqueras : ", p.CeQueTuRemarqueras));
+        var carte = new Border
+        {
+            Child = new ScrollViewer { Content = pile, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 210 },
+            Background = FondCarte, CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 10),
+            Margin = new Thickness(0, 0, 8, 0), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
+            Cursor = System.Windows.Input.Cursors.Hand, Tag = p,
+        };
+        carte.MouseLeftButtonUp += (_, _) => ChoisirProfil(p);
+        return carte;
+    }
+
     private void ChoisirProfil(Profil p)
     {
-        ChoisirRang(Debloat.RangProfil(p.Id), $"Profil {p.Nom} : {p.Description}");
-        foreach (Button b in BarreProfils.Children.OfType<Button>())
-            b.Background = new SolidColorBrush(b.Tag == p ? Color.FromRgb(0x3B, 0x82, 0xF6) : Color.FromRgb(0x4B, 0x55, 0x63));
+        var r = _reglages.Count(x => x.Rang <= Debloat.RangProfil(p.Id) && !x.DejaApplique);
+        var a = _applis.Count(x => x.Rang <= Debloat.RangProfil(p.Id));
+        ChoisirRang(Debloat.RangProfil(p.Id),
+            $"Profil {p.Nom} choisi : {r} réglage(s) et {a} appli(s) cochés. Lis les lignes ci-dessous et décoche ce que tu veux garder.");
+        foreach (var c in CartesProfils.Children.OfType<Border>())
+            c.BorderBrush = c.Tag == p ? BordActif : Brushes.Transparent;
+    }
+
+    private void Decocher_Click(object s, RoutedEventArgs e)
+    {
+        ChoisirRang(-1, "Clique sur un profil pour cocher ses réglages et ses applis. Tu peux ensuite décocher ce que tu veux garder.");
+        foreach (var c in CartesProfils.Children.OfType<Border>()) c.BorderBrush = Brushes.Transparent;
     }
 
     /// <summary>Les profils sont cumulatifs : Recommandé contient Minimum, Agressif contient Recommandé, etc.</summary>

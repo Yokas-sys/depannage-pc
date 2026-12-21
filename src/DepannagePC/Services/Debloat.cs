@@ -38,7 +38,9 @@ public sealed class Profil
 {
     public string Id { get; set; } = "";
     public string Nom { get; set; } = "";
-    public string Description { get; set; } = "";
+    public string PourQui { get; set; } = "";
+    public string CeQueCaFait { get; set; } = "";
+    public string CeQueTuRemarqueras { get; set; } = "";
 }
 
 public sealed class AppliCatalogue

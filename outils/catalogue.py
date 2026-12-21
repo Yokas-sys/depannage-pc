@@ -117,10 +117,18 @@ add("Total","outil",[("Microsoft.MicrosoftStickyNotes","Pense-bêtes"),("Microso
 apps=[{"Id":i,"Nom":n,"Profil":p,"CeQueCest":G[g][0],"SiTuLaRetires":G[g][1]} for i,n,g,p in A]
 json.dump({"Source":"Réglages adaptés de Win11Debloat (github.com/Raphire/Win11Debloat, licence MIT), classés par DépannagePC",
   "Profils":[
-   {"Id":"Minimum","Nom":"Minimum","Description":"Enlève le surplus de Windows (jeux et applis promotionnelles, publicités, collecte de données) pour une base saine. Aucune fonction utile ne disparaît."},
-   {"Id":"Recommande","Nom":"Recommandé","Description":"Pour tous ceux qui travaillent ou jouent : Minimum + un PC plus rapide, plus fiable et plus calme (IA intrusive, Edge en arrière-plan, redémarrages surprise, démarrage). Sérénité avant tout."},
-   {"Id":"Agressif","Nom":"Agressif","Description":"Pour les joueurs et les PC modestes : Recommandé + effets visuels coupés, Xbox Game Bar, applis grand public et logiciels constructeurs retirés. Quelques fonctions secondaires disparaissent."},
-   {"Id":"Total","Nom":"Total","Description":"Poste de travail dédié (calcul, recherche) : le moins de parasites possible. Localisation, chiffrement automatique, pilotes automatiques et petits outils sont aussi coupés."}],
+   {"Id":"Minimum","Nom":"Minimum","PourQui":"Tout le monde, et surtout un PC neuf ou fraîchement réinstallé.",
+    "CeQueCaFait":"Enlève le surplus livré avec Windows : jeux et applis promotionnelles, applis Bing, vieilles applis Microsoft, publicités et collecte de données.",
+    "CeQueTuRemarqueras":"Un menu Démarrer propre et moins de pubs. Aucune fonction utile ne disparaît."},
+   {"Id":"Recommande","Nom":"Recommandé","PourQui":"Toute personne qui travaille ou joue sur son PC et veut qu'il soit agréable et fiable sans s'en occuper.",
+    "CeQueCaFait":"Minimum + coupe l'IA intrusive (Copilot, Recall), la recherche Bing, les widgets, Edge en arrière-plan et les redémarrages surprise. Active le vrai arrêt du PC et accélère le démarrage.",
+    "CeQueTuRemarqueras":"Un PC plus rapide et plus calme. Edge et Windows peuvent afficher « géré par votre organisation » : c'est normal."},
+   {"Id":"Agressif","Nom":"Agressif","PourQui":"Joueurs et PC modestes qui veulent chaque goutte de performance.",
+    "CeQueCaFait":"Recommandé + coupe transparence, animations, Xbox Game Bar et enregistrement de jeu, l'IA des applis, les logiciels constructeurs automatiques, et retire les applis grand public (streaming, réseaux sociaux, météo, cartes...).",
+    "CeQueTuRemarqueras":"Une interface plus sèche et quelques applis secondaires en moins. Tout l'essentiel reste."},
+   {"Id":"Total","Nom":"Total","PourQui":"Poste dédié au calcul ou à la recherche, qui doit avoir le moins de parasites possible.",
+    "CeQueCaFait":"Agressif + coupe la localisation, « Localiser mon appareil », le chiffrement automatique et les pilotes via Windows Update, et retire les petits outils (pense-bêtes, alarmes, OneNote, Teams).",
+    "CeQueTuRemarqueras":"Certaines fonctions disparaissent vraiment. À réserver aux connaisseurs qui savent mettre à jour leurs pilotes."}],
   "Reglages":out,"Applis":apps},open(sys.argv[1],'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 from collections import Counter
 print(Counter(r['Profil'] for r in out), Counter(a['Profil'] for a in apps), len(out), len(apps))
