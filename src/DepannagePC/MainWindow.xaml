@@ -1,11 +1,11 @@
 <Window x:Class="DepannagePC.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DépannagePC" Height="720" Width="1100" MinWidth="900" MinHeight="560"
+        Title="DépannagePC" Height="720" Width="1140" MinWidth="940" MinHeight="560"
         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" WindowStartupLocation="CenterScreen">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="210"/>
+      <ColumnDefinition Width="250"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
@@ -15,7 +15,7 @@
         <TextBlock x:Name="InfoMachine" Foreground="{StaticResource TexteDiscret}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
       </StackPanel>
       <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click" ToolTip="Enregistre l'état actuel de Windows (réglages, pilotes, programmes) pour pouvoir y revenir depuis « Restauration du système ». Tes documents ne sont pas concernés."/>
-      <ListBox x:Name="Menu" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Texte}"
+      <ListBox x:Name="Menu" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Texte}"
                FontSize="14" SelectionChanged="Menu_SelectionChanged">
         <ListBoxItem Tag="diagnostic">Diagnostic</ListBoxItem>
         <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
