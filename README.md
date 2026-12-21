@@ -16,6 +16,10 @@ Tout ce que fait l'appli est réversible : chaque changement est noté dans un h
   par programme ; sécurité, son, pilotes, clavier/souris sont protégés.
 - **Point de restauration** en un clic, **journal** de toutes les actions (dossier `Journaux` à côté de l'exe).
 
+- **Alléger et optimiser** (v0.3) : 4 profils cumulatifs (Minimum, Recommandé, Agressif, Total), 40 réglages et ~100 applis
+  préinstallées, chacun expliqué (« ce que ça fait », « ce que ça change pour toi »). Catalogue adapté de
+  [Win11Debloat](https://github.com/Raphire/Win11Debloat) (licence MIT, voir `src/DepannagePC/Donnees/LICENSE-Win11Debloat.txt`).
+
 ## Prévu
 Service de ventilateurs en arrière-plan (courbes + sécurité température), nettoyage, réseau,
 nettoyage du registre (sauvegarde .reg, déjà prévu dans l'historique), débloat.

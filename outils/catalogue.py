@@ -1,0 +1,126 @@
+import json, sys
+regs=json.load(open('/tmp/conv/regs.json'))
+ORDRE=["Minimum","Recommande","Agressif","Total",""]
+# id, categorie, nom, ce que ça fait, ce que ça change pour toi, risque, profil
+C=[
+# ---------- Minimum ----------
+("Disable_Windows_Suggestions","Publicité","Couper les suggestions et publicités de Windows",
+ "Empêche Windows d'installer des applis promotionnelles en douce et retire les « conseils » publicitaires du menu Démarrer, des Paramètres et des notifications.",
+ "Rien ne disparaît de tes applis. Tu verras simplement moins de pubs et de suggestions.","Faible","Minimum"),
+("Disable_Lockscreen_Tips","Publicité","Retirer les astuces de l'écran de verrouillage",
+ "Garde ton image de fond mais retire les textes et liens promotionnels posés dessus.","Aucun changement visible à part l'absence de ces textes.","Faible","Minimum"),
+("Disable_Settings_365_Ads","Publicité","Retirer les pubs Microsoft 365 des Paramètres",
+ "Masque les encarts qui poussent à s'abonner à Microsoft 365 sur la page d'accueil des Paramètres.","Aucun, si ce n'est moins de pub.","Faible","Minimum"),
+("Disable_Telemetry","Confidentialité","Réduire la télémétrie et la publicité ciblée",
+ "Envoie à Microsoft le minimum de données de diagnostic, coupe l'identifiant publicitaire, l'historique d'activité, le suivi des applis lancées et le service de rapport d'erreurs.",
+ "Rien ne change dans ton usage. Windows peut afficher « Certains paramètres sont gérés par votre organisation » sur la page Confidentialité : c'est la trace de ce réglage, pas un piratage.","Faible","Minimum"),
+("Disable_Update_ASAP","Windows Update","Ne pas recevoir les nouveautés en avant-première",
+ "Windows n'installe plus les nouvelles fonctions dès leur sortie, souvent moins testées.","Les mises à jour de sécurité continuent normalement. Les nouveautés arrivent un peu plus tard, une fois stabilisées.","Faible","Minimum"),
+# ---------- Recommandé ----------
+("Disable_Copilot","IA","Désactiver Copilot","Retire l'assistant Copilot de la barre des tâches et de Windows.",
+ "Le bouton Copilot disparaît. Tu peux toujours utiliser Copilot sur le web si tu en as besoin.","Faible","Recommande"),
+("Disable_AI_Recall","IA","Désactiver Recall","Empêche Windows de prendre des captures d'écran régulières de ton activité pour les retrouver plus tard.",
+ "Recall et « Cliquer pour faire » ne sont plus disponibles. Gain en confidentialité et en espace disque.","Faible","Recommande"),
+("Disable_AI_Service_Auto_Start","IA","Ne plus lancer le service IA au démarrage","Le service IA de Windows ne démarre que si une appli en a besoin.",
+ "Un service de moins au démarrage. Les fonctions IA restent possibles à la demande.","Faible","Recommande"),
+("Disable_Bing_Cortana_In_Search","Recherche","Recherche locale uniquement (sans Bing)","La recherche du menu Démarrer ne cherche plus sur Internet, seulement sur le PC.",
+ "Plus de résultats web dans le menu Démarrer : la recherche est plus rapide et plus privée. Pour chercher sur le web, utilise ton navigateur.","Faible","Recommande"),
+("Disable_Widgets","Barre des tâches","Désactiver les widgets (actualités, météo)","Retire le panneau d'actualités et de météo de la barre des tâches.",
+ "L'icône météo et le panneau d'actualités disparaissent. Moins de processus en arrière-plan.","Faible","Recommande"),
+("Disable_Startup_Delay","Performance","Lancer les programmes de démarrage sans attendre","Windows attend normalement quelques secondes après l'ouverture de session avant de lancer les programmes de démarrage.",
+ "Tes programmes habituels apparaissent plus vite après l'allumage.","Faible","Recommande"),
+("Enable_End_Task","Confort","Ajouter « Fin de tâche » au clic droit de la barre des tâches","Ajoute une option pour fermer de force une appli bloquée, sans ouvrir le Gestionnaire des tâches.",
+ "Une ligne de plus dans le menu du clic droit sur une appli de la barre des tâches.","Faible","Recommande"),
+("Show_Extensions_For_Known_File_Types","Sécurité","Afficher les extensions des fichiers","Affiche la fin du nom des fichiers (.pdf, .exe, .docx...).",
+ "Les noms de fichiers sont un peu plus longs. Tu repères facilement un faux fichier comme « facture.pdf.exe ».","Faible","Recommande"),
+# ---------- Agressif ----------
+("Disable_Edge_Ads_And_Suggestions","Navigateurs","Retirer pubs, actualités et achats d'Edge","Coupe le fil d'actualités, l'assistant d'achat, Microsoft Rewards et les suggestions dans Edge.",
+ "Edge affiche « Votre navigateur est géré par votre organisation » : c'est normal, c'est ainsi que ce réglage fonctionne.","Faible","Recommande"),
+("Disable_Edge_Startup","Navigateurs","Empêcher Edge de tourner en arrière-plan","Edge ne se précharge plus à l'ouverture de session et se ferme vraiment quand tu le fermes.",
+ "Moins de mémoire utilisée. Edge met une seconde de plus à s'ouvrir. Même message « géré par votre organisation » dans Edge.","Faible","Recommande"),
+("Disable_Edge_AI_Features","IA","Désactiver les fonctions IA d'Edge","Retire Copilot et les fonctions IA intégrées à Edge.","Edge affiche « géré par votre organisation ».","Faible","Agressif"),
+("Disable_Chrome_AI_Features","IA","Désactiver les fonctions IA de Chrome","Retire les fonctions IA intégrées à Google Chrome.","Chrome peut afficher « Géré par votre organisation ».","Faible","Agressif"),
+("Disable_Paint_AI_Features","IA","Désactiver les fonctions IA de Paint","Retire Cocréateur, la génération d'images et les autres fonctions IA de Paint.","Paint garde tous ses outils classiques.","Faible","Agressif"),
+("Disable_Notepad_AI_Features","IA","Désactiver les fonctions IA du Bloc-notes","Retire la réécriture et le résumé par IA du Bloc-notes.","Le Bloc-notes reste identique pour écrire.","Faible","Agressif"),
+("Disable_Start_WebView2","Performance","Alléger la recherche du menu Démarrer","Utilise un affichage plus simple pour la recherche du menu Démarrer.","Moins de mémoire utilisée ; l'apparence de la recherche peut légèrement changer.","Faible","Recommande"),
+("Disable_Explorer_Preloading","Performance","Ne pas précharger l'Explorateur de fichiers","Windows ne garde plus l'Explorateur en mémoire quand aucune fenêtre n'est ouverte.","Un peu de mémoire libérée ; la première fenêtre de l'Explorateur s'ouvre une fraction de seconde plus lentement.","Faible","Recommande"),
+("Disable_DVR","Jeux","Désactiver l'enregistrement de jeu en arrière-plan","Coupe l'enregistrement automatique des dernières minutes de jeu.","Un peu plus de performances en jeu. Tu ne peux plus enregistrer tes parties avec l'outil de Windows.","Faible","Agressif"),
+("Disable_Fast_Startup","Système","Désactiver le démarrage rapide","Chaque extinction devient un vrai arrêt complet au lieu d'une demi-veille.",
+ "Règle beaucoup de bugs de pilotes et de mises à jour bloquées. L'allumage prend quelques secondes de plus.","Faible","Recommande"),
+("Disable_Delivery_Optimization","Windows Update","Ne pas partager les mises à jour avec d'autres PC","Ton PC n'envoie plus de morceaux de mises à jour aux autres ordinateurs via Internet.","Économise ta connexion. Les mises à jour arrivent toujours.","Faible","Recommande"),
+("Prevent_Auto_Reboot","Windows Update","Pas de redémarrage automatique pendant que tu travailles","Windows télécharge et installe les mises à jour, mais attend que tu redémarres toi-même.",
+ "Plus de redémarrage surprise. Pense à redémarrer quand Windows le demande. La page Windows Update affiche « géré par votre organisation ».","Faible","Recommande"),
+("Disable_Device_Auto_App_Download","Windows Update","Bloquer l'installation auto des logiciels constructeurs","Empêche Windows d'installer seul les logiciels fournis par les fabricants (Armoury Crate, Lenovo Vantage, logiciels de souris...).",
+ "Les pilotes s'installent toujours. Les logiciels compagnons (souris RGB, utilitaires constructeur) devront être installés à la main si tu en veux.","Moyen","Agressif"),
+("Disable_Sticky_Keys_Shortcut","Confort","Désactiver le raccourci des touches rémanentes","Supprime la fenêtre qui surgit après 5 appuis sur Maj.","Plus de fenêtre surprise en jeu. La fonction reste activable dans les paramètres d'accessibilité.","Faible","Agressif"),
+("Disable_Modern_Standby_Networking","Système","Couper le réseau pendant la veille","Le PC ne reste plus connecté à Internet pendant la veille moderne.","Économise la batterie des portables. Mails et notifications n'arrivent qu'au réveil.","Faible","Agressif"),
+("Disable_Transparency","Apparence","Désactiver la transparence","Remplace les effets de flou et de transparence par des couleurs pleines.","Interface un peu plus fluide sur les PC modestes, look plus plat.","Faible","Agressif"),
+# ---------- Total ----------
+("Disable_Game_Bar_Integration","Jeux","Désactiver la Xbox Game Bar","Coupe la Game Bar (Win+G) et ses fenêtres surgissantes.","Plus de superposition Xbox en jeu ni de capture avec Win+G.","Moyen","Agressif"),
+("Disable_Animations","Apparence","Désactiver les animations","Coupe les animations d'ouverture, de fermeture et de défilement.","Interface plus vive mais plus sèche. Modifie aussi quelques effets visuels liés.","Faible","Agressif"),
+("Disable_Location_Services","Confidentialité","Désactiver la localisation","Coupe la localisation pour Windows et toutes les applis.","La météo locale, les cartes et « Localiser mon appareil » ne fonctionnent plus.","Moyen","Total"),
+("Disable_Find_My_Device","Confidentialité","Désactiver « Localiser mon appareil »","Le PC n'envoie plus sa position à ton compte Microsoft.","Tu ne pourras plus retrouver le PC en cas de perte ou de vol.","Moyen","Total"),
+("Disable_Bitlocker_Auto_Encryption","Système","Empêcher le chiffrement automatique BitLocker","Windows ne chiffre plus le disque tout seul lors d'une réinstallation.",
+ "Ne déchiffre pas un disque déjà chiffré. Sans chiffrement, un voleur peut lire le disque.","Moyen","Total"),
+("Disable_Driver_Updates","Windows Update","Bloquer les pilotes via Windows Update","Windows Update n'installe plus de pilotes.",
+ "Utile seulement si un pilote récent pose problème. Sinon tu devras mettre à jour tes pilotes toi-même.","Élevé","Total"),
+("Disable_Enhance_Pointer_Precision","Confort","Désactiver l'accélération de la souris","La souris se déplace exactement selon ton geste, quelle que soit la vitesse.","Apprécié en jeu ; il faut parfois augmenter la vitesse du pointeur.","Faible","Agressif"),
+# ---------- À la carte (goûts personnels, hors profils) ----------
+("Disable_Show_More_Options_Context_Menu","Personnalisation","Clic droit complet (style Windows 10)","Affiche directement le menu du clic droit complet, sans « Afficher plus d'options ».","Le menu redevient celui de Windows 10. Nécessite de redémarrer l'Explorateur.","Faible",""),
+("Align_Taskbar_Left","Personnalisation","Aligner la barre des tâches à gauche","Place le bouton Démarrer et les icônes à gauche, comme avant.","Seulement l'apparence change.","Faible",""),
+("Disable_Chat_Taskbar","Personnalisation","Retirer l'icône Conversation","Retire le raccourci Teams Conversation de la barre des tâches.","Seulement l'apparence change.","Faible",""),
+("Hide_Taskview_Taskbar","Personnalisation","Retirer le bouton Vue des tâches","Retire le bouton des bureaux virtuels. Win+Tab marche toujours.","Seulement l'apparence change.","Faible",""),
+]
+EXCLURE={("Disable_Telemetry","Spynet")}  # on ne touche pas à l'envoi d'échantillons de Windows Defender
+out=[]
+for f,cat,nom,fait,change,risque,profil in C:
+    ops=[]
+    src=regs.get(f)
+    if f=="Disable_Widgets":
+        ops=[{"Action":"Ecrire","Ruche":"LocalMachine","Cle":"SOFTWARE\\Policies\\Microsoft\\Dsh","Nom":"AllowNewsAndInterests","Type":"DWord","Valeur":"0"}]
+    else:
+        for o in src:
+            k=o['key']
+            if any(f==a and b in k for a,b in EXCLURE): continue
+            for p,h in (("HKEY_CURRENT_USER\\","CurrentUser"),("HKEY_LOCAL_MACHINE\\","LocalMachine"),("HKEY_CLASSES_ROOT\\","Classes"),("HKEY_USERS\\","Users")):
+                if k.startswith(p):
+                    hive=h; sub=k[len(p):]
+                    if h=="Classes": hive="LocalMachine"; sub="SOFTWARE\\Classes\\"+sub
+                    break
+            else: sys.exit(f"ruche {k}")
+            if o['op']=='set': ops.append({"Action":"Ecrire","Ruche":hive,"Cle":sub,"Nom":o['name'],"Type":o['type'],"Valeur":str(o['value'])})
+            elif o['op']=='deletevalue': ops.append({"Action":"Supprimer","Ruche":hive,"Cle":sub,"Nom":o['name']})
+            else: sys.exit(o)
+    assert ops, f
+    out.append({"Id":f,"Categorie":cat,"Nom":nom,"CeQueCaFait":fait,"CeQueCaChange":change,"Risque":risque,"Profil":profil,"Operations":ops})
+
+G={
+"jeu":("Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.","Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."),
+"bing":("Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.","Les mêmes infos restent accessibles dans ton navigateur."),
+"obsolete":("Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.","Aucun manque pour la plupart des gens. Réinstallable depuis le Store."),
+"grandpublic":("Appli de service en ligne préinstallée (streaming, réseau social...).","Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."),
+"utilitaire":("Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).","Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."),
+"outil":("Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).","À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."),
+"constructeur":("Appli d'accueil ou d'enregistrement du fabricant du PC.","Aucun impact sur le matériel ni les pilotes."),
+}
+A=[ # id, nom, groupe, profil
+]
+def add(profil,groupe,items):
+    for i,n in items: A.append((i,n,groupe,profil))
+add("Minimum","jeu",[("king.com.CandyCrushSaga","Candy Crush Saga"),("king.com.CandyCrushSodaSaga","Candy Crush Soda Saga"),("king.com.BubbleWitch3Saga","Bubble Witch 3"),("Asphalt8Airborne","Asphalt 8"),("CaesarsSlotsFreeCasino","Caesars Slots"),("COOKINGFEVER","Cooking Fever"),("DisneyMagicKingdoms","Disney Magic Kingdoms"),("FarmVille2CountryEscape","FarmVille 2"),("HiddenCity","Hidden City"),("MarchofEmpires","March of Empires"),("flaregamesGmbH.RoyalRevolt","Royal Revolt"),("NYTCrossword","NYT Crossword"),("ACGMediaPlayer","ACG Media Player"),("ActiproSoftwareLLC","Actipro"),("CyberLinkMediaSuiteEssentials","CyberLink Media Suite"),("PhototasticCollage","Phototastic Collage"),("PicsArt-PhotoStudio","PicsArt"),("PolarrPhotoEditorAcademicEdition","Polarr"),("Sidia.LiveWallpaper","Live Wallpaper"),("WinZipUniversal","WinZip Universal"),("OneCalendar","One Calendar"),("Flipboard","Flipboard"),("AutodeskSketchBook","SketchBook"),("DrawboardPDF","Drawboard PDF"),("AdobeSystemsIncorporated.AdobePhotoshopExpress","Photoshop Express"),("Amazon.com.Amazon","Amazon")])
+add("Minimum","bing",[("Microsoft.BingFinance","Finance (Bing)"),("Microsoft.BingFoodAndDrink","Cuisine (Bing)"),("Microsoft.BingHealthAndFitness","Santé (Bing)"),("Microsoft.BingNews","Actualités (Bing)"),("Microsoft.BingSports","Sports (Bing)"),("Microsoft.BingTravel","Voyages (Bing)"),("Microsoft.BingTranslator","Traducteur (Bing)")])
+add("Minimum","obsolete",[("Microsoft.3DBuilder","3D Builder"),("Microsoft.Microsoft3DViewer","Visionneuse 3D"),("Microsoft.Print3D","Print 3D"),("Microsoft.MixedReality.Portal","Portail de réalité mixte"),("Microsoft.Office.Sway","Sway"),("Microsoft.OneConnect","Forfaits mobiles"),("Microsoft.Messaging","Messages"),("Microsoft.MicrosoftPowerBIForWindows","Power BI"),("Microsoft.Getstarted","Astuces / Prise en main"),("Microsoft.WindowsFeedbackHub","Hub de commentaires"),("Microsoft.SkypeApp","Skype (abandonné)"),("Microsoft.XboxApp","Xbox (ancienne appli)"),("Microsoft.Windows.DevHome","Dev Home"),("Microsoft.549981C3F5F10","Cortana (abandonnée)"),("MicrosoftTeams","Teams personnel (ancien)"),("Microsoft.PCManager","PC Manager"),("Microsoft.MicrosoftPCManager","PC Manager"),("Microsoft.Windows.AIHub","AI Hub"),("Microsoft.NetworkSpeedTest","Test de débit"),("Microsoft.MicrosoftOfficeHub","Microsoft 365 (raccourci Office)"),("Clipchamp.Clipchamp","Clipchamp (montage vidéo)"),("Microsoft.MicrosoftSolitaireCollection","Solitaire Collection (avec pubs)")])
+add("Agressif","grandpublic",[("4DF9E0F8.Netflix","Netflix"),("SpotifyAB.SpotifyMusic","Spotify"),("BytedancePte.Ltd.TikTok","TikTok"),("Facebook.Instagram","Instagram"),("FACEBOOK.FACEBOOK","Facebook"),("AmazonVideo.PrimeVideo","Prime Video"),("Disney.37853FC22B2CE","Disney+"),("LinkedInforWindows","LinkedIn"),("Duolingo-LearnLanguagesforFree","Duolingo"),("HULULLC.HULUPLUS","Hulu"),("iHeartRadio","iHeartRadio"),("PandoraMediaInc","Pandora"),("SlingTV","Sling TV"),("TuneInRadio","TuneIn Radio")])
+add("Agressif","utilitaire",[("Microsoft.BingWeather","Météo"),("Microsoft.WindowsMaps","Cartes"),("Microsoft.ZuneVideo","Films et TV"),("Microsoft.Todos","To Do"),("Microsoft.MicrosoftJournal","Journal"),("Microsoft.PowerAutomateDesktop","Power Automate"),("Microsoft.windowscommunicationsapps","Courrier et Calendrier (ancien)"),("Microsoft.People","Contacts"),("Microsoft.OutlookForWindows","Outlook (nouveau)"),("Microsoft.YourPhone","Lien avec Windows (téléphone)"),("MicrosoftWindows.CrossDevice","Expérience multi-appareils"),("Microsoft.GamingApp","Xbox"),("Microsoft.XboxGameOverlay","Xbox Game Bar (ancien)"),("Microsoft.XboxGamingOverlay","Xbox Game Bar"),("Microsoft.BingSearch","Recherche Bing"),("MicrosoftCorporationII.Windows365","Windows 365"),("Microsoft.Whiteboard","Whiteboard"),("Microsoft.StartExperiencesApp","Suggestions du menu Démarrer"),("Microsoft.M365Companions","Compagnons Microsoft 365")])
+add("Agressif","constructeur",[("AD2F1837.HPJumpStarts","HP JumpStart"),("AD2F1837.HPWelcome","HP Welcome"),("AD2F1837.HPConnectedMusic","HP Connected Music"),("AD2F1837.HPConnectedPhotopoweredbySnapfish","HP Connected Photo"),("AcerIncorporated.AcerRegistration","Acer Registration"),("DellInc.DellDigitalDelivery","Dell Digital Delivery"),("SAMSUNGELECTRONICSCO.LTD.SamsungWelcome","Samsung Welcome"),("LGElectronics.LGMonitorApp","LG Monitor App")])
+add("Total","outil",[("Microsoft.MicrosoftStickyNotes","Pense-bêtes"),("Microsoft.WindowsAlarms","Horloge et alarmes"),("Microsoft.WindowsSoundRecorder","Enregistreur audio"),("Microsoft.Office.OneNote","OneNote"),("MSTeams","Teams (peut servir au travail)"),("MicrosoftCorporationII.MicrosoftFamily","Contrôle parental (Family)"),("AD2F1837.HPAIExperienceCenter","HP AI Experience Center")])
+apps=[{"Id":i,"Nom":n,"Profil":p,"CeQueCest":G[g][0],"SiTuLaRetires":G[g][1]} for i,n,g,p in A]
+json.dump({"Source":"Réglages adaptés de Win11Debloat (github.com/Raphire/Win11Debloat, licence MIT), classés par DépannagePC",
+  "Profils":[
+   {"Id":"Minimum","Nom":"Minimum","Description":"Enlève le surplus de Windows (jeux et applis promotionnelles, publicités, collecte de données) pour une base saine. Aucune fonction utile ne disparaît."},
+   {"Id":"Recommande","Nom":"Recommandé","Description":"Pour tous ceux qui travaillent ou jouent : Minimum + un PC plus rapide, plus fiable et plus calme (IA intrusive, Edge en arrière-plan, redémarrages surprise, démarrage). Sérénité avant tout."},
+   {"Id":"Agressif","Nom":"Agressif","Description":"Pour les joueurs et les PC modestes : Recommandé + effets visuels coupés, Xbox Game Bar, applis grand public et logiciels constructeurs retirés. Quelques fonctions secondaires disparaissent."},
+   {"Id":"Total","Nom":"Total","Description":"Poste de travail dédié (calcul, recherche) : le moins de parasites possible. Localisation, chiffrement automatique, pilotes automatiques et petits outils sont aussi coupés."}],
+  "Reglages":out,"Applis":apps},open(sys.argv[1],'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+from collections import Counter
+print(Counter(r['Profil'] for r in out), Counter(a['Profil'] for a in apps), len(out), len(apps))

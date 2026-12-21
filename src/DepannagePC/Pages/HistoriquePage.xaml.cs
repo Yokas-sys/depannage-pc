@@ -23,7 +23,7 @@ public partial class HistoriquePage : UserControl
             .OrderByDescending(c => c.Date).ToList();
         foreach (var c in selection)
         {
-            try { await Historique.AnnulerAsync(c.Id); }
+            try { await Historique.AnnulerGroupeAsync(c.Id); }
             catch (Exception ex) { MessageBox.Show($"{c.Description} : {ex.Message}", "Annulation impossible"); }
         }
         Recharger();

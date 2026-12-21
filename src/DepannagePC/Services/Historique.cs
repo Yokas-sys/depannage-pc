@@ -11,6 +11,8 @@ public sealed class Changement
     public DateTime Date { get; set; } = DateTime.Now;
     public string Module { get; set; } = "";
     public string Description { get; set; } = "";
+    /// <summary>Les changements d'un même groupe (ex. un réglage de débloat) s'annulent ensemble.</summary>
+    public string? Groupe { get; set; }
     public string Type { get; set; } = "";
     public Dictionary<string, string?> Donnees { get; set; } = new();
     public bool Annule { get; set; }
@@ -28,6 +30,7 @@ public static class Historique
 {
     public const string TypeValeurRegistre = "ValeurRegistre";
     public const string TypeCleRegistreSupprimee = "CleRegistreSupprimee";
+    public const string TypeAppliRetiree = "AppliRetiree";
 
     private static readonly object Verrou = new();
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
@@ -65,7 +68,7 @@ public static class Historique
         File.Move(temporaire, Fichier, overwrite: true);
     }
 
-    private static void Ajouter(Changement c)
+    internal static void Ajouter(Changement c)
     {
         lock (Verrou)
         {
@@ -84,7 +87,7 @@ public static class Historique
     /// Si la valeur est déjà celle voulue, rien n'est fait ni enregistré.
     /// </summary>
     public static void ModifierValeurRegistre(string module, string description, RegistryHive ruche,
-        string cle, string nom, object nouvelleValeur, RegistryValueKind type)
+        string cle, string nom, object nouvelleValeur, RegistryValueKind type, string? groupe = null)
     {
         using var racine = RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
         using var k = racine.CreateSubKey(cle, writable: true);
@@ -100,6 +103,7 @@ public static class Historique
             Module = module,
             Description = description,
             Type = TypeValeurRegistre,
+            Groupe = groupe,
             Donnees =
             {
                 ["ruche"] = ruche.ToString(),
@@ -107,6 +111,33 @@ public static class Historique
                 ["nom"] = nom,
                 ["ancienType"] = ancienType?.ToString(),
                 ["ancienneValeur"] = ancienne is null ? null : Serialiser(ancienne, ancienType!.Value),
+            }
+        });
+    }
+
+    /// <summary>Supprime une valeur de registre après avoir mémorisé son contenu.</summary>
+    public static void SupprimerValeurRegistre(string module, string description, RegistryHive ruche,
+        string cle, string nom, string? groupe = null)
+    {
+        using var racine = RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
+        using var k = racine.OpenSubKey(cle, writable: true);
+        var ancienne = k?.GetValue(nom, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+        if (k is null || ancienne is null) return;
+        var ancienType = k.GetValueKind(nom);
+        k.DeleteValue(nom, throwOnMissingValue: false);
+        Ajouter(new Changement
+        {
+            Module = module,
+            Description = description,
+            Type = TypeValeurRegistre,
+            Groupe = groupe,
+            Donnees =
+            {
+                ["ruche"] = ruche.ToString(),
+                ["cle"] = cle,
+                ["nom"] = nom,
+                ["ancienType"] = ancienType.ToString(),
+                ["ancienneValeur"] = Serialiser(ancienne, ancienType),
             }
         });
     }
@@ -139,6 +170,17 @@ public static class Historique
 
     // ---------- Annulation ----------
 
+    /// <summary>Annule ce changement et tous ceux du même groupe.</summary>
+    public static async Task AnnulerGroupeAsync(Guid id)
+    {
+        var liste = Lire();
+        var c = liste.FirstOrDefault(x => x.Id == id);
+        if (c is null) return;
+        var cibles = c.Groupe is null ? new List<Changement> { c }
+            : liste.Where(x => x.Groupe == c.Groupe && !x.Annule).OrderByDescending(x => x.Date).ToList();
+        foreach (var x in cibles) await AnnulerAsync(x.Id);
+    }
+
     public static async Task AnnulerAsync(Guid id)
     {
         Changement? c;
@@ -153,6 +195,9 @@ public static class Historique
             case TypeCleRegistreSupprimee:
                 var code = await ExecuterReg($"import \"{c.Donnees["sauvegarde"]}\"");
                 if (code != 0) throw new InvalidOperationException($"Réimport du registre refusé (code {code}).");
+                break;
+            case TypeAppliRetiree:
+                await Debloat.ReinstallerAppliAsync(c.Donnees["manifeste"]!);
                 break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");

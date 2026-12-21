@@ -26,6 +26,7 @@
         <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
         <ListBoxItem Tag="repair">Réparer Windows (SFC / DISM)</ListBoxItem>
         <ListBoxItem Tag="startup">Programmes au démarrage</ListBoxItem>
+        <ListBoxItem Tag="debloat">Alléger Windows (débloat)</ListBoxItem>
         <ListBoxItem Tag="history">Historique (annuler)</ListBoxItem>
         <ListBoxItem Tag="log">Journal détaillé</ListBoxItem>
       </ListBox>

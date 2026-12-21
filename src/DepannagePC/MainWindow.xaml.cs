@@ -27,6 +27,7 @@ public partial class MainWindow : Window
                 "dashboard" => new DashboardPage(),
                 "repair" => new RepairPage(),
                 "startup" => new StartupPage(),
+                "debloat" => new DebloatPage(),
                 "history" => new HistoriquePage(),
                 "log" => new LogPage(),
                 _ => throw new InvalidOperationException(tag)

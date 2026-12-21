@@ -10,8 +10,12 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DepannagePC</AssemblyName>
     <RootNamespace>DepannagePC</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Donnees\Debloat.json" LogicalName="Debloat.json" />
+    <None Include="Donnees\LICENSE-Win11Debloat.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
   </ItemGroup>
