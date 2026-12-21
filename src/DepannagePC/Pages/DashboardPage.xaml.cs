@@ -23,7 +23,7 @@ public sealed class LigneCapteur : INotifyPropertyChanged
 
 public partial class DashboardPage : UserControl, IDisposable
 {
-    private readonly Capteurs _capteurs = new();
+    private readonly Capteurs _capteurs = Capteurs.Partage;
     private readonly ObservableCollection<LigneCapteur> _lignes = new();
     private readonly Dictionary<string, LigneCapteur> _parId = new();
     private readonly DispatcherTimer _minuterie = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -100,6 +100,5 @@ public partial class DashboardPage : UserControl, IDisposable
     public void Dispose()
     {
         _minuterie.Stop();
-        _capteurs.Dispose();
     }
 }

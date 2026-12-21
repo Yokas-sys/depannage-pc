@@ -4,9 +4,10 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Programmes au démarrage"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-               Text="Désactiver ne supprime rien : c'est le même mécanisme que le Gestionnaire des tâches, réversible à tout moment. Sélectionne une ou plusieurs lignes (Ctrl+clic)."/>
+               Text="Désactiver ne supprime rien : c'est le même mécanisme que le Gestionnaire des tâches. Chaque changement est noté dans l'Historique et peut être annulé. Les programmes protégés (sécurité, son, pilotes, clavier, souris) ne peuvent pas être désactivés."/>
     <WrapPanel DockPanel.Dock="Top">
-      <Button Content="Désactiver la sélection" Click="Desactiver_Click"/>
+      <Button Content="Désactiver tous les « sans souci »" Click="DesactiverRecommandes_Click"/>
+      <Button Content="Désactiver la sélection" Background="#4B5563" Click="Desactiver_Click"/>
       <Button Content="Activer la sélection" Background="#4B5563" Click="Activer_Click"/>
       <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click"/>
     </WrapPanel>
@@ -24,7 +25,8 @@
       <DataGrid.Columns>
         <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="90"/>
         <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*"/>
-        <DataGridTextColumn Header="Emplacement" Binding="{Binding Emplacement}" Width="190"/>
+        <DataGridTextColumn Header="Conseil" Binding="{Binding Conseil}" Width="*"/>
+        <DataGridTextColumn Header="Emplacement" Binding="{Binding Emplacement}" Width="170"/>
         <DataGridTextColumn Header="Commande" Binding="{Binding Commande}" Width="2*"/>
       </DataGrid.Columns>
     </DataGrid>

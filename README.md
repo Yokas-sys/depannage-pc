@@ -2,14 +2,23 @@
 
 Outil perso tout-en-un pour dépanner des PC Windows 10/11, en un seul `.exe` portable (clé USB, rien à installer).
 
-## Fonctions (v0.1)
+## Principe
+Tout ce que fait l'appli est réversible : chaque changement est noté dans un historique
+(`%ProgramData%\DepannagePC\historique.json`) qui survit au redémarrage, avec Annuler et Tout annuler.
+
+## Fonctions (v0.2)
+- **Diagnostic** (lecture seule) : espace et santé des disques, antivirus, redémarrage en attente, durée d'allumage,
+  programmes au démarrage, fichiers temporaires, points de restauration, température CPU, mémoire.
+- **Historique** : annuler un changement ou tout annuler.
 - **Températures et capteurs** : CPU, GPU, carte mère, disques, ventilateurs (LibreHardwareMonitor).
 - **Réparer Windows** : DISM CheckHealth / ScanHealth / RestoreHealth, SFC /scannow, nettoyage WinSxS, avec « Tout réparer ».
-- **Programmes au démarrage** : activer/désactiver (mécanisme du Gestionnaire des tâches, réversible).
+- **Programmes au démarrage** : activer/désactiver (mécanisme du Gestionnaire des tâches, réversible), avec conseil
+  par programme ; sécurité, son, pilotes, clavier/souris sont protégés.
 - **Point de restauration** en un clic, **journal** de toutes les actions (dossier `Journaux` à côté de l'exe).
 
 ## Prévu
-Courbes de ventilateurs, nettoyage du registre (avec sauvegarde .reg), débloat, nettoyage disque.
+Service de ventilateurs en arrière-plan (courbes + sécurité température), nettoyage, réseau,
+nettoyage du registre (sauvegarde .reg, déjà prévu dans l'historique), débloat.
 
 ## Obtenir l'exe
 Onglet **Actions** du dépôt → dernière exécution « Compilation Windows » → artefact `DepannagePC-win-x64`.

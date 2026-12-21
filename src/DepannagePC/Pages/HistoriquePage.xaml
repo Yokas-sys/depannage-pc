@@ -1,0 +1,32 @@
+<UserControl x:Class="DepannagePC.Pages.HistoriquePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Historique et annulation"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Tous les changements faits par DépannagePC sur ce PC, même après un redémarrage. Sélectionne une ligne pour l'annuler, ou annule tout pour revenir à l'état d'origine."/>
+    <WrapPanel DockPanel.Dock="Top">
+      <Button Content="Annuler la sélection" Click="Annuler_Click"/>
+      <Button Content="Tout annuler" Background="#B91C1C" Click="ToutAnnuler_Click"/>
+      <Button Content="Ouvrir le journal détaillé" Background="#4B5563" Click="Journal_Click"/>
+    </WrapPanel>
+    <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+              SelectionMode="Extended" Background="{StaticResource FondPanneau}" RowBackground="{StaticResource FondPanneau}"
+              AlternatingRowBackground="#2C2C35" Foreground="{StaticResource Texte}"
+              GridLinesVisibility="None" BorderThickness="0">
+      <DataGrid.ColumnHeaderStyle>
+        <Style TargetType="DataGridColumnHeader">
+          <Setter Property="Background" Value="#30303A"/>
+          <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+          <Setter Property="Padding" Value="8,6"/>
+        </Style>
+      </DataGrid.ColumnHeaderStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Date" Binding="{Binding DateTexte}" Width="130"/>
+        <DataGridTextColumn Header="Module" Binding="{Binding Module}" Width="110"/>
+        <DataGridTextColumn Header="Changement" Binding="{Binding Description}" Width="*"/>
+        <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="150"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

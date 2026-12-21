@@ -26,6 +26,10 @@ public sealed class Capteurs : IDisposable
         IsMemoryEnabled = true,
     };
     private bool _ouvert;
+    private readonly object _verrou = new();
+
+    /// <summary>Instance unique partagée par les écrans (le pilote ne doit être ouvert qu'une fois).</summary>
+    public static Capteurs Partage { get; } = new();
 
     /// <summary>
     /// LibreHardwareMonitor passe par le pilote PawnIO (signé) pour lire CPU et carte mère.
@@ -43,17 +47,24 @@ public sealed class Capteurs : IDisposable
 
     public void Ouvrir()
     {
+        lock (_verrou)
+        {
         if (_ouvert) return;
         _ordinateur.Open();
         _ouvert = true;
+        }
         Journal.Ecrire("Capteurs initialisés : " + string.Join(", ", _ordinateur.Hardware.Select(h => h.Name)));
     }
 
     public List<MesureCapteur> Lire()
     {
+        Ouvrir();
         var mesures = new List<MesureCapteur>();
-        foreach (var materiel in _ordinateur.Hardware)
-            Parcourir(materiel, mesures);
+        lock (_verrou)
+        {
+            foreach (var materiel in _ordinateur.Hardware)
+                Parcourir(materiel, mesures);
+        }
         return mesures;
     }
 

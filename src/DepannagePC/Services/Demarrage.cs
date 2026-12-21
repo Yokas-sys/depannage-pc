@@ -3,6 +3,8 @@ using Microsoft.Win32;
 
 namespace DepannagePC.Services;
 
+public enum Classement { Facultatif, Recommande, Prudence, Protege }
+
 public sealed class EntreeDemarrage
 {
     public required string Nom { get; init; }
@@ -10,6 +12,15 @@ public sealed class EntreeDemarrage
     public required string Emplacement { get; init; }
     public bool Active { get; set; }
     public string Etat => Active ? "Activé" : "Désactivé";
+    public Classement Classement { get; set; }
+    public string Conseil => Classement switch
+    {
+        Classement.Protege => "Ne pas toucher (système, sécurité ou matériel)",
+        Classement.Recommande => "Peut être désactivé sans souci",
+        Classement.Prudence => "À garder sauf besoin précis",
+        _ => "Facultatif",
+    };
+    public bool Modifiable => Classement != Classement.Protege;
 
     public required RegistryHive RucheApprouve { get; init; }
     public required string CleApprouve { get; init; }
@@ -36,7 +47,9 @@ public static class Demarrage
             "Dossier Démarrage (utilisateur)", RegistryHive.CurrentUser);
         LireDossier(liste, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup),
             "Dossier Démarrage (tous)", RegistryHive.LocalMachine);
-        return liste.OrderBy(e => e.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
+        foreach (var e in liste) e.Classement = Classer(e);
+        return liste.OrderBy(e => e.Classement == Classement.Recommande ? 0 : 1)
+            .ThenBy(e => e.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     private static RegistryKey Base(RegistryHive ruche) => RegistryKey.OpenBaseKey(ruche, RegistryView.Registry64);
@@ -93,6 +106,9 @@ public static class Demarrage
     public static void DefinirEtat(EntreeDemarrage entree, bool activer)
     {
         if (entree.Active == activer) return;
+        if (!activer && entree.Classement == Classement.Protege)
+            throw new InvalidOperationException("Ce programme est protégé : il sert au système, à la sécurité ou au matériel.");
+
         var octets = new byte[12];
         if (activer)
         {
@@ -104,10 +120,55 @@ public static class Demarrage
             BitConverter.GetBytes(DateTime.UtcNow.ToFileTimeUtc()).CopyTo(octets, 4);
         }
 
-        using var racine = Base(entree.RucheApprouve);
-        using var cle = racine.CreateSubKey(entree.CleApprouve, writable: true);
-        cle.SetValue(entree.NomApprouve, octets, RegistryValueKind.Binary);
+        Historique.ModifierValeurRegistre("Démarrage",
+            $"{(activer ? "Réactivé" : "Désactivé")} au démarrage : {entree.Nom}",
+            entree.RucheApprouve, entree.CleApprouve, entree.NomApprouve, octets, RegistryValueKind.Binary);
         entree.Active = activer;
-        Journal.Ecrire($"Démarrage : « {entree.Nom} » ({entree.Emplacement}) {(activer ? "activé" : "désactivé")}");
+    }
+
+    // ---------- Classement ----------
+    // Correspondance sur le nom et la commande, en minuscules.
+
+    private static readonly string[] MotsProteges =
+    {
+        // Sécurité
+        "securityhealth", "windows defender", "msmpeng", "avast", "avg", "kaspersky", "avp.exe", "bitdefender",
+        "eset", "egui", "norton", "mcafee", "malwarebytes", "sophos", "trend micro", "f-secure", "webroot", "g data",
+        // Son
+        "realtek", "rtkaud", "rthdvcpl", "waves", "maxxaudio", "nahimic", "dolby", "dtsapo", "dts audio", "sonic studio", "conexant",
+        // Pilotes graphiques et puces
+        "igfx", "intel graphics", "nvidia", "nvcpl", "nvbackend", "radeon", "amd ", "amdrsserv", "atiedu",
+        // Clavier, souris, pavé tactile, stylet
+        "synaptics", "syntp", "elantech", "etdctrl", "alps", "logioptions", "logi options", "setpoint", "wacom",
+        "razer synapse", "corsair", "steelseries", "hotkey", "fnhotkey", "ctfmon",
+        // Constructeurs (touches de fonction, gestion d'énergie, refroidissement)
+        "lenovo vantage", "asus", "armoury", "hp hotkey", "dell ", "dellsupport", "msi center", "acer quick", "power manager",
+        // Divers système
+        "bluetooth", "btvstack", "iastor", "rapid storage", "thunderbolt",
+    };
+
+    private static readonly string[] MotsPrudence =
+    {
+        "onedrive", "dropbox", "google drive", "googledrivefs", "icloud", "backup", "sauvegarde",
+        "vpn", "keepass", "bitwarden", "1password", "dashlane", "teamviewer", "anydesk", "printer", "imprimante",
+    };
+
+    private static readonly string[] MotsRecommandes =
+    {
+        "spotify", "discord", "steam", "epicgames", "epic games", "battle.net", "ubisoft", "uplay", "origin.exe",
+        "ea desktop", "eadesktop", "skype", "teams", "msteams", "zoom", "slack", "whatsapp", "telegram",
+        "ccxprocess", "adobe creative cloud", "adobegcclient", "acrotray", "itunes", "ituneshelper",
+        "microsoftedgeautolaunch", "cortana", "opera browser assistant", "utorrent", "bittorrent", "qbittorrent", "ccleaner",
+        "googleupdate", "brave", "vivaldi", "gog galaxy", "riot client", "overwolf", "wallpaper engine", "quicktime",
+        "java update", "jusched", "cyberlink", "nero", "wondershare",
+    };
+
+    private static Classement Classer(EntreeDemarrage e)
+    {
+        var texte = (e.Nom + " " + e.Commande).ToLowerInvariant();
+        if (MotsProteges.Any(texte.Contains)) return Classement.Protege;
+        if (MotsPrudence.Any(texte.Contains)) return Classement.Prudence;
+        if (MotsRecommandes.Any(texte.Contains)) return Classement.Recommande;
+        return Classement.Facultatif;
     }
 }

@@ -23,9 +23,11 @@ public partial class MainWindow : Window
         {
             page = tag switch
             {
+                "diagnostic" => new DiagnosticPage(),
                 "dashboard" => new DashboardPage(),
                 "repair" => new RepairPage(),
                 "startup" => new StartupPage(),
+                "history" => new HistoriquePage(),
                 "log" => new LogPage(),
                 _ => throw new InvalidOperationException(tag)
             };
@@ -33,6 +35,11 @@ public partial class MainWindow : Window
         }
         if (page is LogPage log) log.Recharger();
         Contenu.Content = page;
+    }
+
+    public void Naviguer(string tag)
+    {
+        Menu.SelectedItem = Menu.Items.OfType<ListBoxItem>().FirstOrDefault(i => (string)i.Tag == tag);
     }
 
     private async void PointRestauration_Click(object sender, RoutedEventArgs e)
@@ -51,6 +58,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         foreach (var p in _pages.Values.OfType<IDisposable>()) p.Dispose();
+        Capteurs.Partage.Dispose();
         base.OnClosed(e);
     }
 }
