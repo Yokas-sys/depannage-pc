@@ -5,18 +5,19 @@ using LibreHardwareMonitor.Hardware;
 
 namespace DepannagePC.Services;
 
-public enum Niveau { Ok, Attention, Probleme }
+/// <summary>Info : ni bon ni mauvais, par exemple une vérification impossible sur ce PC.</summary>
+public enum Niveau { Ok, Info, Attention, Probleme }
 
 public sealed record ResultatDiagnostic(Niveau Niveau, string Titre, string Detail, string? Action = null, string? Page = null)
 {
-    public string Pastille => Niveau switch { Niveau.Ok => "#22C55E", Niveau.Attention => "#F59E0B", _ => "#EF4444" };
-    /// <summary>Page officielle à ouvrir dans le navigateur (adresse fixée par l'appli).</summary>
+    public string Pastille => Niveau switch { Niveau.Ok => "#22C55E", Niveau.Info => "#9CA3AF", Niveau.Attention => "#F59E0B", _ => "#EF4444" };
+    /// <summary>Page web officielle ou page de Windows à ouvrir (adresse fixée par l'appli).</summary>
     public string? Lien { get; init; }
     /// <summary>Correction proposée, annulable depuis l'Historique. Renvoie le message à afficher.</summary>
     public Func<Task<string>>? Corriger { get; init; }
     /// <summary>Question posée avant de corriger.</summary>
     public string? Confirmation { get; init; }
-    public string Etiquette => Niveau switch { Niveau.Ok => "Bon", Niveau.Attention => "À surveiller", _ => "À corriger" };
+    public string Etiquette => Niveau switch { Niveau.Ok => "Bon", Niveau.Info => "Non vérifié", Niveau.Attention => "À surveiller", _ => "À corriger" };
 }
 
 /// <summary>
@@ -38,22 +39,34 @@ public static class Diagnostic
             ("programmes au démarrage", Un(ProgrammesDemarrage)),
             ("fichiers temporaires", Un(FichiersTemporaires)),
             ("points de restauration", Un(PointsRestauration)),
-            ("températures", Un(Temperatures)),
             ("mémoire", Un(Memoire)),
             ("pilotes", Plusieurs(Pilotes.Diagnostiquer)),
             ("plantages récents", Plusieurs(Plantages.Diagnostiquer)),
-            ("réglages de Windows", ReglagesSuspects.DiagnostiquerAsync),
-            // En dernier : la mesure serait faussée par les autres vérifications.
+            ("horloge de Windows", Un(ReglagesSuspects.HorlogeAsync)),
+            ("entretien de Windows", Un(ReglagesSuspects.Maintenance)),
+            ("entretien du SSD", Un(ReglagesSuspects.Trim)),
+            ("mode d'alimentation", Un(ReglagesSuspects.AlimentationAsync)),
+            // En dernier : ces mesures seraient faussées par les autres vérifications.
             ("activité au repos", ActiviteRepos.DiagnostiquerAsync),
+            ("température du processeur", Un(TemperatureAsync)),
         };
         var resultats = new List<ResultatDiagnostic>();
+        var echecs = new List<string>();
         for (var i = 0; i < verifications.Length; i++)
         {
             var (nom, lancer) = verifications[i];
             progression?.Report($"Analyse en cours ({i + 1}/{verifications.Length}) : {nom}...");
             try { resultats.AddRange(await Task.Run(lancer)); }
-            catch (Exception ex) { Journal.Ecrire($"Diagnostic, {nom} : {ex.Message}"); }
+            catch (Exception ex)
+            {
+                echecs.Add(nom);
+                Journal.Ecrire($"Diagnostic, {nom} : {ex.Message}");
+            }
         }
+        // Ne jamais laisser croire que tout va bien quand une vérification n'a pas pu se faire.
+        if (echecs.Count > 0)
+            resultats.Add(new(Niveau.Info, "Certaines vérifications n'ont pas pu se faire",
+                $"Windows n'a pas donné l'information pour : {string.Join(", ", echecs)}. Ce n'est pas forcément une panne ; le détail est dans le journal.", "Voir", "log"));
         Journal.Ecrire("Diagnostic : " + string.Join(" | ", resultats.Select(r => $"{r.Etiquette} - {r.Titre}")));
         return resultats.OrderByDescending(r => r.Niveau).ToList();
     }
@@ -61,34 +74,58 @@ public static class Diagnostic
     private static Func<Task<List<ResultatDiagnostic>>> Un(Func<ResultatDiagnostic?> f) =>
         () => Task.FromResult(f() is { } r ? new List<ResultatDiagnostic> { r } : new());
 
+    private static Func<Task<List<ResultatDiagnostic>>> Un(Func<Task<ResultatDiagnostic?>> f) =>
+        async () => await f() is { } r ? new List<ResultatDiagnostic> { r } : new();
+
     private static Func<Task<List<ResultatDiagnostic>>> Plusieurs(Func<List<ResultatDiagnostic>> f) =>
         () => Task.FromResult(f());
 
     private static ResultatDiagnostic EspaceDisque()
     {
         var systeme = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!);
-        var libreGo = systeme.AvailableFreeSpace / 1e9;
-        var pourcent = 100.0 * systeme.AvailableFreeSpace / systeme.TotalSize;
-        var detail = $"{libreGo:0.0} Go libres sur {systeme.TotalSize / 1e9:0} Go ({pourcent:0} %).";
-        if (pourcent < 10 || libreGo < 10)
-            return new(Niveau.Probleme, "Disque système presque plein", detail + " Windows ralentit et les mises à jour peuvent échouer.");
-        if (pourcent < 20)
-            return new(Niveau.Attention, "Espace disque limité", detail);
+        return EvaluerEspace(systeme.AvailableFreeSpace, systeme.TotalSize);
+    }
+
+    /// <summary>Le pourcentage seul trompe : 15 % d'un disque de 2 To laisse 300 Go, largement assez.</summary>
+    internal static ResultatDiagnostic EvaluerEspace(long libre, long taille)
+    {
+        var libreGo = libre / 1e9;
+        var pourcent = 100.0 * libre / taille;
+        var detail = $"{libreGo:0.0} Go libres sur {taille / 1e9:0} Go ({pourcent:0} %).";
+        if (libreGo < 10 || (pourcent < 10 && libreGo < 25))
+            return new(Niveau.Probleme, "Disque système presque plein",
+                detail + " Windows ralentit et les mises à jour peuvent échouer. Libère de la place.", "Faire de la place") { Lien = PageStockage };
+        if (pourcent < 15 && libreGo < 60)
+            return new(Niveau.Attention, "Espace disque limité", detail + " Pense à faire un peu de tri.", "Faire de la place") { Lien = PageStockage };
         return new(Niveau.Ok, "Espace disque suffisant", detail);
     }
+
+    /// <summary>Page « Stockage » des Paramètres de Windows, qui propose le nettoyage officiel.</summary>
+    private const string PageStockage = "ms-settings:storagesense";
 
     private static ResultatDiagnostic Antivirus()
     {
         using var recherche = new ManagementObjectSearcher(@"root\SecurityCenter2", "SELECT displayName, productState FROM AntiVirusProduct");
-        var produits = recherche.Get().Cast<ManagementObject>().Select(p => (
-            Nom: p["displayName"]?.ToString() ?? "?",
-            Etat: Convert.ToInt32(p["productState"] ?? 0))).ToList();
-        // productState : le 2e octet vaut 0x10 (ou 0x11) quand la protection en temps réel est active.
-        var actifs = produits.Where(p => ((p.Etat >> 8) & 0x10) != 0).ToList();
+        return EvaluerAntivirus(recherche.Get().Cast<ManagementObject>().Select(p => (
+            p["displayName"]?.ToString() ?? "?", Convert.ToInt32(p["productState"] ?? 0))).ToList());
+    }
+
+    /// <summary>
+    /// productState : 0xF000 = état (0x1000 actif, 0x2000 en pause, 0x3000 licence expirée, 0 arrêté) ;
+    /// 0x00F0 = signatures (0 à jour).
+    /// </summary>
+    internal static ResultatDiagnostic EvaluerAntivirus(IReadOnlyList<(string Nom, int Etat)> produits)
+    {
+        var actifs = produits.Where(p => (p.Etat & 0xF000) == 0x1000).ToList();
         if (actifs.Count == 0)
             return new(Niveau.Probleme, "Aucun antivirus actif",
-                produits.Count == 0 ? "Aucun antivirus détecté." : "Antivirus présent mais désactivé : " + string.Join(", ", produits.Select(p => p.Nom)) + ".");
-        return new(Niveau.Ok, "Protection antivirus active", string.Join(", ", actifs.Select(p => p.Nom)));
+                (produits.Count == 0 ? "Aucun antivirus détecté." : "Antivirus arrêté, en pause ou expiré : " + string.Join(", ", produits.Select(p => p.Nom)) + ".") +
+                " Ouvre la Sécurité Windows pour le réactiver. Si un antivirus payant a expiré, désinstalle-le : celui de Windows, gratuit, prend le relais.",
+                "Ouvrir") { Lien = "windowsdefender:" };
+        var noms = string.Join(", ", actifs.Select(p => p.Nom));
+        if (actifs.All(p => (p.Etat & 0x00F0) != 0))
+            return new(Niveau.Attention, "Antivirus pas à jour", noms + " : lance sa mise à jour, sinon il ne reconnaît pas les menaces récentes.", "Ouvrir") { Lien = "windowsdefender:" };
+        return new(Niveau.Ok, "Protection antivirus active", noms);
     }
 
     private static ResultatDiagnostic? RedemarrageEnAttente()
@@ -127,11 +164,13 @@ public static class Diagnostic
     private static ResultatDiagnostic FichiersTemporaires()
     {
         long total = 0;
-        foreach (var dossier in new[] { Path.GetTempPath(), Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") })
+        // Le compte de la session, même si l'appli tourne avec un autre compte administrateur.
+        var temporaires = Utilisateur.DossierProfil is { } profil ? Path.Combine(profil, @"AppData\Local\Temp") : Path.GetTempPath();
+        foreach (var dossier in new[] { temporaires, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") })
             total += Taille(dossier);
         var go = total / 1e9;
         return go > 2
-            ? new(Niveau.Attention, "Beaucoup de fichiers temporaires", $"{go:0.0} Go récupérables sans risque.")
+            ? new(Niveau.Attention, "Beaucoup de fichiers temporaires", $"{go:0.0} Go. Windows peut en supprimer une bonne partie, dans « Fichiers temporaires ».", "Nettoyer") { Lien = PageStockage }
             : new(Niveau.Ok, "Fichiers temporaires", $"{total / 1e6:0} Mo, rien d'urgent.");
     }
 
@@ -158,26 +197,39 @@ public static class Diagnostic
             .Select(p => ManagementDateTimeConverter.ToDateTime(p["CreationTime"].ToString()!)).ToList();
         if (dates.Count == 0)
             return new(Niveau.Attention, "Aucun point de restauration",
-                "En cas de pépin, Windows n'a pas d'état antérieur où revenir. DépannagePC en crée un avant chaque action risquée ; vérifie que la protection du système est activée sur C:.");
+                "En cas de pépin, Windows n'a pas d'état antérieur où revenir. Dans la fenêtre qui s'ouvre, choisis C:, puis Configurer, et active la protection du système.", "Activer")
+                { Lien = Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe") };
         var dernier = dates.Max();
         return new(Niveau.Ok, "Point de restauration disponible", $"Dernier : {dernier:dd/MM/yyyy HH:mm} ({dates.Count} au total).");
     }
 
-    private static ResultatDiagnostic? Temperatures()
+    private static async Task<ResultatDiagnostic?> TemperatureAsync()
     {
-        var mesures = Capteurs.Partage.Lire();
-        var cpu = mesures.Where(m => m.Type == SensorType.Temperature && m.Valeur is > 0 and < 125 &&
-                                     (m.Nom.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
-                                      m.Nom.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
-                                      m.Nom.Contains("Core (Tctl/Tdie)", StringComparison.OrdinalIgnoreCase)))
-            .Select(m => m.Valeur!.Value).DefaultIfEmpty(float.NaN).Max();
-        if (float.IsNaN(cpu))
-            return Capteurs.PawnIoInstalle ? null
-                : new(Niveau.Attention, "Température du processeur illisible", "Il manque un petit pilote gratuit (PawnIO). Il s'installe en un clic depuis l'écran Températures.", "Installer", "dashboard");
+        // Un processeur monte de 20 °C en une fraction de seconde : une seule lecture ne prouve rien.
+        var lectures = new List<float>();
+        for (var i = 0; i < 5; i++)
+        {
+            if (i > 0) await Task.Delay(600);
+            var cpu = Capteurs.Partage.Lire()
+                .Where(m => m.Type == SensorType.Temperature && m.Valeur is > 0 and < 125 &&
+                            !m.Nom.StartsWith("GPU", StringComparison.OrdinalIgnoreCase) &&
+                            (m.Nom.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
+                             m.Nom.Contains("Tctl", StringComparison.OrdinalIgnoreCase)))
+                .Select(m => m.Valeur!.Value).DefaultIfEmpty(float.NaN).Max();
+            if (!float.IsNaN(cpu)) lectures.Add(cpu);
+        }
+        if (lectures.Count > 0) return EvaluerTemperature(lectures);
+        if (Capteurs.PawnIoInstalle) throw new InvalidOperationException("aucun capteur de température du processeur reconnu.");
+        return new(Niveau.Info, "Température du processeur illisible", "Il manque un petit pilote gratuit (PawnIO). Il s'installe en un clic depuis l'écran Températures.", "Installer", "dashboard");
+    }
+
+    internal static ResultatDiagnostic EvaluerTemperature(IReadOnlyCollection<float> lectures)
+    {
+        var cpu = lectures.Order().ElementAt(lectures.Count / 2);
         if (cpu >= 90)
-            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C : si le PC ne fait rien de lourd en ce moment, vérifie la poussière, la pâte thermique et le ventilateur.", "Voir", "dashboard");
+            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C sans gros travail en cours. Dépoussière le PC et vérifie que le ventilateur tourne ; sinon la pâte thermique est à refaire.", "Voir", "dashboard");
         if (cpu >= 75)
-            return new(Niveau.Attention, "Processeur chaud", $"{cpu:0} °C : surveille la ventilation.", "Voir", "dashboard");
+            return new(Niveau.Attention, "Processeur chaud au repos", $"{cpu:0} °C. Vérifie que les aérations ne sont pas bouchées. Si un programme lourd est ouvert, ferme-le et relance le diagnostic.", "Voir", "dashboard");
         return new(Niveau.Ok, "Température normale", $"Processeur à {cpu:0} °C.", "Voir", "dashboard");
     }
 

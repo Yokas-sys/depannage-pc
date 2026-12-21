@@ -66,7 +66,7 @@ public static class ActiviteRepos
             detail += " Principaux responsables : " + string.Join(", ", gourmands.Select(p => $"{p.Nom} ({p.Pourcent:0} %)")) + ".";
         detail += gourmands.Count > 0 && Passagers.Contains(gourmands[0].Nom, StringComparer.OrdinalIgnoreCase)
             ? " C'est un travail normal de Windows (mise à jour, antivirus…) : relance le diagnostic dans une demi-heure."
-            : " Si tu as des programmes ouverts, ferme-les et relance le diagnostic. Si un nom inconnu reste en tête, lance une analyse antivirus.";
+            : " Si tu as des programmes ouverts ou si tu viens d'allumer le PC, ferme-les, attends quelques minutes et relance le diagnostic. Si un nom inconnu reste en tête, lance une analyse antivirus.";
         return new(Niveau.Attention, "Le processeur travaille trop au repos", detail);
     }
 

@@ -2,7 +2,11 @@ using System.Management;
 
 namespace DepannagePC.Services;
 
-public sealed record PeripheriqueEnErreur(string Nom, int Code);
+public sealed record PeripheriqueEnErreur(string Nom, int Code, string Classe = "", bool Logiciel = false)
+{
+    /// <summary>Écran, réseau, son ou disque : son absence se remarque. Les périphériques virtuels (VPN...) ne comptent pas.</summary>
+    public bool Important => !Logiciel && Classe.ToLowerInvariant() is "display" or "net" or "media" or "diskdrive" or "hdc" or "scsiadapter";
+}
 
 /// <summary>Périphériques que Windows signale en erreur (Gestionnaire de périphériques), en lecture seule.</summary>
 public static class Pilotes
@@ -32,21 +36,25 @@ public static class Pilotes
     {
         var liste = new List<PeripheriqueEnErreur>();
         using (var recherche = new ManagementObjectSearcher(
-                   "SELECT Name, DeviceID, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0"))
+                   "SELECT Name, DeviceID, PNPClass, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0"))
         using (var trouves = recherche.Get())
             foreach (var p in trouves.Cast<ManagementObject>())
                 using (p)
-                    liste.Add(new(p["Name"]?.ToString() ?? "Périphérique inconnu", Convert.ToInt32(p["ConfigManagerErrorCode"] ?? 0)));
+                    liste.Add(new(p["Name"]?.ToString() ?? "Périphérique inconnu", Convert.ToInt32(p["ConfigManagerErrorCode"] ?? 0),
+                        p["PNPClass"]?.ToString() ?? "", Virtuel(p["DeviceID"]?.ToString() ?? "")));
 
         // Carte graphique qui tourne avec le pilote de secours de Windows : aucun code d'erreur, mais tout est lent.
         using (var recherche = new ManagementObjectSearcher(
                    "SELECT DeviceID FROM Win32_PnPEntity WHERE Service = 'BasicDisplay' AND DeviceID LIKE 'PCI%'"))
         using (var trouves = recherche.Get())
-            if (trouves.Count > 0) liste.Add(new("Carte graphique", 28));
+            if (trouves.Count > 0) liste.Add(new("Carte graphique", 28, "Display"));
 
         var (nom, adresse) = ChercherFabricant(Lire("Win32_ComputerSystem"), Lire("Win32_BaseBoard"));
         return new() { Evaluer(liste, nom, adresse) };
     }
+
+    private static bool Virtuel(string id) =>
+        id.StartsWith("ROOT\\", StringComparison.OrdinalIgnoreCase) || id.StartsWith("SWD\\", StringComparison.OrdinalIgnoreCase);
 
     private static string Lire(string classe)
     {
@@ -92,11 +100,13 @@ public static class Pilotes
                      (erreurs.Count > 5 ? $" ; et {erreurs.Count - 5} autre(s)." : ".");
         if (erreurs.All(p => p.Code == 14))
             return new(Niveau.Attention, "Un périphérique attend un redémarrage", detail + " Redémarre le PC.");
-        return new(Niveau.Probleme,
+        var important = erreurs.Any(p => p.Important);
+        return new(important ? Niveau.Probleme : Niveau.Attention,
             erreurs.Count == 1 ? "Un périphérique ne fonctionne pas bien" : $"{erreurs.Count} périphériques ne fonctionnent pas bien",
-            detail + (adresse is null
-                ? " Installe les pilotes depuis le site du fabricant du PC ou de la carte mère, jamais avec un logiciel « installateur de pilotes »."
-                : $" Installe les pilotes depuis le site officiel {fabricant}, jamais avec un logiciel « installateur de pilotes »."),
+            detail + (important ? "" : " Si tout marche sur ton PC, ce n'est pas urgent.") +
+            " Essaie d'abord Windows Update (Options avancées, Mises à jour facultatives), puis " +
+            (adresse is null ? "le site du fabricant du PC ou de la carte mère." : $"le site officiel {fabricant}.") +
+            " Évite les logiciels « installateurs de pilotes ».",
             adresse is null ? null : "Site " + fabricant) { Lien = adresse };
     }
 }

@@ -30,8 +30,9 @@ public partial class DiagnosticPage : UserControl
             var attention = resultats.Count(r => r.Niveau == Niveau.Attention);
             Resume.Text = (problemes, attention) switch
             {
+                (0, 0) when resultats.Any(r => r.Niveau == Niveau.Info) => "Rien à corriger dans ce qui a pu être vérifié.",
                 (0, 0) => "Tout va bien. Rien à corriger sur ce PC.",
-                (0, _) => $"Le PC va bien. {attention} point(s) à surveiller.",
+                (0, _) => $"Rien de grave. {attention} point(s) à surveiller.",
                 _ => $"{problemes} point(s) à corriger" + (attention > 0 ? $" et {attention} à surveiller." : "."),
             };
         }

@@ -26,30 +26,23 @@ public static class ReglagesSuspects
     /// <summary>« Non » tel que bcdedit l'affiche selon la langue de Windows.</summary>
     private static readonly string[] Non = { "no", "non", "nein", "nej", "nei", "nee", "não", "nao", "nie", "ne", "off", "false", "0" };
 
-    public static async Task<List<ResultatDiagnostic>> DiagnostiquerAsync()
+    /// <summary>Les quatre vérifications à la suite. Le diagnostic les lance une par une.</summary>
+    internal static async Task<List<ResultatDiagnostic>> DiagnostiquerAsync()
     {
         var resultats = new List<ResultatDiagnostic>();
-        await Ajouter(HorlogeAsync);
-        await Ajouter(() => Task.FromResult(Maintenance()));
-        await Ajouter(() => Task.FromResult(Trim()));
-        await Ajouter(AlimentationAsync);
+        foreach (var r in new[] { await HorlogeAsync(), Maintenance(), Trim(), await AlimentationAsync() })
+            if (r is not null) resultats.Add(r);
         return resultats;
-
-        async Task Ajouter(Func<Task<ResultatDiagnostic?>> verification)
-        {
-            try { if (await verification() is { } r) resultats.Add(r); }
-            catch (Exception ex) { Journal.Ecrire("Réglages suspects : " + ex.Message); }
-        }
     }
 
     // ---------- Horloge (bcdedit) ----------
 
-    private static async Task<ResultatDiagnostic?> HorlogeAsync()
+    internal static async Task<ResultatDiagnostic?> HorlogeAsync()
     {
         var actives = OptionsActives(await SortieAsync("bcdedit.exe", "/enum {current}"));
         if (actives.Count == 0) return null;
         return new(Niveau.Attention, "Horloge de Windows modifiée",
-            "Un tutoriel ou un « optimiseur » a forcé un réglage d'horloge réservé au débogage. Il peut causer des saccades et consommer plus.", "Corriger")
+            "Un tutoriel ou un « optimiseur » a forcé un réglage d'horloge réservé au débogage. Il peut causer des saccades et augmenter la consommation.", "Corriger")
         {
             Confirmation = "Remettre l'horloge de Windows en mode automatique ?\n\nCe que ça change : moins de risques de saccades. Effectif après un redémarrage.",
             Corriger = async () =>
@@ -105,9 +98,9 @@ public static class ReglagesSuspects
         return k?.GetValue(nom) is int valeur && valeur == 1;
     }
 
-    private static ResultatDiagnostic? Maintenance() => !VautUn(CleMaintenance, NomMaintenance) ? null
+    internal static ResultatDiagnostic? Maintenance() => !VautUn(CleMaintenance, NomMaintenance) ? null
         : new(Niveau.Attention, "Entretien automatique de Windows coupé",
-            "Windows ne fait plus son entretien (nettoyage, optimisation des disques, vérifications). Le PC ralentit avec le temps.", "Corriger")
+            "Windows ne fait plus son entretien (nettoyage, optimisation des disques, vérifications). Le PC peut ralentir avec le temps.", "Corriger")
         {
             Confirmation = "Réactiver l'entretien automatique de Windows ?\n\nCe que ça change : Windows s'entretient de nouveau tout seul, quand tu n'utilises pas le PC.",
             Corriger = () =>
@@ -118,9 +111,9 @@ public static class ReglagesSuspects
             }
         };
 
-    private static ResultatDiagnostic? Trim() => !VautUn(CleFichiers, NomTrim) ? null
+    internal static ResultatDiagnostic? Trim() => !VautUn(CleFichiers, NomTrim) ? null
         : new(Niveau.Attention, "Entretien du SSD désactivé (TRIM)",
-            "Sans TRIM, un SSD ralentit et s'use plus vite.", "Corriger")
+            "Si ce PC a un SSD, il ralentit et s'use plus vite sans le TRIM. Avec un disque dur classique, c'est sans effet.", "Corriger")
         {
             Confirmation = "Réactiver le TRIM ?\n\nCe que ça change : le SSD garde sa vitesse dans le temps. Tes fichiers ne sont pas touchés. Effectif après un redémarrage.",
             Corriger = () =>
@@ -133,7 +126,7 @@ public static class ReglagesSuspects
 
     // ---------- Mode d'alimentation ----------
 
-    private static async Task<ResultatDiagnostic?> AlimentationAsync()
+    internal static async Task<ResultatDiagnostic?> AlimentationAsync()
     {
         // Sur un portable, le mode économie peut être un choix : on n'en parle que sur un PC fixe.
         if (SanteMateriel.BatteriePresente()) return null;

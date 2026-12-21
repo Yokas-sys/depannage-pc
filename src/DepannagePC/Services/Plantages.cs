@@ -39,7 +39,15 @@ public static class Plantages
         [0x154] = "souvent le disque ou la mémoire vive",
     };
 
-    public static List<ResultatDiagnostic> Diagnostiquer() => Evaluer(Lire());
+    public static List<ResultatDiagnostic> Diagnostiquer() => Evaluer(Lire(), JoursCouverts("System"));
+
+    /// <summary>Le journal a une taille limitée et peut avoir été vidé : on dit sur combien de jours il porte vraiment.</summary>
+    private static int JoursCouverts(string journal)
+    {
+        using var lecteur = new EventLogReader(new EventLogQuery(journal, PathType.LogName));
+        using var premier = lecteur.ReadEvent();
+        return premier?.TimeCreated is { } date ? (int)Math.Clamp((DateTime.Now - date).TotalDays, 0, Jours) : 0;
+    }
 
     private static List<Incident> Lire()
     {
@@ -98,7 +106,7 @@ public static class Plantages
         return uint.TryParse(premier, out var valeur) ? valeur : null;
     }
 
-    internal static List<ResultatDiagnostic> Evaluer(IReadOnlyCollection<Incident> incidents)
+    internal static List<ResultatDiagnostic> Evaluer(IReadOnlyCollection<Incident> incidents, int joursCouverts = Jours)
     {
         var resultats = new List<ResultatDiagnostic>();
         List<Incident> De(GenrePlantage g) => incidents.Where(i => i.Genre == g).ToList();
@@ -122,9 +130,9 @@ public static class Plantages
             resultats.Add(new(Niveau.Probleme, "Erreurs matérielles graves",
                 $"Windows en a noté {graves.Count} en {Jours} jours, la dernière le {graves.Max(g => g.Date):dd/MM/yyyy}. " +
                 "Causes fréquentes : overclocking, surchauffe, mémoire vive ou alimentation. Sauvegarde tes données et fais vérifier le PC."));
-        else if (corrigees.Count >= 10)
+        else if (corrigees.Count >= 50)
             resultats.Add(new(Niveau.Attention, "Petites erreurs matérielles répétées",
-                $"{corrigees.Count} erreurs rattrapées automatiquement en {Jours} jours. Rien d'urgent, mais retire tout overclocking et surveille si le PC devient instable."));
+                $"{corrigees.Count} erreurs rattrapées automatiquement en {Jours} jours. C'est souvent sans gravité. Si le PC est instable, retire tout overclocking et mets à jour les pilotes."));
 
         var arrets = De(GenrePlantage.ArretBrutal);
         if (arrets.Count >= 3)
@@ -136,11 +144,13 @@ public static class Plantages
             .Where(g => g.Count() >= 3).OrderByDescending(g => g.Count()).ToList();
         if (applis.Count > 0)
             resultats.Add(new(Niveau.Attention, applis.Count == 1 ? "Un programme plante souvent" : $"{applis.Count} programmes plantent souvent",
-                string.Join(", ", applis.Take(4).Select(g => $"{g.Key} ({g.Count()} fois)")) +
-                $" en {Jours} jours. Mets-les à jour ou réinstalle-les."));
+                string.Join(", ", applis.Take(4).Select(g => $"{g.Key} ({g.Count()} fois, dernière le {g.Max(a => a.Date):dd/MM})")) +
+                $" en {Jours} jours. Si cela continue, mets à jour ou réinstalle le programme concerné."));
 
         if (resultats.Count == 0)
-            resultats.Add(new(Niveau.Ok, "PC stable", $"Aucun plantage inquiétant noté par Windows sur les {Jours} derniers jours."));
+            resultats.Add(joursCouverts < 7
+                ? new(Niveau.Info, "Pas assez de recul sur les plantages", "Rien d'inquiétant, mais le journal de Windows est trop récent pour conclure : Windows vient d'être installé, ou le journal a été vidé.")
+                : new(Niveau.Ok, "PC stable", $"Aucun plantage inquiétant noté par Windows sur les {joursCouverts} derniers jours."));
         return resultats;
     }
 }

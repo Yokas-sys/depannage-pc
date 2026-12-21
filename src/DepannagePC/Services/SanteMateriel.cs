@@ -60,7 +60,9 @@ public static class SanteMateriel
             return new(Niveau.Attention, "Un disque montre des signes de faiblesse", detail + " Pense à sauvegarder tes données.");
         if (d.Usure is >= 80 and < 95)
             return new(Niveau.Attention, "Un SSD est bien usé", detail + " Il fonctionne encore : garde une sauvegarde et anticipe son remplacement.");
-        return new(Niveau.Ok, d.Sante == 0 ? "Disque en bonne santé" : "Disque sans information de santé", detail);
+        return d.Sante == 0
+            ? new(Niveau.Ok, "Disque en bonne santé", detail)
+            : new(Niveau.Info, "Santé du disque inconnue", detail + " Il ne donne pas cette information : c'est courant sur les clés et disques USB.");
     }
 
     // ---------- Batterie ----------
@@ -76,7 +78,7 @@ public static class SanteMateriel
             var code = ExecuteurCommande.ExecuterAsync(Path.Combine(Environment.SystemDirectory, "powercfg.exe"),
                 $"/batteryreport /xml /output \"{fichier}\"", ExecuteurCommande.EncodageOem, _ => { }, CancellationToken.None)
                 .GetAwaiter().GetResult();
-            if (code != 0 || !File.Exists(fichier)) return new();
+            if (code != 0 || !File.Exists(fichier)) throw new InvalidOperationException($"rapport de batterie refusé par Windows (code {code}).");
             return LireRapport(XDocument.Load(fichier)).Select(EvaluerBatterie).ToList();
         }
         finally { try { File.Delete(fichier); } catch { } }

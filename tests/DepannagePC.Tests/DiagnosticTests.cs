@@ -40,7 +40,7 @@ public class DiagnosticTests
     public void UnProgrammeQuiPlanteSouventEstNomme()
     {
         var r = Assert.Single(Plantages.Evaluer(Repeter(GenrePlantage.Appli, 3, "jeu.exe")));
-        Assert.Contains("jeu.exe (3 fois)", r.Detail);
+        Assert.Contains("jeu.exe (3 fois, ", r.Detail);
     }
 
     [Theory]
@@ -57,7 +57,7 @@ public class DiagnosticTests
     public void UnPiloteManquantRenvoieVersLeFabricant()
     {
         var (nom, adresse) = Pilotes.ChercherFabricant("To Be Filled By O.E.M.", "Micro-Star International Co., Ltd.");
-        var r = Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Wi-Fi", 28) }, nom, adresse);
+        var r = Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Wi-Fi", 28, "Net") }, nom, adresse);
         Assert.Equal(Niveau.Probleme, r.Niveau);
         Assert.Equal("Site MSI", r.Action);
         Assert.StartsWith("https://www.msi.com/", r.Lien);
@@ -74,7 +74,7 @@ public class DiagnosticTests
 
     [Theory]
     [InlineData(0, null, null, Niveau.Ok)]
-    [InlineData(5, null, null, Niveau.Ok)]
+    [InlineData(5, null, null, Niveau.Info)]
     [InlineData(0, 40, null, Niveau.Ok)]
     [InlineData(0, 85, null, Niveau.Attention)]
     [InlineData(0, 97, null, Niveau.Probleme)]
@@ -132,6 +132,39 @@ public class DiagnosticTests
         Assert.Equal(attendu, r.Niveau);
         Assert.Contains(extrait, r.Detail);
     }
+
+    [Theory]
+    [InlineData(300, 2000, Niveau.Ok)]
+    [InlineData(100, 1000, Niveau.Ok)]
+    [InlineData(30, 250, Niveau.Attention)]
+    [InlineData(20, 250, Niveau.Probleme)]
+    [InlineData(8, 64, Niveau.Probleme)]
+    public void EspaceDisque(long libreGo, long tailleGo, Niveau attendu) =>
+        Assert.Equal(attendu, Diagnostic.EvaluerEspace(libreGo * 1_000_000_000, tailleGo * 1_000_000_000).Niveau);
+
+    [Theory]
+    [InlineData(0x61100, Niveau.Ok)]         // actif, à jour
+    [InlineData(0x61110, Niveau.Attention)]  // actif, signatures anciennes
+    [InlineData(0x60100, Niveau.Probleme)]   // arrêté
+    [InlineData(0x62100, Niveau.Probleme)]   // en pause
+    [InlineData(0x63100, Niveau.Probleme)]   // licence expirée
+    public void Antivirus(int etat, Niveau attendu) =>
+        Assert.Equal(attendu, Diagnostic.EvaluerAntivirus(new[] { ("X", etat) }).Niveau);
+
+    [Fact]
+    public void UnPicDeTemperatureNAlarmePas() =>
+        Assert.Equal(Niveau.Ok, Diagnostic.EvaluerTemperature(new[] { 52f, 95f, 55f, 54f, 91f }).Niveau);
+
+    [Fact]
+    public void UnPeripheriqueSecondaireNEstPasUneUrgence()
+    {
+        Assert.Equal(Niveau.Attention, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Périphérique PCI", 28) }, null, null).Niveau);
+        Assert.Equal(Niveau.Attention, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("VPN", 10, "Net", Logiciel: true) }, null, null).Niveau);
+    }
+
+    [Fact]
+    public void UnJournalTropRecentNePermetPasDeConclure() =>
+        Assert.Equal(Niveau.Info, Assert.Single(Plantages.Evaluer(Array.Empty<Incident>(), joursCouverts: 2)).Niveau);
 
     /// <summary>Sur un vrai Windows : aucune des nouvelles lectures ne doit échouer.</summary>
     [Fact]

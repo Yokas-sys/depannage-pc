@@ -10,6 +10,10 @@ L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Téléchar
 - **Mauvais réglages laissés par d'autres optimiseurs** : horloge forcée, entretien de Windows coupé, TRIM désactivé, PC fixe bridé en économie d'énergie.
   - Bouton **Corriger** : remet le réglage normal de Windows, après confirmation, et s'annule depuis l'Historique.
 - **Activité au repos** : signale un programme qui fait travailler le processeur alors que le PC ne fait rien.
+- **Moins de fausses alertes** : la température est mesurée plusieurs fois au repos, l'espace disque tient compte de la taille du disque,
+  un périphérique secondaire sans pilote n'est plus présenté comme grave.
+- **Plus honnête** : une vérification impossible est affichée au lieu d'être passée sous silence.
+- **Antivirus** : un antivirus expiré ou pas à jour est maintenant signalé.
 - L'avancement du diagnostic s'affiche étape par étape.
 
 ## v0.5.0 — Pilote des capteurs en un clic
