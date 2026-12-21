@@ -73,9 +73,33 @@ public partial class DashboardPage : UserControl, IDisposable
             var ventilos = mesures.Count(m => m.Type == SensorType.Fan);
             Statut.Text = $"{mesures.Count} capteurs, dont {ventilos} ventilateur(s). Mise à jour toutes les 2 secondes." +
                           (ventilos == 0 ? " Aucun ventilateur détecté : fréquent sur les portables, où le constructeur verrouille l'accès." : "") +
-                          (Capteurs.PawnIoInstalle ? "" : "\nPilote PawnIO absent : températures CPU et carte mère indisponibles. Installe-le (winget install namazso.PawnIO, ou github.com/namazso/PawnIO) puis relance l'outil.");
+                          "";
+            PanneauPilote.Visibility = PiloteCapteurs.EstInstalle ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
         }
         finally { _lectureEnCours = false; }
+    }
+
+    private async void InstallerPilote_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        BoutonPilote.IsEnabled = false;
+        _minuterie.Stop();
+        try
+        {
+            var r = await PiloteCapteurs.InstallerAsync(t => Dispatcher.BeginInvoke(() => TextePilote.Text = t));
+            TextePilote.Text = r.Message;
+            if (r.Ok)
+            {
+                _lignes.Clear();
+                _parId.Clear();
+                await RafraichirAsync();
+            }
+            System.Windows.MessageBox.Show(r.Message, "Pilote des capteurs");
+        }
+        finally
+        {
+            BoutonPilote.IsEnabled = true;
+            _minuterie.Start();
+        }
     }
 
     private static string Traduire(SensorType t) => t switch
