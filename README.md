@@ -27,6 +27,8 @@ Tout ce que fait l'appli est réversible : chaque changement est noté dans un h
   préinstallées (une appli installée par l'utilisateur n'est jamais cochée d'office), chacun expliqué (« ce que ça fait », « ce que ça change pour toi »). Catalogue adapté de
   [Win11Debloat](https://github.com/Raphire/Win11Debloat) (licence MIT, voir `src/DepannagePC/Donnees/LICENSE-Win11Debloat.txt`).
 
+Historique complet des versions : [CHANGELOG.md](CHANGELOG.md).
+
 ## Prévu
 Service de ventilateurs en arrière-plan (courbes + sécurité température), nettoyage, réseau,
 nettoyage du registre (sauvegarde .reg, déjà prévu dans l'historique).

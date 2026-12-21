@@ -1,0 +1,52 @@
+# Journal des versions
+
+Toutes les évolutions de DépannagePC, de la plus récente à la plus ancienne.
+L'exe de chaque version se télécharge depuis l'onglet **Actions** (artefact `DepannagePC-win-x64`)
+et, pour les versions publiées, depuis la page **Releases**.
+
+## v0.5.0 — Pilote des capteurs en un clic
+- **Installation silencieuse de PawnIO** depuis l'écran Températures : aucune fenêtre à valider.
+  - Passe par winget ; sans winget, télécharge l'installeur officiel 2.2.0 et vérifie son empreinte SHA-256 avant de le lancer.
+  - Téléchargement dans le dossier réservé aux administrateurs, fichier verrouillé pendant l'exécution.
+- Noté dans l'**Historique** : Annuler désinstalle PawnIO en silence.
+- Le **Diagnostic** propose « Installer » quand la température du processeur est illisible.
+
+## v0.4.0 — Revue de sécurité et de fiabilité
+- **Sécurité** : `%ProgramData%\DepannagePC` réservé aux administrateurs ; l'annulation n'exécute que des opérations connues ;
+  paramètres PowerShell passés sans risque d'injection.
+- **Bon compte** : les réglages utilisateur visent la session ouverte, même si l'appli est élevée avec un autre compte admin.
+- **Réversibilité** : clés créées supprimées à l'annulation, conflits signalés si une valeur a changé depuis,
+  historique corrompu mis de côté sans écrasement, annulation de groupe qui continue après une erreur.
+- **Catalogue** affiné : télémétrie découpée en trois réglages, plusieurs applis reclassées, réglages risqués retirés ou déplacés.
+- **Tests automatiques** (xUnit) et CI durcie (actions épinglées, empreinte de l'exe, Dependabot).
+
+## v0.3.0 — Optimisation par profils, tout expliqué
+- Écran **Alléger et optimiser** : 4 profils cumulatifs.
+  - **Minimum** : base saine, sans le surplus de Windows.
+  - **Recommandé** : rapide, fiable et serein pour travailler ou jouer.
+  - **Agressif** : joueurs et PC modestes, performances avant le confort visuel.
+  - **Total** : poste de calcul, le moins de parasites possible.
+- 40 réglages et une centaine d'applis préinstallées, chacun expliqué : « ce que ça fait », « ce que ça change pour toi ».
+- Catalogue adapté de [Win11Debloat](https://github.com/Raphire/Win11Debloat) (licence MIT) ; l'antivirus n'est jamais affaibli.
+- Point de restauration avant toute optimisation.
+- Cartes de profils détaillées, info-bulles sur chaque bouton, rubrique « Comprendre chaque bouton » sur la réparation.
+
+## v0.2.0 — Réversible et diagnostic
+- **Historique** persistant (survit au redémarrage) avec Annuler et Tout annuler.
+- **Diagnostic** en lecture seule : disques, antivirus, redémarrage en attente, durée d'allumage, démarrage,
+  fichiers temporaires, points de restauration, température, mémoire.
+- **Démarrage** : conseil par programme ; sécurité, son, pilotes, clavier et souris protégés ;
+  bouton « désactiver tous les sans souci ».
+
+## v0.1.0 — Première version
+- Application WPF .NET 8, exe unique portable, droits administrateur.
+- **Températures et capteurs** (LibreHardwareMonitor).
+- **Réparer Windows** : DISM CheckHealth / ScanHealth / RestoreHealth, SFC, nettoyage WinSxS, « Tout réparer ».
+- **Programmes au démarrage** : activer ou désactiver, comme le Gestionnaire des tâches.
+- **Point de restauration** en un clic et **journal** des actions.
+- Compilation automatique sur Windows par GitHub Actions.
+
+## Prévu
+- Service ventilateurs en arrière-plan (courbes, sécurité température, retour au BIOS si arrêt).
+- Nettoyage (fichiers temporaires, navigateurs), réparations réseau, nettoyage du registre avec sauvegarde.
+- Signature de l'exe.
