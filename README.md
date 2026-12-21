@@ -14,7 +14,7 @@ l'appli change peut être annulé.
 
 | Écran | À quoi ça sert | Est-ce que ça modifie le PC ? |
 | --- | --- | --- |
-| **Diagnostic** | Fait le tour du PC en quelques secondes : disques, antivirus, températures, mémoire, programmes au démarrage… et dit ce qui va bien ou pas. | Non, il ne fait que regarder. |
+| **Diagnostic** | Fait le tour du PC en une vingtaine de secondes : disques, batterie, pilotes, plantages récents, antivirus, températures, mémoire, réglages abîmés par d'autres logiciels… et dit ce qui va bien ou pas. | Non, il ne fait que regarder. Si un réglage est mauvais, un bouton « Corriger » te propose de le remettre à la normale, et c'est annulable. |
 | **Températures et capteurs** | Affiche la chaleur du processeur, de la carte graphique, des disques et la vitesse des ventilateurs. | Non. Un bouton propose d'installer le petit pilote nécessaire si besoin. |
 | **Réparer Windows** | Répare les fichiers abîmés de Windows avec les outils officiels de Microsoft (DISM et SFC). Un bouton « Tout réparer » fait tout dans le bon ordre. | Oui, mais seulement pour remettre les fichiers d'origine. Tes documents et tes programmes ne sont pas touchés. |
 | **Programmes au démarrage** | Empêche les programmes inutiles de se lancer à l'allumage, pour un démarrage plus rapide. | Oui, et c'est annulable. Rien n'est désinstallé. |

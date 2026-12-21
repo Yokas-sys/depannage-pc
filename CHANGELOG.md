@@ -3,6 +3,15 @@
 Ce que chaque version de DépannagePC a apporté, de la plus récente à la plus ancienne.
 L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
+## v0.6.0 — Un diagnostic qui voit plus loin
+- **Plantages des 30 derniers jours** : écrans bleus avec leur cause probable, erreurs matérielles, arrêts brutaux, programmes qui plantent souvent.
+- **Pilotes** : périphériques en erreur ou sans pilote, avec le lien vers le site officiel du fabricant.
+- **Santé des disques et de la batterie** : usure du SSD, heures de fonctionnement, erreurs de lecture, charge restante de la batterie.
+- **Mauvais réglages laissés par d'autres optimiseurs** : horloge forcée, entretien de Windows coupé, TRIM désactivé, PC fixe bridé en économie d'énergie.
+  - Bouton **Corriger** : remet le réglage normal de Windows, après confirmation, et s'annule depuis l'Historique.
+- **Activité au repos** : signale un programme qui fait travailler le processeur alors que le PC ne fait rien.
+- L'avancement du diagnostic s'affiche étape par étape.
+
 ## v0.5.0 — Pilote des capteurs en un clic
 - **Installation silencieuse de PawnIO** depuis l'écran Températures : aucune fenêtre à valider.
   - Passe par winget ; sans winget, télécharge l'installeur officiel 2.2.0 et vérifie son empreinte SHA-256 avant de le lancer.

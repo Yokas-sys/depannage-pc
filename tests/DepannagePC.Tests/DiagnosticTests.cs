@@ -1,0 +1,146 @@
+using System.Xml.Linq;
+using DepannagePC.Services;
+using Microsoft.Win32;
+using Xunit;
+
+namespace DepannagePC.Tests;
+
+public class DiagnosticTests
+{
+    private static Incident[] Repeter(GenrePlantage genre, int nombre, string info = "") =>
+        Enumerable.Range(0, nombre).Select(i => new Incident(genre, DateTime.Now.AddDays(-i), info)).ToArray();
+
+    [Fact]
+    public void SansIncidentLePcEstStable()
+    {
+        var r = Assert.Single(Plantages.Evaluer(Array.Empty<Incident>()));
+        Assert.Equal(Niveau.Ok, r.Niveau);
+    }
+
+    [Theory]
+    [InlineData(1, Niveau.Attention)]
+    [InlineData(2, Niveau.Probleme)]
+    public void EcransBleus(int nombre, Niveau attendu)
+    {
+        var r = Assert.Single(Plantages.Evaluer(Repeter(GenrePlantage.EcranBleu, nombre, "0x00000116 (0x1, 0x2, 0x3, 0x4)")));
+        Assert.Equal(attendu, r.Niveau);
+        Assert.Contains("0x116", r.Detail);
+        Assert.Contains("carte graphique", r.Detail);
+    }
+
+    [Fact]
+    public void LesIncidentsIsolesNAlarmentPas()
+    {
+        var incidents = Repeter(GenrePlantage.ArretBrutal, 2).Concat(Repeter(GenrePlantage.MaterielCorrige, 9))
+            .Concat(Repeter(GenrePlantage.Appli, 2, "jeu.exe")).ToArray();
+        Assert.Equal(Niveau.Ok, Assert.Single(Plantages.Evaluer(incidents)).Niveau);
+    }
+
+    [Fact]
+    public void UnProgrammeQuiPlanteSouventEstNomme()
+    {
+        var r = Assert.Single(Plantages.Evaluer(Repeter(GenrePlantage.Appli, 3, "jeu.exe")));
+        Assert.Contains("jeu.exe (3 fois)", r.Detail);
+    }
+
+    [Theory]
+    [InlineData("0x0000009f (0x3, 0x4)", 0x9Fu)]
+    [InlineData("159", 159u)]
+    [InlineData("", null)]
+    public void CodeEcranBleu(string texte, uint? attendu) => Assert.Equal(attendu, Plantages.LireCode(texte));
+
+    [Fact]
+    public void LesPeripheriquesDesactivesOuDebranchesNeSontPasDesErreurs() =>
+        Assert.Equal(Niveau.Ok, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("A", 22), new("B", 45) }, null, null).Niveau);
+
+    [Fact]
+    public void UnPiloteManquantRenvoieVersLeFabricant()
+    {
+        var (nom, adresse) = Pilotes.ChercherFabricant("To Be Filled By O.E.M.", "Micro-Star International Co., Ltd.");
+        var r = Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Wi-Fi", 28) }, nom, adresse);
+        Assert.Equal(Niveau.Probleme, r.Niveau);
+        Assert.Equal("Site MSI", r.Action);
+        Assert.StartsWith("https://www.msi.com/", r.Lien);
+    }
+
+    [Theory]
+    [InlineData("HP", "HP")]
+    [InlineData("HP Inc.", "HP")]
+    [InlineData("Dell Inc.", "Dell")]
+    [InlineData("ASUSTeK COMPUTER INC.", "ASUS")]
+    [InlineData("HPX Systems", null)]
+    [InlineData("", null)]
+    public void Fabricant(string marque, string? attendu) => Assert.Equal(attendu, Pilotes.ChercherFabricant(marque).nom);
+
+    [Theory]
+    [InlineData(0, null, null, Niveau.Ok)]
+    [InlineData(5, null, null, Niveau.Ok)]
+    [InlineData(0, 40, null, Niveau.Ok)]
+    [InlineData(0, 85, null, Niveau.Attention)]
+    [InlineData(0, 97, null, Niveau.Probleme)]
+    [InlineData(1, 10, null, Niveau.Attention)]
+    [InlineData(2, 10, null, Niveau.Probleme)]
+    [InlineData(0, 10, 3, Niveau.Attention)]
+    public void SanteDesDisques(int sante, int? usure, int? erreurs, Niveau attendu) =>
+        Assert.Equal(attendu, SanteMateriel.EvaluerDisque(new("SSD", sante, usure, 1200, (ulong?)erreurs)).Niveau);
+
+    [Theory]
+    [InlineData(48000, Niveau.Ok)]
+    [InlineData(27000, Niveau.Attention)]
+    [InlineData(15000, Niveau.Probleme)]
+    public void Batterie(int actuelle, Niveau attendu)
+    {
+        var rapport = XDocument.Parse($"""
+            <BatteryReport xmlns="http://schemas.microsoft.com/battery/2012"><Batteries><Battery>
+              <Id>X</Id><DesignCapacity>50000</DesignCapacity><FullChargeCapacity>{actuelle}</FullChargeCapacity><CycleCount>120</CycleCount>
+            </Battery></Batteries></BatteryReport>
+            """);
+        var r = SanteMateriel.EvaluerBatterie(Assert.Single(SanteMateriel.LireRapport(rapport)));
+        Assert.Equal(attendu, r.Niveau);
+        Assert.Contains("120 cycles", r.Detail);
+    }
+
+    [Fact]
+    public void SeulesLesOptionsDHorlogeActivesSontRetenues()
+    {
+        var lignes = new[] { "identificateur          {current}", "useplatformclock        Oui", "disabledynamictick      Yes", "useplatformtick         Non", "nx                      OptIn" };
+        Assert.Equal(new[] { "useplatformclock", "disabledynamictick" }, ReglagesSuspects.OptionsActives(lignes));
+    }
+
+    [Fact]
+    public void ModeDAlimentation() => Assert.Equal(Guid.Parse("a1841308-3541-4fab-bc81-f71556f20b4a"),
+        ReglagesSuspects.LireMode(new[] { "GUID du mode de gestion de l'alimentation : a1841308-3541-4fab-bc81-f71556f20b4a  (Économies d'énergie)" }));
+
+    [Fact]
+    public async Task UneAnnulationTrafiqueeEstRefusee()
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => ReglagesSuspects.AnnulerOptionDemarrageAsync(
+            new Changement { Donnees = { ["option"] = "testsigning" } }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => ReglagesSuspects.AnnulerModeAlimentationAsync(
+            new Changement { Donnees = { ["ancien"] = "x & calc" } }, forcer: true));
+        Assert.False(ReglagesSuspects.EstOperationConnue(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled"));
+        Assert.True(ReglagesSuspects.EstOperationConnue(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\FileSystem", "DisableDeleteNotification"));
+    }
+
+    [Theory]
+    [InlineData(8, "chrome", Niveau.Ok, "")]
+    [InlineData(40, "TiWorker", Niveau.Attention, "travail normal")]
+    [InlineData(40, "xmrig", Niveau.Attention, "analyse antivirus")]
+    public void ActiviteAuRepos(double total, string programme, Niveau attendu, string extrait)
+    {
+        var r = ActiviteRepos.Evaluer(total, new[] { new PartProcesseur(programme, total) });
+        Assert.Equal(attendu, r.Niveau);
+        Assert.Contains(extrait, r.Detail);
+    }
+
+    /// <summary>Sur un vrai Windows : aucune des nouvelles lectures ne doit échouer.</summary>
+    [Fact]
+    public async Task LesLecturesFonctionnentSurCeWindows()
+    {
+        Assert.NotEmpty(Plantages.Diagnostiquer());
+        Assert.NotEmpty(Pilotes.Diagnostiquer());
+        Assert.NotEmpty(SanteMateriel.DiagnostiquerDisques());
+        Assert.NotEmpty(await ActiviteRepos.DiagnostiquerAsync());
+        await ReglagesSuspects.DiagnostiquerAsync();
+    }
+}

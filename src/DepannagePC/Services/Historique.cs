@@ -39,6 +39,8 @@ public static class Historique
     public const string TypeCleRegistreSupprimee = "CleRegistreSupprimee";
     public const string TypeAppliRetiree = "AppliRetiree";
     public const string TypePiloteInstalle = "PiloteInstalle";
+    public const string TypeOptionDemarrage = "OptionDemarrage";
+    public const string TypeModeAlimentation = "ModeAlimentation";
 
     private static readonly object Verrou = new();
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
@@ -300,6 +302,12 @@ public static class Historique
                 // Seul PawnIO peut être installé par l'appli : l'annulation n'exécute rien qui vienne du fichier.
                 await PiloteCapteurs.DesinstallerAsync();
                 break;
+            case TypeOptionDemarrage:
+                await ReglagesSuspects.AnnulerOptionDemarrageAsync(c);
+                break;
+            case TypeModeAlimentation:
+                await ReglagesSuspects.AnnulerModeAlimentationAsync(c, forcer);
+                break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");
         }
@@ -396,8 +404,8 @@ public static class Historique
     // ---------- Validation ----------
 
     /// <summary>
-    /// N'accepte que des clés que l'appli sait écrire : le catalogue de débloat et les clés
-    /// StartupApproved du démarrage. Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
+    /// N'accepte que des clés que l'appli sait écrire : le catalogue de débloat, les corrections du
+    /// diagnostic et les clés StartupApproved du démarrage. Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
     /// </summary>
     private static bool OperationConnue(RegistryHive ruche, string cle, string nom)
     {
@@ -410,7 +418,7 @@ public static class Historique
         }
         if (ruche == RegistryHive.CurrentUser && Demarrage.EstCleApprouve(cle)) return true;
         if (ruche == RegistryHive.LocalMachine && Demarrage.EstCleApprouve(cle)) return true;
-        return Debloat.EstOperationConnue(ruche, cle, nom);
+        return Debloat.EstOperationConnue(ruche, cle, nom) || ReglagesSuspects.EstOperationConnue(ruche, cle, nom);
     }
 
     internal static bool EstDans(string chemin, string dossier)

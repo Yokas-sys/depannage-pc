@@ -10,38 +10,59 @@ public enum Niveau { Ok, Attention, Probleme }
 public sealed record ResultatDiagnostic(Niveau Niveau, string Titre, string Detail, string? Action = null, string? Page = null)
 {
     public string Pastille => Niveau switch { Niveau.Ok => "#22C55E", Niveau.Attention => "#F59E0B", _ => "#EF4444" };
+    /// <summary>Page officielle à ouvrir dans le navigateur (adresse fixée par l'appli).</summary>
+    public string? Lien { get; init; }
+    /// <summary>Correction proposée, annulable depuis l'Historique. Renvoie le message à afficher.</summary>
+    public Func<Task<string>>? Corriger { get; init; }
+    /// <summary>Question posée avant de corriger.</summary>
+    public string? Confirmation { get; init; }
     public string Etiquette => Niveau switch { Niveau.Ok => "Bon", Niveau.Attention => "À surveiller", _ => "À corriger" };
 }
 
 /// <summary>
 /// Diagnostic en lecture seule : ne modifie rien, annonce l'état du PC en langage clair
-/// et propose l'écran qui permet d'agir.
+/// et propose l'écran, le lien ou la correction annulable qui permet d'agir.
 /// </summary>
 public static class Diagnostic
 {
-    public static async Task<List<ResultatDiagnostic>> LancerAsync()
+    public static async Task<List<ResultatDiagnostic>> LancerAsync(IProgress<string>? progression = null)
     {
-        var verifications = new Func<ResultatDiagnostic?>[]
+        var verifications = new (string Nom, Func<Task<List<ResultatDiagnostic>>> Lancer)[]
         {
-            EspaceDisque, SanteDisques, Antivirus, RedemarrageEnAttente, DureeAllumage,
-            ProgrammesDemarrage, FichiersTemporaires, PointsRestauration, Temperatures, Memoire,
+            ("espace disque", Un(EspaceDisque)),
+            ("santé des disques", Plusieurs(SanteMateriel.DiagnostiquerDisques)),
+            ("batterie", Plusieurs(SanteMateriel.DiagnostiquerBatterie)),
+            ("antivirus", Un(Antivirus)),
+            ("mises à jour", Un(RedemarrageEnAttente)),
+            ("durée d'allumage", Un(DureeAllumage)),
+            ("programmes au démarrage", Un(ProgrammesDemarrage)),
+            ("fichiers temporaires", Un(FichiersTemporaires)),
+            ("points de restauration", Un(PointsRestauration)),
+            ("températures", Un(Temperatures)),
+            ("mémoire", Un(Memoire)),
+            ("pilotes", Plusieurs(Pilotes.Diagnostiquer)),
+            ("plantages récents", Plusieurs(Plantages.Diagnostiquer)),
+            ("réglages de Windows", ReglagesSuspects.DiagnostiquerAsync),
+            // En dernier : la mesure serait faussée par les autres vérifications.
+            ("activité au repos", ActiviteRepos.DiagnostiquerAsync),
         };
         var resultats = new List<ResultatDiagnostic>();
-        foreach (var v in verifications)
+        for (var i = 0; i < verifications.Length; i++)
         {
-            try
-            {
-                var r = await Task.Run(v);
-                if (r is not null) resultats.Add(r);
-            }
-            catch (Exception ex)
-            {
-                Journal.Ecrire($"Diagnostic {v.Method.Name} : {ex.Message}");
-            }
+            var (nom, lancer) = verifications[i];
+            progression?.Report($"Analyse en cours ({i + 1}/{verifications.Length}) : {nom}...");
+            try { resultats.AddRange(await Task.Run(lancer)); }
+            catch (Exception ex) { Journal.Ecrire($"Diagnostic, {nom} : {ex.Message}"); }
         }
         Journal.Ecrire("Diagnostic : " + string.Join(" | ", resultats.Select(r => $"{r.Etiquette} - {r.Titre}")));
         return resultats.OrderByDescending(r => r.Niveau).ToList();
     }
+
+    private static Func<Task<List<ResultatDiagnostic>>> Un(Func<ResultatDiagnostic?> f) =>
+        () => Task.FromResult(f() is { } r ? new List<ResultatDiagnostic> { r } : new());
+
+    private static Func<Task<List<ResultatDiagnostic>>> Plusieurs(Func<List<ResultatDiagnostic>> f) =>
+        () => Task.FromResult(f());
 
     private static ResultatDiagnostic EspaceDisque()
     {
@@ -54,25 +75,6 @@ public static class Diagnostic
         if (pourcent < 20)
             return new(Niveau.Attention, "Espace disque limité", detail);
         return new(Niveau.Ok, "Espace disque suffisant", detail);
-    }
-
-    private static ResultatDiagnostic? SanteDisques()
-    {
-        using var recherche = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage",
-            "SELECT FriendlyName, HealthStatus, MediaType FROM MSFT_PhysicalDisk");
-        var disques = recherche.Get().Cast<ManagementObject>().Select(d => (
-            Nom: d["FriendlyName"]?.ToString() ?? "Disque",
-            Sante: Convert.ToInt32(d["HealthStatus"] ?? 0))).ToList();
-        if (disques.Count == 0) return null;
-        // 0 = sain, 1 = avertissement, 2 = défaillant, 5 = inconnu (fréquent sur USB et disques virtuels).
-        var malades = disques.Where(d => d.Sante is 1 or 2).ToList();
-        if (malades.Any(d => d.Sante == 2))
-            return new(Niveau.Probleme, "Un disque est en mauvaise santé",
-                string.Join(", ", malades.Select(d => d.Nom)) + " : sauvegarde les données dès maintenant et prévois son remplacement.");
-        if (malades.Count > 0)
-            return new(Niveau.Attention, "Un disque montre des signes de faiblesse",
-                string.Join(", ", malades.Select(d => d.Nom)) + " : pense à sauvegarder tes données.");
-        return new(Niveau.Ok, "Disques en bonne santé", string.Join(", ", disques.Select(d => d.Nom)));
     }
 
     private static ResultatDiagnostic Antivirus()

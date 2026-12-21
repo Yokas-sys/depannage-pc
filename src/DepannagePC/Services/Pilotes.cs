@@ -1,0 +1,102 @@
+using System.Management;
+
+namespace DepannagePC.Services;
+
+public sealed record PeripheriqueEnErreur(string Nom, int Code);
+
+/// <summary>Périphériques que Windows signale en erreur (Gestionnaire de périphériques), en lecture seule.</summary>
+public static class Pilotes
+{
+    /// <summary>Rien à réparer : 21 retrait en cours, 22 désactivé volontairement, 45 débranché.</summary>
+    private static readonly int[] CodesIgnores = { 0, 21, 22, 45 };
+
+    // Pages d'aide officielles des fabricants. L'adresse vient toujours de cette liste, jamais du PC.
+    private static readonly (string Marque, string Nom, string Adresse)[] Fabricants =
+    {
+        ("dell", "Dell", "https://www.dell.com/support"),
+        ("alienware", "Dell", "https://www.dell.com/support"),
+        ("hewlett", "HP", "https://support.hp.com"),
+        ("hp", "HP", "https://support.hp.com"),
+        ("lenovo", "Lenovo", "https://support.lenovo.com"),
+        ("asustek", "ASUS", "https://www.asus.com/support/"),
+        ("asus", "ASUS", "https://www.asus.com/support/"),
+        ("acer", "Acer", "https://www.acer.com/support"),
+        ("micro-star", "MSI", "https://www.msi.com/support"),
+        ("msi", "MSI", "https://www.msi.com/support"),
+        ("gigabyte", "Gigabyte", "https://www.gigabyte.com/Support"),
+        ("asrock", "ASRock", "https://www.asrock.com/support/index.asp"),
+        ("microsoft", "Microsoft Surface", "https://support.microsoft.com/surface"),
+    };
+
+    public static List<ResultatDiagnostic> Diagnostiquer()
+    {
+        var liste = new List<PeripheriqueEnErreur>();
+        using (var recherche = new ManagementObjectSearcher(
+                   "SELECT Name, DeviceID, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0"))
+        using (var trouves = recherche.Get())
+            foreach (var p in trouves.Cast<ManagementObject>())
+                using (p)
+                    liste.Add(new(p["Name"]?.ToString() ?? "Périphérique inconnu", Convert.ToInt32(p["ConfigManagerErrorCode"] ?? 0)));
+
+        // Carte graphique qui tourne avec le pilote de secours de Windows : aucun code d'erreur, mais tout est lent.
+        using (var recherche = new ManagementObjectSearcher(
+                   "SELECT DeviceID FROM Win32_PnPEntity WHERE Service = 'BasicDisplay' AND DeviceID LIKE 'PCI%'"))
+        using (var trouves = recherche.Get())
+            if (trouves.Count > 0) liste.Add(new("Carte graphique", 28));
+
+        var (nom, adresse) = ChercherFabricant(Lire("Win32_ComputerSystem"), Lire("Win32_BaseBoard"));
+        return new() { Evaluer(liste, nom, adresse) };
+    }
+
+    private static string Lire(string classe)
+    {
+        using var recherche = new ManagementObjectSearcher($"SELECT Manufacturer FROM {classe}");
+        using var trouves = recherche.Get();
+        return trouves.Cast<ManagementObject>().Select(o => o["Manufacturer"]?.ToString()).FirstOrDefault() ?? "";
+    }
+
+    /// <summary>Marque du PC, sinon celle de la carte mère (PC monté).</summary>
+    internal static (string? nom, string? adresse) ChercherFabricant(params string[] marques)
+    {
+        foreach (var marque in marques)
+        {
+            var debut = marque.Trim();
+            foreach (var f in Fabricants)
+                if (debut.StartsWith(f.Marque, StringComparison.OrdinalIgnoreCase) &&
+                    (debut.Length == f.Marque.Length || !char.IsLetterOrDigit(debut[f.Marque.Length])))
+                    return (f.Nom, f.Adresse);
+        }
+        return (null, null);
+    }
+
+    internal static string Expliquer(int code) => code switch
+    {
+        1 or 18 or 28 => "pilote manquant ou mal installé",
+        14 => "redémarrage nécessaire",
+        12 => "conflit avec un autre périphérique",
+        19 => "réglages abîmés dans le registre",
+        32 => "pilote désactivé",
+        31 or 37 or 39 => "pilote abîmé ou incompatible",
+        43 => "le matériel ou son pilote a signalé une panne",
+        48 or 52 => "pilote bloqué par Windows",
+        _ => "ne fonctionne pas correctement",
+    };
+
+    internal static ResultatDiagnostic Evaluer(IEnumerable<PeripheriqueEnErreur> peripheriques, string? fabricant, string? adresse)
+    {
+        var erreurs = peripheriques.Where(p => !CodesIgnores.Contains(p.Code)).ToList();
+        if (erreurs.Count == 0)
+            return new(Niveau.Ok, "Pilotes en place", "Windows ne signale aucun périphérique en erreur.");
+
+        var detail = string.Join(" ; ", erreurs.Take(5).Select(p => $"{p.Nom} : {Expliquer(p.Code)} (code {p.Code})")) +
+                     (erreurs.Count > 5 ? $" ; et {erreurs.Count - 5} autre(s)." : ".");
+        if (erreurs.All(p => p.Code == 14))
+            return new(Niveau.Attention, "Un périphérique attend un redémarrage", detail + " Redémarre le PC.");
+        return new(Niveau.Probleme,
+            erreurs.Count == 1 ? "Un périphérique ne fonctionne pas bien" : $"{erreurs.Count} périphériques ne fonctionnent pas bien",
+            detail + (adresse is null
+                ? " Installe les pilotes depuis le site du fabricant du PC ou de la carte mère, jamais avec un logiciel « installateur de pilotes »."
+                : $" Installe les pilotes depuis le site officiel {fabricant}, jamais avec un logiciel « installateur de pilotes »."),
+            adresse is null ? null : "Site " + fabricant) { Lien = adresse };
+    }
+}

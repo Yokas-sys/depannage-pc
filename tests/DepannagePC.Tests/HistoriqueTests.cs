@@ -10,6 +10,7 @@ namespace DepannagePC.Tests;
 /// Aller-retour sur le vrai registre, dans une clé de test de l'utilisateur courant, avec un
 /// historique dans un dossier temporaire. Vérifie que l'annulation remet tout à l'identique.
 /// </summary>
+[Collection("Historique")]
 public sealed class HistoriqueTests : IDisposable
 {
     private const string Racine = @"Software\DepannagePC.Tests";
