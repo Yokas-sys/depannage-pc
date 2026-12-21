@@ -81,6 +81,9 @@ public sealed class Capteurs : IDisposable
         }
     }
 
+    /// <summary>Ferme le pilote pour qu'il soit rouvert à la prochaine lecture (après installation de PawnIO).</summary>
+    public void Reinitialiser() => Dispose();
+
     public void Dispose()
     {
         lock (_verrou)

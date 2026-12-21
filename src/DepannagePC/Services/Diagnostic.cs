@@ -171,7 +171,7 @@ public static class Diagnostic
             .Select(m => m.Valeur!.Value).DefaultIfEmpty(float.NaN).Max();
         if (float.IsNaN(cpu))
             return Capteurs.PawnIoInstalle ? null
-                : new(Niveau.Attention, "Température du processeur illisible", "Installe le pilote PawnIO pour la lire (voir l'écran Températures).", "Voir", "dashboard");
+                : new(Niveau.Attention, "Température du processeur illisible", "Il manque un petit pilote gratuit (PawnIO). Il s'installe en un clic depuis l'écran Températures.", "Installer", "dashboard");
         if (cpu >= 90)
             return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C : si le PC ne fait rien de lourd en ce moment, vérifie la poussière, la pâte thermique et le ventilateur.", "Voir", "dashboard");
         if (cpu >= 75)

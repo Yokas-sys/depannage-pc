@@ -38,6 +38,7 @@ public static class Historique
     public const string TypeValeurRegistre = "ValeurRegistre";
     public const string TypeCleRegistreSupprimee = "CleRegistreSupprimee";
     public const string TypeAppliRetiree = "AppliRetiree";
+    public const string TypePiloteInstalle = "PiloteInstalle";
 
     private static readonly object Verrou = new();
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
@@ -61,7 +62,7 @@ public static class Historique
     /// <summary>Message à afficher quand l'historique est illisible, sinon null.</summary>
     public static string? Probleme { get; private set; }
 
-    private static void Preparer()
+    internal static void Preparer()
     {
         if (_protege || !ProtegerDossier) { Directory.CreateDirectory(Dossier); return; }
         DossierProtege.Securiser(Dossier);
@@ -294,6 +295,10 @@ public static class Historique
                 break;
             case TypeAppliRetiree:
                 await Debloat.ReinstallerAppliAsync(c);
+                break;
+            case TypePiloteInstalle:
+                // Seul PawnIO peut être installé par l'appli : l'annulation n'exécute rien qui vienne du fichier.
+                await PiloteCapteurs.DesinstallerAsync();
                 break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");
