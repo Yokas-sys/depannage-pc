@@ -47,7 +47,7 @@ et le nettoyage des anciennes versions de fichiers de Windows.
 
 ## Télécharger et lancer
 
-1. Ouvre l'onglet **[Actions](../../actions)** du dépôt, puis la dernière exécution réussie de « Compilation Windows ».
+1. Ouvre l'onglet **[Actions](https://github.com/Yokas-sys/depannage-pc/actions/workflows/build.yml)** du dépôt, puis la dernière exécution réussie de « Compilation Windows ».
 2. En bas de la page, télécharge **DepannagePC-win-x64** et décompresse-le.
 3. Lance **DepannagePC.exe**. Windows demande l'autorisation administrateur : c'est normal, l'appli en a besoin pour réparer et régler Windows.
 4. Commence par l'écran **Diagnostic**, puis suis ses conseils.
