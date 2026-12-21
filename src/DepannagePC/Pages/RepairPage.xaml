@@ -1,0 +1,24 @@
+<UserControl x:Class="DepannagePC.Pages.RepairPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Réparer Windows (SFC / DISM)"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="« Tout réparer » répare d'abord l'image Windows avec DISM (connexion Internet conseillée), puis vérifie les fichiers système avec SFC. Compte 15 à 45 minutes. Un redémarrage est recommandé ensuite."/>
+    <WrapPanel DockPanel.Dock="Top" x:Name="Boutons">
+      <Button Content="Tout réparer (recommandé)" Click="ToutReparer_Click"/>
+      <Button Content="DISM : vérification rapide" Background="#4B5563" Click="CheckHealth_Click"/>
+      <Button Content="DISM : analyse complète" Background="#4B5563" Click="ScanHealth_Click"/>
+      <Button Content="DISM : réparer l'image" Background="#4B5563" Click="RestoreHealth_Click"/>
+      <Button Content="SFC : vérifier les fichiers" Background="#4B5563" Click="Sfc_Click"/>
+      <Button Content="Nettoyer les composants (WinSxS)" Background="#4B5563" Click="Composants_Click"/>
+    </WrapPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,8">
+      <Button x:Name="BoutonAnnuler" Content="Annuler" Background="#B91C1C" IsEnabled="False" Click="Annuler_Click"/>
+      <TextBlock x:Name="Statut" VerticalAlignment="Center" Margin="8,0,0,8" Foreground="{StaticResource TexteDiscret}"/>
+    </StackPanel>
+    <TextBox x:Name="Sortie" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
+             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+             Background="#111116" Foreground="#D1FAE5" BorderThickness="0" Padding="8"/>
+  </DockPanel>
+</UserControl>

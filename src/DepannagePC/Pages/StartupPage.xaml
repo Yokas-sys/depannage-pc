@@ -1,0 +1,32 @@
+<UserControl x:Class="DepannagePC.Pages.StartupPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Programmes au démarrage"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Désactiver ne supprime rien : c'est le même mécanisme que le Gestionnaire des tâches, réversible à tout moment. Sélectionne une ou plusieurs lignes (Ctrl+clic)."/>
+    <WrapPanel DockPanel.Dock="Top">
+      <Button Content="Désactiver la sélection" Click="Desactiver_Click"/>
+      <Button Content="Activer la sélection" Background="#4B5563" Click="Activer_Click"/>
+      <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click"/>
+    </WrapPanel>
+    <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+              SelectionMode="Extended" Background="{StaticResource FondPanneau}" RowBackground="{StaticResource FondPanneau}"
+              AlternatingRowBackground="#2C2C35" Foreground="{StaticResource Texte}"
+              GridLinesVisibility="None" BorderThickness="0">
+      <DataGrid.ColumnHeaderStyle>
+        <Style TargetType="DataGridColumnHeader">
+          <Setter Property="Background" Value="#30303A"/>
+          <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+          <Setter Property="Padding" Value="8,6"/>
+        </Style>
+      </DataGrid.ColumnHeaderStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="90"/>
+        <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*"/>
+        <DataGridTextColumn Header="Emplacement" Binding="{Binding Emplacement}" Width="190"/>
+        <DataGridTextColumn Header="Commande" Binding="{Binding Commande}" Width="2*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

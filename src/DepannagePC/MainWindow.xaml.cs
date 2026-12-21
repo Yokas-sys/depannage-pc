@@ -1,0 +1,56 @@
+using System.Windows;
+using System.Windows.Controls;
+using DepannagePC.Pages;
+using DepannagePC.Services;
+
+namespace DepannagePC;
+
+public partial class MainWindow : Window
+{
+    private readonly Dictionary<string, UserControl> _pages = new();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        InfoMachine.Text = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
+        Menu.SelectedIndex = 0;
+    }
+
+    private void Menu_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Menu.SelectedItem is not ListBoxItem { Tag: string tag }) return;
+        if (!_pages.TryGetValue(tag, out var page))
+        {
+            page = tag switch
+            {
+                "dashboard" => new DashboardPage(),
+                "repair" => new RepairPage(),
+                "startup" => new StartupPage(),
+                "log" => new LogPage(),
+                _ => throw new InvalidOperationException(tag)
+            };
+            _pages[tag] = page;
+        }
+        if (page is LogPage log) log.Recharger();
+        Contenu.Content = page;
+    }
+
+    private async void PointRestauration_Click(object sender, RoutedEventArgs e)
+    {
+        var bouton = (Button)sender;
+        bouton.IsEnabled = false;
+        try
+        {
+            var (ok, message) = await Securite.CreerPointRestaurationAsync("DépannagePC - manuel");
+            MessageBox.Show(message, "Point de restauration", MessageBoxButton.OK,
+                ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        finally { bouton.IsEnabled = true; }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        foreach (var p in _pages.Values.OfType<IDisposable>()) p.Dispose();
+        base.OnClosed(e);
+    }
+}

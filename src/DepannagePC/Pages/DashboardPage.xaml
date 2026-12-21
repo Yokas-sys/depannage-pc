@@ -1,0 +1,29 @@
+<UserControl x:Class="DepannagePC.Pages.DashboardPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Températures et capteurs"/>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" Foreground="{StaticResource TexteDiscret}" Margin="0,0,0,10"
+               Text="Initialisation des capteurs..." TextWrapping="Wrap"/>
+    <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+              Background="{StaticResource FondPanneau}" RowBackground="{StaticResource FondPanneau}"
+              AlternatingRowBackground="#2C2C35" Foreground="{StaticResource Texte}"
+              GridLinesVisibility="None" BorderThickness="0" CanUserAddRows="False">
+      <DataGrid.ColumnHeaderStyle>
+        <Style TargetType="DataGridColumnHeader">
+          <Setter Property="Background" Value="#30303A"/>
+          <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+          <Setter Property="Padding" Value="8,6"/>
+        </Style>
+      </DataGrid.ColumnHeaderStyle>
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Composant" Binding="{Binding Composant}" Width="2*"/>
+        <DataGridTextColumn Header="Capteur" Binding="{Binding Nom}" Width="2*"/>
+        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="*"/>
+        <DataGridTextColumn Header="Valeur" Binding="{Binding Valeur}" Width="*"/>
+        <DataGridTextColumn Header="Min" Binding="{Binding Min}" Width="*"/>
+        <DataGridTextColumn Header="Max" Binding="{Binding Max}" Width="*"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>
