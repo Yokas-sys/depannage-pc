@@ -38,9 +38,9 @@ public static class PareFeu
     {
         if (autres.Count > 0) return new(Niveau.Ok, "Pare-feu actif", string.Join(", ", autres) + ".");
         if ((utilises & coupes) != 0)
-            return new(Niveau.Probleme, "Pare-feu désactivé", "Rien ne filtre les connexions qui arrivent sur ce PC. Réactive le pare-feu de Windows, sauf si un technicien l'a coupé exprès.", "Ouvrir") { Lien = "windowsdefender://network/" };
+            return new(Niveau.Probleme, "Pare-feu désactivé", "Les connexions entrantes ne sont pas filtrées. Réactivez le pare-feu de Windows, sauf s'il a été désactivé volontairement par un technicien.", "Ouvrir") { Lien = "windowsdefender://network/" };
         if ((coupes & Public) != 0)
-            return new(Niveau.Attention, "Pare-feu coupé sur les réseaux publics", "Il est actif sur ton réseau actuel, mais pas sur un Wi-Fi public (gare, hôtel, café).", "Ouvrir") { Lien = "windowsdefender://network/" };
+            return new(Niveau.Attention, "Pare-feu désactivé sur les réseaux publics", "Il est actif sur le réseau actuel, mais pas sur un Wi-Fi public (gare, hôtel, café).", "Ouvrir") { Lien = "windowsdefender://network/" };
         return new(Niveau.Ok, "Pare-feu actif", "Le pare-feu de Windows filtre les connexions.");
     }
 }

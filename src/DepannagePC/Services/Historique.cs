@@ -22,7 +22,7 @@ public sealed class Changement
     /// <summary>Une désinstallation ne s'annule pas : elle ne compte ni dans « Annuler » ni dans « Tout annuler ».</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Annulable => Type != Historique.TypeLogicielRetire;
-    public string Etat => !Annulable ? "À réinstaller à la main" : Annule ? $"Annulé le {DateAnnulation:dd/MM HH:mm}" : "Actif";
+    public string Etat => !Annulable ? "À réinstaller manuellement" : Annule ? $"Annulé le {DateAnnulation:dd/MM HH:mm}" : "Actif";
 }
 
 /// <summary>La valeur a été modifiée depuis par Windows, l'utilisateur ou un autre réglage.</summary>
@@ -111,8 +111,8 @@ public static class Historique
                 if (!Directory.EnumerateFiles(Dossier, "historique.corrompu-*.json").Any()) File.Copy(Fichier, copie);
                 Journal.Ecrire("Historique illisible : " + ex.Message);
                 throw Indisponible(
-                    "L'historique est abîmé. Aucune modification n'est possible tant qu'il n'est pas réparé, pour ne pas perdre les annulations. " +
-                    $"Une copie a été gardée dans {Dossier}. Pour repartir de zéro, supprime historique.json dans ce dossier.");
+                    "L'historique est endommagé. Aucune modification n'est possible tant qu'il n'est pas réparé, afin de ne pas perdre les annulations. " +
+                    $"Une copie a été conservée dans {Dossier}. Pour créer un nouvel historique, supprimez historique.json dans ce dossier.");
             }
         }
     }
@@ -374,7 +374,7 @@ public static class Historique
             var attendue = c.Donnees["nouvelleValeur"];
             var actuelleTexte = actuelle is null ? null : Serialiser(actuelle, lecture!.GetValueKind(nom));
             if (actuelleTexte != attendue)
-                throw new ConflitAnnulationException($"« {c.Description} » : la valeur a été modifiée depuis (par Windows, toi ou un autre réglage).");
+                throw new ConflitAnnulationException($"« {c.Description} » : la valeur a été modifiée depuis (par Windows, par l'utilisateur ou par un autre réglage).");
         }
 
         if (c.Donnees["ancienType"] is not { } typeTexte)

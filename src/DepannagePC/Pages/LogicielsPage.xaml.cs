@@ -30,8 +30,8 @@ public partial class LogicielsPage : UserControl
             Grille.ItemsSource = liste;
             var signales = liste.Count(p => p.Avis is Avis.Retirer or Avis.Antivirus or Avis.Verifier);
             Statut.Text = retires.Count == 0
-                ? $"{liste.Count} logiciels installés, {signales} à regarder."
-                : $"Retiré : {string.Join(", ", retires)}. C'est noté dans l'Historique.\n{Antivirus.ConstaterRelais(antivirus)}";
+                ? $"{liste.Count} logiciels installés, {signales} à vérifier."
+                : $"Retiré : {string.Join(", ", retires)}. Retrait enregistré dans l'Historique.\n{Antivirus.ConstaterRelais(antivirus)}";
             AfficherAntivirus(antivirus);
         }
         catch (Exception ex)
@@ -60,8 +60,8 @@ public partial class LogicielsPage : UserControl
         var tiers = antivirus.Where(a => !a.EstDefender).Select(a => a.Nom).Distinct().ToList();
         var garde = _antivirusGarde || Parcours.Courant is { AntivirusPaye: true };
         PanneauAntivirus.Visibility = tiers.Count > 0 && !garde ? Visibility.Visible : Visibility.Collapsed;
-        TexteAntivirus.Text = $"Antivirus installé : {string.Join(", ", tiers)}. La personne paye-t-elle son abonnement ? " +
-                              "Sinon, mieux vaut le retirer : celui de Windows est gratuit, plus léger, et prend le relais tout seul.";
+        TexteAntivirus.Text = $"Antivirus installé : {string.Join(", ", tiers)}. L'abonnement est-il payé ? " +
+                              "Dans le cas contraire, son retrait est conseillé : l'antivirus de Windows est gratuit, plus léger, et prend le relais automatiquement.";
     }
 
     private void AntivirusPaye_Click(object s, RoutedEventArgs e)
@@ -76,7 +76,7 @@ public partial class LogicielsPage : UserControl
     }
 
     private async void AntivirusNonPaye_Click(object s, RoutedEventArgs e) => await DesinstallerAsync(
-        "Dans BCUninstaller, coche l'antivirus puis clique sur « Désinstaller ». Il demandera sans doute un redémarrage : Defender prend le relais ensuite.\n\n");
+        "Dans BCUninstaller, cochez l'antivirus puis cliquez sur « Désinstaller ». Un redémarrage sera probablement demandé : Defender prend ensuite le relais.\n\n");
 
     // ---------- Désinstallation ----------
 
@@ -85,26 +85,26 @@ public partial class LogicielsPage : UserControl
     private async Task DesinstallerAsync(string consigne)
     {
         if (!Boutons.IsEnabled) return;
-        if (MessageBox.Show(consigne + "Une désinstallation ne s'annule pas : ne retire que ce dont la personne n'a plus besoin. " +
-                            "L'Historique gardera la liste des logiciels retirés." +
+        if (MessageBox.Show(consigne + "Une désinstallation ne peut pas être annulée : retirez uniquement les logiciels dont l'utilisateur n'a plus besoin. " +
+                            "L'Historique conservera la liste des logiciels retirés." +
                             (BCUninstaller.EstPret ? "" : $"\n\nBCUninstaller va être téléchargé ({BCUninstaller.TailleMo} Mo).") +
-                            "\n\nUn point de restauration est créé d'abord.",
+                            "\n\nUn point de restauration est créé au préalable.",
                 "Désinstaller des logiciels", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
 
         Boutons.IsEnabled = PanneauAntivirus.IsEnabled = false;
         try
         {
             if (!await PreparerAsync()) return;
-            Statut.Text = "BCUninstaller est ouvert. Ferme-le quand tu as fini : la liste se mettra à jour ici.";
+            Statut.Text = "BCUninstaller est ouvert. Fermez-le une fois les désinstallations terminées : la liste se mettra à jour ici.";
             using var bcu = BCUninstaller.Ouvrir();
             await bcu.WaitForExitAsync();
             await ActualiserAsync();
         }
-        catch (OperationCanceledException) { Statut.Text = "Téléchargement annulé. Rien n'a changé sur le PC."; }
+        catch (OperationCanceledException) { Statut.Text = "Téléchargement annulé. Aucun changement n'a été effectué."; }
         catch (Exception ex)
         {
             Journal.Ecrire("BCUninstaller : " + ex);
-            Statut.Text = "BCUninstaller n'a pas pu s'ouvrir : " + ex.Message + " Tu peux passer par « Applications de Windows ».";
+            Statut.Text = "BCUninstaller n'a pas pu s'ouvrir : " + ex.Message + " Vous pouvez utiliser « Applications de Windows ».";
         }
         finally { Boutons.IsEnabled = PanneauAntivirus.IsEnabled = true; }
     }
@@ -132,11 +132,11 @@ public partial class LogicielsPage : UserControl
         {
             Statut.Text = "Création du point de restauration...";
             var (ok, message) = await Securite.CreerPointRestaurationAsync("DépannagePC - avant désinstallation");
-            continuer = ok || MessageBox.Show(message + "\n\nContinuer quand même ?", "Point de restauration",
+            continuer = ok || MessageBox.Show(message + "\n\nContinuer malgré tout ?", "Point de restauration",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
         });
         if (!lance) Statut.Text = Operations.MessageOccupe;
-        else if (!continuer) Statut.Text = "Désinstallation abandonnée. Rien n'a changé sur le PC.";
+        else if (!continuer) Statut.Text = "Désinstallation abandonnée. Aucun changement n'a été effectué.";
         return continuer;
     }
 
@@ -144,7 +144,7 @@ public partial class LogicielsPage : UserControl
     private void Windows_Click(object s, RoutedEventArgs e)
     {
         Liens.Ouvrir("ms-settings:appsfeatures");
-        Statut.Text = "Quand tu as fini dans Windows, clique sur « Actualiser ».";
+        Statut.Text = "Une fois les désinstallations terminées dans Windows, cliquez sur « Actualiser ».";
     }
     private async void Actualiser_Click(object s, RoutedEventArgs e) => await ActualiserAsync();
 }

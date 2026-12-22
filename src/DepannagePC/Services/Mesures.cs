@@ -24,7 +24,7 @@ public enum Evolution { Mieux, Pareil, MoinsBien }
 
 public sealed record LigneComparaison(string Nom, string Avant, string Apres, Evolution Evolution)
 {
-    public string Texte => Evolution switch { Evolution.Mieux => "Mieux", Evolution.Pareil => "Pareil", _ => "Moins bien" };
+    public string Texte => Evolution switch { Evolution.Mieux => "Amélioré", Evolution.Pareil => "Stable", _ => "Dégradé" };
     /// <summary>Couleur du verdict (lisible sur fond sombre, voir ContrasteTests).</summary>
     public string Couleur => Evolution switch { Evolution.Mieux => "#4ADE80", Evolution.Pareil => "#C3C9D4", _ => "#FBBF24" };
 }
@@ -38,15 +38,15 @@ public static class Mesures
     {
         while (Stabilisation - TimeSpan.FromMilliseconds(Environment.TickCount64) is { Ticks: > 0 } reste)
         {
-            progression?.Report($"Windows finit de démarrer. Mesure dans {Math.Ceiling(reste.TotalSeconds):0} secondes, ne touche à rien.");
+            progression?.Report($"Windows termine son démarrage. Mesure dans {Math.Ceiling(reste.TotalSeconds):0} secondes : n'utilisez pas le PC.");
             await Task.Delay(1000, annulation);
         }
-        progression?.Report("Mesure du PC au repos, quelques secondes. Ne touche à rien.");
+        progression?.Report("Mesure du PC au repos pendant quelques secondes. N'utilisez pas le PC.");
         return await Task.Run(async () =>
         {
             var (processeur, _) = await ActiviteRepos.MesurerAsync();
             var memoire = new EtatMemoire { Taille = Marshal.SizeOf<EtatMemoire>() };
-            if (!GlobalMemoryStatusEx(ref memoire)) throw new InvalidOperationException("Windows n'a pas donné l'état de la mémoire.");
+            if (!GlobalMemoryStatusEx(ref memoire)) throw new InvalidOperationException("Windows n'a pas fourni l'état de la mémoire.");
             var processus = System.Diagnostics.Process.GetProcesses();
             foreach (var p in processus) p.Dispose();
             return new Mesure
@@ -103,7 +103,7 @@ public static class Mesures
             new("Processus en arrière-plan", $"{a.Processus}", $"{b.Processus}", Juger(a.Processus, b.Processus, 5)),
             new("Processeur au repos", $"{a.Processeur:0} %", $"{b.Processeur:0} %", Juger(a.Processeur, b.Processeur, 3)),
             new("Programmes au démarrage", $"{a.ProgrammesDemarrage}", $"{b.ProgrammesDemarrage}", Juger(a.ProgrammesDemarrage, b.ProgrammesDemarrage, 0)),
-            new("Place libre sur le disque", $"{a.EspaceLibreGo:0.0} Go", $"{b.EspaceLibreGo:0.0} Go", Juger(a.EspaceLibreGo, b.EspaceLibreGo, 0.5, baisseVoulue: false)),
+            new("Espace libre sur le disque", $"{a.EspaceLibreGo:0.0} Go", $"{b.EspaceLibreGo:0.0} Go", Juger(a.EspaceLibreGo, b.EspaceLibreGo, 0.5, baisseVoulue: false)),
         };
         if (a.DemarrageSecondes is { } da && b.DemarrageSecondes is { } db)
             lignes.Add(new("Durée du démarrage", $"{da:0} s", $"{db:0} s", Juger(da, db, 3)));

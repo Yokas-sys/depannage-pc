@@ -61,7 +61,7 @@ public static class Utilisateur
         try { nom = new SecurityIdentifier(sid).Translate(typeof(NTAccount)).Value; } catch { }
         var infos = new Infos(sid, nom, !string.Equals(sid, monSid, StringComparison.OrdinalIgnoreCase), ProfilDe(sid));
         Journal.Ecrire(infos.EstAutreCompte
-            ? $"Session de {infos.Nom}, appli élevée avec {moi.Name} : les réglages utilisateur visent {infos.Nom}."
+            ? $"Session de {infos.Nom}, application exécutée avec {moi.Name} : les réglages utilisateur visent {infos.Nom}."
             : $"Compte visé : {infos.Nom}");
         return infos;
     }

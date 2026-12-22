@@ -36,6 +36,6 @@ public static class Antivirus
         if (actifs.Any(p => p.EstDefender)) return "L'antivirus de Windows (Defender) est actif : le PC est protégé.";
         return actifs.Count > 0
             ? $"Antivirus actif : {string.Join(", ", actifs.Select(p => p.Nom))}."
-            : "Aucun antivirus n'est actif pour l'instant. Redémarre le PC : Defender prend normalement le relais tout seul. S'il reste éteint, ouvre la Sécurité Windows.";
+            : "Aucun antivirus n'est actif pour l'instant. Redémarrez le PC : Defender prend normalement le relais automatiquement. S'il reste inactif, ouvrez la Sécurité Windows.";
     }
 }

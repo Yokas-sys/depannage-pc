@@ -83,28 +83,28 @@ public partial class HistoriquePage : UserControl
         {
             var site = Liens.AdresseWeb(c.Donnees.GetValueOrDefault("site"));
             if (site is null)
-                MessageBox.Show($"{c.Description}\n\nUne désinstallation ne s'annule pas. Réinstalle ce logiciel depuis le site de son éditeur.", "Réinstaller");
-            else if (MessageBox.Show($"{c.Description}\n\nUne désinstallation ne s'annule pas. Ouvrir le site de l'éditeur pour le réinstaller ?\n{site}",
+                MessageBox.Show($"{c.Description}\n\nUne désinstallation ne peut pas être annulée. Réinstallez ce logiciel depuis le site de son éditeur.", "Réinstaller");
+            else if (MessageBox.Show($"{c.Description}\n\nUne désinstallation ne peut pas être annulée. Ouvrir le site de l'éditeur pour le réinstaller ?\n{site}",
                          "Réinstaller", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                 Liens.Ouvrir(site);
         }
     }
 
     private static bool DemanderForcage(string detail) =>
-        MessageBox.Show(detail + "\n\nRemettre quand même la valeur d'origine ? Cela écrase le changement fait depuis.",
+        MessageBox.Show(detail + "\n\nRétablir malgré tout la valeur d'origine ? La modification effectuée depuis sera perdue.",
             "Valeur modifiée depuis", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
     private async void ToutAnnuler_Click(object s, RoutedEventArgs e)
     {
         var actifs = Historique.Lire().Count(c => !c.Annule && c.Annulable);
         if (actifs == 0) { MessageBox.Show(Historique.Probleme ?? "Rien à annuler."); return; }
-        if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ? Les logiciels désinstallés, eux, ne reviennent pas.",
+        if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ? Les logiciels désinstallés ne seront pas réinstallés.",
                 "Tout annuler", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
         await ExecuterAsync(async () =>
         {
             var resultat = await Historique.AnnulerToutAsync();
             if (resultat.Conflits.Count > 0 && DemanderForcage(
-                    $"{resultat.Conflits.Count} réglage(s) ont été modifiés depuis par Windows, toi ou un autre réglage :\n" +
+                    $"{resultat.Conflits.Count} réglage(s) ont été modifiés depuis par Windows, par l'utilisateur ou par un autre réglage :\n" +
                     string.Join("\n", resultat.Conflits.Select(c => "• " + c.Description).Distinct().Take(15))))
             {
                 foreach (var c in resultat.Conflits)

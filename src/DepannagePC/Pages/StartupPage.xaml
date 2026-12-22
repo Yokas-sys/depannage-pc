@@ -4,11 +4,11 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Programmes au démarrage"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-               Text="Désactiver ne supprime rien : c'est le même mécanisme que le Gestionnaire des tâches. Chaque changement est noté dans l'Historique et peut être annulé. Les programmes protégés (sécurité, son, pilotes, clavier, souris) ne peuvent pas être désactivés."/>
+               Text="La désactivation ne supprime aucun programme : elle utilise le même mécanisme que le Gestionnaire des tâches. Chaque changement est enregistré dans l'Historique et peut être annulé. Les programmes protégés (sécurité, son, pilotes, clavier, souris) ne peuvent pas être désactivés."/>
     <WrapPanel DockPanel.Dock="Top">
-      <Button Content="Désactiver tous les « sans souci »" Click="DesactiverRecommandes_Click" ToolTip="Désactive au démarrage les programmes reconnus comme inutiles au lancement (Spotify, Discord, Steam...). Ils restent installés et s'ouvrent normalement quand tu cliques dessus."/>
-      <Button Content="Désactiver la sélection" Background="#4B5563" ToolTip="Empêche les lignes cochées de se lancer à l'allumage. Le programme reste installé et utilisable." Click="Desactiver_Click"/>
-      <Button Content="Activer la sélection" Background="#4B5563" ToolTip="Remet les lignes sélectionnées au démarrage." Click="Activer_Click"/>
+      <Button Content="Désactiver les programmes non essentiels" Click="DesactiverRecommandes_Click" ToolTip="Désactive au démarrage les programmes reconnus comme inutiles au lancement (Spotify, Discord, Steam...). Ils restent installés et s'ouvrent normalement à la demande."/>
+      <Button Content="Désactiver la sélection" Background="#4B5563" ToolTip="Empêche les programmes sélectionnés de se lancer à l'allumage. Le programme reste installé et utilisable." Click="Desactiver_Click"/>
+      <Button Content="Activer la sélection" Background="#4B5563" ToolTip="Réactive les programmes sélectionnés au démarrage." Click="Activer_Click"/>
       <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click"/>
     </WrapPanel>
     <DataGrid x:Name="Grille" IsReadOnly="True" SelectionMode="Extended">

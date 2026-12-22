@@ -91,9 +91,9 @@ public static class Pilotes
         1 or 18 or 28 => "pilote manquant ou mal installé",
         14 => "redémarrage nécessaire",
         12 => "conflit avec un autre périphérique",
-        19 => "réglages abîmés dans le registre",
+        19 => "réglages endommagés dans le registre",
         32 => "pilote désactivé",
-        31 or 37 or 39 => "pilote abîmé ou incompatible",
+        31 or 37 or 39 => "pilote endommagé ou incompatible",
         43 => "le matériel ou son pilote a signalé une panne",
         48 or 52 => "pilote bloqué par Windows",
         _ => "ne fonctionne pas correctement",
@@ -103,19 +103,19 @@ public static class Pilotes
     {
         var erreurs = peripheriques.Where(p => !CodesIgnores.Contains(p.Code)).ToList();
         if (erreurs.Count == 0)
-            return new(Niveau.Ok, "Pilotes en place", "Windows ne signale aucun périphérique en erreur.");
+            return new(Niveau.Ok, "Pilotes opérationnels", "Windows ne signale aucun périphérique en erreur.");
 
         var detail = string.Join(" ; ", erreurs.Take(5).Select(p => $"{p.Nom} : {Expliquer(p.Code)} (code {p.Code})")) +
                      (erreurs.Count > 5 ? $" ; et {erreurs.Count - 5} autre(s)." : ".");
         if (erreurs.All(p => p.Code == 14))
-            return new(Niveau.Attention, "Un périphérique attend un redémarrage", detail + " Redémarre le PC.");
+            return new(Niveau.Attention, "Un périphérique attend un redémarrage", detail + " Redémarrez le PC.");
         var important = erreurs.Any(p => p.Important);
         return new(important ? Niveau.Probleme : Niveau.Attention,
-            erreurs.Count == 1 ? "Un périphérique ne fonctionne pas bien" : $"{erreurs.Count} périphériques ne fonctionnent pas bien",
-            detail + (important ? "" : " Si tout marche sur ton PC, ce n'est pas urgent.") +
-            " Essaie d'abord Windows Update (Options avancées, Mises à jour facultatives), puis " +
+            erreurs.Count == 1 ? "Un périphérique ne fonctionne pas correctement" : $"{erreurs.Count} périphériques ne fonctionnent pas correctement",
+            detail + (important ? "" : " Si aucun dysfonctionnement n'est constaté, ce n'est pas urgent.") +
+            " Essayez d'abord Windows Update (Options avancées, Mises à jour facultatives), puis " +
             (adresse is null ? "le site du fabricant du PC ou de la carte mère." : $"le site officiel {fabricant}.") +
-            " Évite les logiciels « installateurs de pilotes ».",
+            " Évitez les logiciels d'installation automatique de pilotes.",
             adresse is null ? null : "Site " + fabricant) { Lien = adresse };
     }
 }

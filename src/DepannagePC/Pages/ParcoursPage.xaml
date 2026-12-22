@@ -3,13 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel>
-      <TextBlock Style="{StaticResource Titre}" Text="Remettre ce PC d'équerre"/>
+      <TextBlock Style="{StaticResource Titre}" Text="Remise en état du PC"/>
       <TextBlock x:Name="Intro" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-                 Text="Cinq étapes, dans l'ordre, pour repartir d'une base saine. Tu peux en passer, et rien n'est modifié sans ton accord."/>
+                 Text="Cinq étapes successives pour retrouver un PC sain. Chaque étape est facultative, et rien n'est modifié sans votre accord."/>
 
       <!-- Avant de commencer -->
       <StackPanel x:Name="PanneauDebut">
-        <TextBlock Text="Quel est le problème, avec les mots de la personne ? (facultatif)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBlock Text="Problème signalé par l'utilisateur (facultatif)" FontWeight="SemiBold" Margin="0,0,0,6"/>
         <TextBox x:Name="Probleme" MinHeight="56" MaxLength="500" TextWrapping="Wrap" AcceptsReturn="True" Padding="8" Margin="0,0,0,10"
                  Background="{StaticResource FondInfoBulle}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}" CaretBrush="White"/>
         <Button x:Name="BoutonCommencer" Content="Commencer" HorizontalAlignment="Left" FontSize="15" Click="Commencer_Click"
@@ -76,7 +76,7 @@
         <Button x:Name="BoutonRedemarrer" Content="Redémarrer le PC" Background="{StaticResource Valider}" Click="Redemarrer_Click"/>
         <Button x:Name="BoutonConstater" Content="Comparer avant et après" Background="{StaticResource Valider}" Click="Constater_Click"/>
         <Button x:Name="BoutonTerminer" Content="Terminer ce parcours" Background="#374151" Click="Terminer_Click"
-                ToolTip="Efface l'avancement et BCUninstaller. Les changements faits restent, et l'Historique permet toujours de les annuler."/>
+                ToolTip="Efface l'avancement et BCUninstaller. Les changements effectués sont conservés et restent annulables depuis l'Historique."/>
       </WrapPanel>
     </StackPanel>
   </ScrollViewer>

@@ -28,9 +28,9 @@ public partial class DiagnosticPage : UserControl
             var attention = resultats.Count(r => r.Niveau == Niveau.Attention);
             Resume.Text = (problemes, attention) switch
             {
-                (0, 0) when resultats.Any(r => r.Niveau == Niveau.Info) => "Rien à corriger dans ce qui a pu être vérifié.",
-                (0, 0) => "Tout va bien. Rien à corriger sur ce PC.",
-                (0, _) => $"Rien de grave. {attention} point(s) à surveiller.",
+                (0, 0) when resultats.Any(r => r.Niveau == Niveau.Info) => "Aucun problème détecté parmi les points vérifiés.",
+                (0, 0) => "Aucun problème détecté sur ce PC.",
+                (0, _) => $"Aucun problème grave. {attention} point(s) à surveiller.",
                 _ => $"{problemes} point(s) à corriger" + (attention > 0 ? $" et {attention} à surveiller." : "."),
             };
         }
@@ -46,14 +46,14 @@ public partial class DiagnosticPage : UserControl
         else if (r.Lien is not null)
         {
             try { Liens.Ouvrir(r.Lien); }
-            catch (Exception ex) { MessageBox.Show($"Ouvre cette page toi-même : {r.Lien}\n\n{ex.Message}"); }
+            catch (Exception ex) { MessageBox.Show($"Cette page n'a pas pu s'ouvrir. Adresse à saisir dans le navigateur : {r.Lien}\n\n{ex.Message}"); }
         }
         else if (r.Page is not null && Window.GetWindow(this) is MainWindow fenetre) fenetre.Naviguer(r.Page);
     }
 
     private async Task CorrigerAsync(ResultatDiagnostic r, Button bouton)
     {
-        if (MessageBox.Show(r.Confirmation + "\n\nTu pourras revenir en arrière depuis l'Historique.", r.Titre,
+        if (MessageBox.Show(r.Confirmation + "\n\nCe changement pourra être annulé depuis l'Historique.", r.Titre,
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         bouton.IsEnabled = false;
         BoutonRelancer.IsEnabled = false;

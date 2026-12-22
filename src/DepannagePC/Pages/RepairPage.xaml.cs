@@ -67,7 +67,7 @@ public partial class RepairPage : UserControl
             {
                 var etape = etapes[i];
                 Statut.Text = $"Étape {i + 1}/{etapes.Length} : {etape.Titre} en cours..." +
-                              (etape.Interruptible ? "" : " Cette étape répare Windows : elle ne peut pas être interrompue, laisse le PC allumé.");
+                              (etape.Interruptible ? "" : " Cette étape répare Windows : elle ne peut pas être interrompue. Laissez le PC allumé.");
                 BoutonAnnuler.IsEnabled = etape.Interruptible;
                 Ajouter($"===== {etape.Titre} =====");
                 var code = await ExecuteurCommande.ExecuterAsync(etape.Fichier, etape.Arguments, etape.Encodage,
@@ -79,8 +79,8 @@ public partial class RepairPage : UserControl
                 if (_annulation.IsCancellationRequested) { Statut.Text = "Annulé."; return; }
             }
             Statut.Text = echecs.Count > 0
-                ? $"Terminé, mais une étape a échoué : {string.Join(", ", echecs)}. Vérifie la connexion Internet, redémarre le PC, puis relance « Tout réparer »."
-                : "Terminé. Lis le résultat ci-dessous ; redémarre le PC si des réparations ont été faites.";
+                ? $"Terminé, mais une étape a échoué : {string.Join(", ", echecs)}. Vérifiez la connexion Internet, redémarrez le PC, puis relancez « Tout réparer »."
+                : "Terminé. Consultez le résultat ci-dessous et redémarrez le PC si des réparations ont été effectuées.";
         }
         catch (Exception ex)
         {

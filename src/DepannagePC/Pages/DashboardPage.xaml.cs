@@ -48,7 +48,7 @@ public partial class DashboardPage : UserControl, IDisposable
             catch (Exception ex)
             {
                 _minuterie.Stop();   // sinon la même erreur reviendrait toutes les 2 secondes
-                Statut.Text = "Lecture des capteurs interrompue : " + ex.Message + " Change d'écran puis reviens pour réessayer.";
+                Statut.Text = "Lecture des capteurs interrompue : " + ex.Message + " Changez d'écran puis revenez pour réessayer.";
                 Journal.Ecrire("Erreur capteurs : " + ex);
             }
         };
@@ -96,7 +96,7 @@ public partial class DashboardPage : UserControl, IDisposable
             }
             var ventilos = mesures.Count(m => m.Type == SensorType.Fan);
             Statut.Text = $"{mesures.Count} capteurs, dont {ventilos} ventilateur(s). Mise à jour toutes les 2 secondes." +
-                          (ventilos == 0 ? " Aucun ventilateur détecté : fréquent sur les portables, où le constructeur verrouille l'accès." : "");
+                          (ventilos == 0 ? " Aucun ventilateur détecté : situation fréquente sur les ordinateurs portables, dont le constructeur verrouille l'accès." : "");
             PanneauPilote.Visibility = pilote ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
         }
         finally { _lectureEnCours = false; }
@@ -129,7 +129,7 @@ public partial class DashboardPage : UserControl, IDisposable
     {
         SensorType.Temperature => "Température",
         SensorType.Fan => "Ventilateur",
-        SensorType.Control => "Commande ventilo",
+        SensorType.Control => "Commande ventilateur",
         SensorType.Load => "Charge",
         SensorType.Power => "Puissance",
         _ => t.ToString()

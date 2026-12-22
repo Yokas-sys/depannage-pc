@@ -53,13 +53,13 @@ public static class SanteMateriel
 
         // Santé Windows : 0 = sain, 1 = avertissement, 2 = défaillant, 5 = inconnu (USB, disques virtuels).
         if (d.Sante == 2)
-            return new(Niveau.Probleme, "Un disque est en mauvaise santé", detail + " Sauvegarde tes données dès maintenant et prévois son remplacement.");
+            return new(Niveau.Probleme, "Un disque est en mauvaise santé", detail + " Sauvegardez vos données dès maintenant et prévoyez son remplacement.");
         if (d.Usure is >= 95 and <= 255)
-            return new(Niveau.Probleme, "Un SSD arrive en fin de vie", detail + " Sauvegarde tes données et prévois son remplacement.");
+            return new(Niveau.Probleme, "Un SSD arrive en fin de vie", detail + " Sauvegardez vos données et prévoyez son remplacement.");
         if (d.Sante == 1 || d.ErreursNonCorrigees is > 0)
-            return new(Niveau.Attention, "Un disque montre des signes de faiblesse", detail + " Pense à sauvegarder tes données.");
+            return new(Niveau.Attention, "Un disque montre des signes de faiblesse", detail + " Sauvegardez vos données.");
         if (d.Usure is >= 80 and < 95)
-            return new(Niveau.Attention, "Un SSD est bien usé", detail + " Il fonctionne encore : garde une sauvegarde et anticipe son remplacement.");
+            return new(Niveau.Attention, "Un SSD présente une usure importante", detail + " Il fonctionne encore : conservez une sauvegarde et prévoyez son remplacement.");
         return d.Sante == 0
             ? new(Niveau.Ok, "Disque en bonne santé", detail)
             : new(Niveau.Info, "Santé du disque inconnue", detail + " Il ne donne pas cette information : c'est courant sur les clés et disques USB.");
@@ -103,11 +103,11 @@ public static class SanteMateriel
     internal static ResultatDiagnostic EvaluerBatterie(EtatBatterie b)
     {
         var reste = Math.Min(100, 100.0 * b.CapaciteActuelle / b.CapaciteOrigine);
-        var detail = $"Elle tient encore {reste:0} % de sa charge d'origine" + (b.Cycles > 0 ? $", après {b.Cycles} cycles de charge." : ".");
+        var detail = $"Elle conserve {reste:0} % de sa capacité d'origine" + (b.Cycles > 0 ? $", après {b.Cycles} cycles de charge." : ".");
         if (reste < 40)
-            return new(Niveau.Probleme, "Batterie en fin de vie", detail + " Il est temps de la remplacer.");
+            return new(Niveau.Probleme, "Batterie en fin de vie", detail + " Son remplacement est conseillé.");
         if (reste < 60)
-            return new(Niveau.Attention, "Batterie fatiguée", detail + " L'autonomie a nettement baissé : prévois un remplacement si cela te gêne.");
+            return new(Niveau.Attention, "Batterie usée", detail + " L'autonomie a nettement baissé : prévoyez un remplacement si nécessaire.");
         return new(Niveau.Ok, "Batterie en bon état", detail);
     }
 }

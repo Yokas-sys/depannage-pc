@@ -5,7 +5,7 @@
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Diagnostic du PC"/>
     <TextBlock DockPanel.Dock="Top" x:Name="Resume" FontSize="16" TextWrapping="Wrap" Margin="0,0,0,6" Text="Analyse en cours..."/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-               Text="Le diagnostic ne fait que regarder, en une vingtaine de secondes. Rien n'est modifié sans ton accord, et chaque correction s'annule depuis l'Historique."/>
+               Text="Le diagnostic dure une vingtaine de secondes et ne modifie rien. Chaque correction demande votre accord et peut être annulée depuis l'Historique."/>
     <WrapPanel DockPanel.Dock="Top">
       <Button x:Name="BoutonRelancer" Content="Relancer le diagnostic" Click="Relancer_Click"/>
     </WrapPanel>

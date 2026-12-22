@@ -47,9 +47,9 @@ public partial class StartupPage : UserControl
     {
         var cibles = (Grille.ItemsSource as IEnumerable<EntreeDemarrage> ?? Enumerable.Empty<EntreeDemarrage>())
             .Where(x => x.Active && x.Classement == Classement.Recommande).ToList();
-        if (cibles.Count == 0) { MessageBox.Show("Rien à désactiver : aucun programme « sans souci » n'est actif."); return; }
+        if (cibles.Count == 0) { MessageBox.Show("Aucun programme non essentiel n'est actif au démarrage."); return; }
         var ok = MessageBox.Show("Désactiver au démarrage :\n\n" + string.Join("\n", cibles.Select(c => "• " + c.Nom)) +
-            "\n\nCes programmes restent installés et utilisables. Tu peux tout annuler depuis l'Historique.",
+            "\n\nCes programmes restent installés et utilisables. Ce changement peut être annulé depuis l'Historique.",
             "Confirmer", MessageBoxButton.OKCancel, MessageBoxImage.Question);
         if (ok == MessageBoxResult.OK) await AppliquerAsync(cibles, false);
     }

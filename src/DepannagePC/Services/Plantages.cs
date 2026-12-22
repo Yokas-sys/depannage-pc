@@ -20,7 +20,7 @@ public static class Plantages
         [0x0A] = "souvent un pilote",
         [0x1A] = "souvent la mémoire vive",
         [0x1E] = "souvent un pilote",
-        [0x3B] = "souvent un pilote ou un fichier Windows abîmé",
+        [0x3B] = "souvent un pilote ou un fichier Windows endommagé",
         [0x50] = "souvent la mémoire vive ou un pilote",
         [0x7A] = "souvent le disque",
         [0x7B] = "Windows n'a pas pu accéder au disque de démarrage",
@@ -29,7 +29,7 @@ public static class Plantages
         [0xC2] = "souvent un pilote",
         [0xD1] = "souvent un pilote, réseau par exemple",
         [0xEF] = "un composant vital de Windows s'est arrêté",
-        [0xF4] = "souvent le disque ou un fichier Windows abîmé",
+        [0xF4] = "souvent le disque ou un fichier Windows endommagé",
         [0x101] = "souvent le processeur, une surchauffe ou un overclocking",
         [0x116] = "souvent la carte graphique ou son pilote",
         [0x119] = "souvent la carte graphique ou son pilote",
@@ -121,23 +121,23 @@ public static class Plantages
                 bleus.Count == 1 ? "Un écran bleu ce mois-ci" : $"{bleus.Count} écrans bleus en {Jours} jours",
                 $"Le dernier date du {bleus.Max(b => b.Date):dd/MM/yyyy}." +
                 (codes.Count > 0 ? " Causes possibles : " + string.Join(" ; ", codes) + "." : "") +
-                " Commence par réparer les fichiers de Windows, puis mets à jour les pilotes.", "Réparer", "repair"));
+                " Réparez d'abord les fichiers de Windows, puis mettez à jour les pilotes.", "Réparer", "repair"));
         }
 
         var graves = De(GenrePlantage.MaterielGrave);
         var corrigees = De(GenrePlantage.MaterielCorrige);
         if (graves.Count > 0)
             resultats.Add(new(Niveau.Probleme, "Erreurs matérielles graves",
-                $"Windows en a noté {graves.Count} en {Jours} jours, la dernière le {graves.Max(g => g.Date):dd/MM/yyyy}. " +
-                "Causes fréquentes : overclocking, surchauffe, mémoire vive ou alimentation. Sauvegarde tes données et fais vérifier le PC."));
+                $"Windows en a enregistré {graves.Count} en {Jours} jours, la dernière le {graves.Max(g => g.Date):dd/MM/yyyy}. " +
+                "Causes fréquentes : overclocking, surchauffe, mémoire vive ou alimentation. Sauvegardez vos données et faites vérifier le PC."));
         else if (corrigees.Count >= 50)
-            resultats.Add(new(Niveau.Attention, "Petites erreurs matérielles répétées",
-                $"{corrigees.Count} erreurs rattrapées automatiquement en {Jours} jours. C'est souvent sans gravité. Si le PC est instable, retire tout overclocking et mets à jour les pilotes."));
+            resultats.Add(new(Niveau.Attention, "Erreurs matérielles mineures répétées",
+                $"{corrigees.Count} erreurs corrigées automatiquement en {Jours} jours. Elles sont souvent sans gravité. Si le PC est instable, désactivez tout overclocking et mettez à jour les pilotes."));
 
         var arrets = De(GenrePlantage.ArretBrutal);
         if (arrets.Count >= 3)
             resultats.Add(new(Niveau.Attention, $"{arrets.Count} arrêts brutaux en {Jours} jours",
-                "Le PC s'est éteint sans passer par « Arrêter ». C'est normal si tu l'as coupé au bouton ou après une panne de courant. Sinon, pense à l'alimentation ou à une surchauffe."));
+                "Le PC s'est éteint sans passer par « Arrêter ». C'est normal après un arrêt forcé avec le bouton ou une coupure de courant. Dans les autres cas, vérifiez l'alimentation et la température."));
 
         var applis = De(GenrePlantage.Appli).Where(a => a.Info.Length > 0)
             .GroupBy(a => a.Info, StringComparer.OrdinalIgnoreCase)
@@ -145,12 +145,12 @@ public static class Plantages
         if (applis.Count > 0)
             resultats.Add(new(Niveau.Attention, applis.Count == 1 ? "Un programme plante souvent" : $"{applis.Count} programmes plantent souvent",
                 string.Join(", ", applis.Take(4).Select(g => $"{g.Key} ({g.Count()} fois, dernière le {g.Max(a => a.Date):dd/MM})")) +
-                $" en {Jours} jours. Si cela continue, mets à jour ou réinstalle le programme concerné."));
+                $" en {Jours} jours. Si le problème persiste, mettez à jour ou réinstallez le programme concerné."));
 
         if (resultats.Count == 0)
             resultats.Add(joursCouverts < 7
-                ? new(Niveau.Info, "Pas assez de recul sur les plantages", "Rien d'inquiétant, mais le journal de Windows est trop récent pour conclure : Windows vient d'être installé, ou le journal a été vidé.")
-                : new(Niveau.Ok, "PC stable", $"Aucun plantage inquiétant noté par Windows sur les {joursCouverts} derniers jours."));
+                ? new(Niveau.Info, "Historique des plantages insuffisant", "Aucun plantage préoccupant, mais le journal de Windows est trop récent pour conclure : Windows vient d'être installé, ou le journal a été vidé.")
+                : new(Niveau.Ok, "PC stable", $"Aucun plantage préoccupant enregistré par Windows sur les {joursCouverts} derniers jours."));
         return resultats;
     }
 }

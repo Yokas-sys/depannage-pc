@@ -16,9 +16,9 @@ public sealed class EntreeDemarrage
     public Classement Classement { get; set; }
     public string Conseil => Classement switch
     {
-        Classement.Protege => "Ne pas toucher (système, sécurité ou matériel)",
-        Classement.Recommande => "Peut être désactivé sans souci",
-        Classement.Prudence => "À garder sauf besoin précis",
+        Classement.Protege => "À conserver (système, sécurité ou matériel)",
+        Classement.Recommande => "Non essentiel, peut être désactivé",
+        Classement.Prudence => "À conserver sauf besoin précis",
         _ => "Facultatif",
     };
     /// <summary>Appli du Microsoft Store : l'interrupteur est un nombre, pas les octets de StartupApproved.</summary>
@@ -121,7 +121,7 @@ public static class Demarrage
                 {
                     Nom = NomAppli(nom),
                     Commande = $"{nom} ({tache})",
-                    Emplacement = "Appli du Store",
+                    Emplacement = "Application du Store",
                     Active = etat is StoreActive or StoreImposee,
                     EstTacheStore = true,
                     // 3 et 4 : décidé par une stratégie d'entreprise, Windows ignorerait notre choix.

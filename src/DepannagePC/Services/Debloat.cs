@@ -85,7 +85,7 @@ public sealed class AppliInstallee : LigneCochable
     public required string Famille { get; init; }
     /// <summary>Livrée avec Windows ou le PC (provisionnée) : réinstallable sans Internet.</summary>
     public required bool Preinstallee { get; init; }
-    public string Origine => Preinstallee ? "Livrée avec le PC" : "Installée par toi";
+    public string Origine => Preinstallee ? "Fournie avec le PC" : "Installée par l'utilisateur";
     public string ProfilTexte => Debloat.NomProfil(Profil);
     public int Rang => Debloat.RangProfil(Profil);
 }
@@ -107,7 +107,7 @@ public static class Debloat
     private static readonly Lazy<Catalogue> Donnees = new(() =>
     {
         using var flux = typeof(Debloat).Assembly.GetManifestResourceStream("Debloat.json")
-                         ?? throw new InvalidOperationException("Catalogue de débloat introuvable.");
+                         ?? throw new InvalidOperationException("Catalogue d'optimisation introuvable.");
         return JsonSerializer.Deserialize<Catalogue>(flux) ?? new Catalogue();
     });
 
@@ -291,7 +291,7 @@ public static class Debloat
             new Dictionary<string, string> { ["DPC_SID"] = Utilisateur.Sid });
         // Le résultat tient sur une ligne. Les avertissements de PowerShell peuvent en ajouter avant ou après.
         var json = texte.Split('\n').FirstOrDefault(l => l.StartsWith('{'))
-                   ?? throw new InvalidOperationException($"Windows n'a pas donné la liste des applis (code {code}).");
+                   ?? throw new InvalidOperationException($"Windows n'a pas donné la liste des applications (code {code}).");
         using var doc = JsonDocument.Parse(json);
         var provisionnees = doc.RootElement.TryGetProperty("Provisionnees", out var p)
             ? Elements(p).Select(x => x.GetString() ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase)
@@ -327,8 +327,8 @@ public static class Debloat
     {
         if (Utilisateur.EstAutreCompte)
             throw new InvalidOperationException(
-                $"L'appli est installée pour {Utilisateur.Nom}, mais DépannagePC tourne avec le compte {Utilisateur.NomCompteExecution}. " +
-                "Windows ne permettrait pas de la réinstaller ensuite : ouvre DépannagePC depuis un compte administrateur de cette personne.");
+                $"L'application est installée pour {Utilisateur.Nom}, mais DépannagePC est exécuté avec le compte {Utilisateur.NomCompteExecution}. " +
+                "Windows ne permettrait pas de la réinstaller ensuite : ouvrez DépannagePC depuis un compte administrateur de cet utilisateur.");
         Historique.VerifierDisponible();
         var (code, sortie) = await ExecuterPowerShellAsync("Remove-AppxPackage -Package $env:DPC_PAQUET -ErrorAction Stop",
             new Dictionary<string, string> { ["DPC_PAQUET"] = a.NomComplet });
@@ -336,7 +336,7 @@ public static class Debloat
         Historique.Ajouter(new Changement
         {
             Module = "Débloat",
-            Description = "Appli retirée : " + a.Nom,
+            Description = "Application retirée : " + a.Nom,
             Type = Historique.TypeAppliRetiree,
             Donnees =
             {
@@ -359,11 +359,11 @@ public static class Debloat
     {
         var appli = c.Donnees.GetValueOrDefault("appli") ?? "";
         if (!Donnees.Value.Applis.Any(x => x.Id.Equals(appli, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidOperationException("Appli inconnue du catalogue : annulation refusée par sécurité.");
+            throw new InvalidOperationException("Application inconnue du catalogue : annulation refusée par sécurité.");
         var manifeste = c.Donnees.GetValueOrDefault("manifeste") ?? "";
         if (!Historique.EstDans(manifeste, DossierWindowsApps) ||
             !Path.GetFileName(manifeste).Equals("AppxManifest.xml", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Emplacement de l'appli non fiable : annulation refusée par sécurité.");
+            throw new InvalidOperationException("Emplacement de l'application non fiable : annulation refusée par sécurité.");
 
         var script =
             "$m = $env:DPC_MANIFESTE; " +
@@ -386,10 +386,10 @@ public static class Debloat
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
                 "ms-windows-store://pdp/?PFN=" + famille) { UseShellExecute = true });
-            throw new InvalidOperationException("Windows a nettoyé les fichiers de l'appli : sa page du Microsoft Store vient de s'ouvrir, clique sur « Installer ».");
+            throw new InvalidOperationException("Windows a supprimé les fichiers de l'application : sa page du Microsoft Store vient de s'ouvrir, cliquez sur « Installer ».");
         }
         throw new InvalidOperationException(code == 3
-            ? "Windows a nettoyé les fichiers de l'appli : réinstalle-la depuis le Microsoft Store."
+            ? "Windows a supprimé les fichiers de l'application : réinstallez-la depuis le Microsoft Store."
             : sortie.Trim());
     }
 }

@@ -17,12 +17,12 @@ public sealed class LigneEtape(Etape etape, EtatEtape etat, bool enCours)
     public string Marque => etat switch { EtatEtape.Faite => "✓", EtatEtape.Passee => "–", _ => etape.Numero.ToString() };
     public string Couleur => etat == EtatEtape.Faite ? "#4ADE80" : "#C3C9D4";
     public string EtatTexte => etat switch { EtatEtape.Faite => "  ·  fait", EtatEtape.Passee => "  ·  passé", _ => "" };
-    public string ADire => $"À dire à la personne : « {etape.ADire} »";
+    public string ADire => $"À expliquer à l'utilisateur : « {etape.ADire} »";
     public Visibility ADireVisible => Voir(etape.ADire is not null);
     public IEnumerable<Bouton> Boutons => etape.Ecrans.Select(e => new Bouton(e.Texte, e.Page, etape));
     /// <summary>Le redémarrage a ses propres boutons, en bas de l'écran.</summary>
     public Visibility ActionsVisibles => Voir(enCours && etape.Ecrans.Length > 0);
-    public string TexteMarquer => etat == EtatEtape.AFaire ? "C'est fait" : "À refaire";
+    public string TexteMarquer => etat == EtatEtape.AFaire ? "Étape terminée" : "Reprendre l'étape";
     public Visibility PasserVisible => Voir(etat == EtatEtape.AFaire);
 
     private static Visibility Voir(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -57,7 +57,7 @@ public partial class ParcoursPage : UserControl
         var termine = Parcours.ARedemarreDepuis(c.RedemarrageDemande);
         BoutonRedemarrer.Visibility = Voir(c.Apres is null && !termine);
         BoutonConstater.Visibility = Voir(peutComparer);
-        if (peutComparer && termine) Dire("Le PC a redémarré. Il reste à comparer avant et après.");
+        if (peutComparer && termine) Dire("Le PC a redémarré. La comparaison avant et après peut être lancée.");
         AfficherBilan(c);
     }
 
@@ -68,8 +68,8 @@ public partial class ParcoursPage : UserControl
         Comparaison.ItemsSource = Mesures.Comparer(avant, apres);
         var reserve = Mesures.Reserve(avant);
         Conclusion.Text = (reserve is null ? "" : reserve + "\n") +
-                          (c.Probleme.Length > 0 ? $"Vérifie maintenant avec la personne si le problème est réglé : « {c.Probleme} ». " : "Vérifie maintenant avec la personne si le problème est réglé. ") +
-                          "S'il persiste, continue avec « Réparer Windows » dans la boîte à outils.";
+                          (c.Probleme.Length > 0 ? $"Vérifiez maintenant avec l'utilisateur que le problème est résolu : « {c.Probleme} ». " : "Vérifiez maintenant avec l'utilisateur que le problème est résolu. ") +
+                          "S'il persiste, poursuivez avec « Réparer Windows » dans la boîte à outils.";
     }
 
     private static Visibility Voir(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -112,7 +112,7 @@ public partial class ParcoursPage : UserControl
         var logiciels = await Task.Run(ProgrammesInstalles.Lister);
         Parcours.Commencer(Probleme.Text, avant, logiciels);
         Probleme.Clear();
-        return "Mesure de départ enregistrée. Commence par observer.";
+        return "Mesure initiale enregistrée. Commencez par l'étape 1.";
     });
 
     private async void Constater_Click(object s, RoutedEventArgs e) => await MesurerAsync(BoutonConstater, async progression =>
@@ -131,7 +131,7 @@ public partial class ParcoursPage : UserControl
         catch (Exception ex)
         {
             Journal.Ecrire("Antivirus après redémarrage : " + ex.Message);
-            return "L'état de l'antivirus n'a pas pu être lu : vérifie-le dans la Sécurité Windows.";
+            return "L'état de l'antivirus n'a pas pu être lu : vérifiez-le dans la Sécurité Windows.";
         }
     }
 
@@ -161,7 +161,7 @@ public partial class ParcoursPage : UserControl
     {
         if (Parcours.Courant is not { } c) return;
         if (Operations.EnCours) { MessageBox.Show(Operations.MessageOccupe); return; }
-        if (MessageBox.Show("Enregistre et ferme les documents ouverts, puis valide.\n\nAprès le redémarrage, rouvre DépannagePC : il reprendra ici et comparera le PC avant et après.",
+        if (MessageBox.Show("Enregistrez et fermez les documents ouverts, puis validez.\n\nAprès le redémarrage, ouvrez de nouveau DépannagePC : le parcours reprendra ici et comparera le PC avant et après.",
                 "Redémarrer le PC", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
         try
         {
@@ -171,12 +171,12 @@ public partial class ParcoursPage : UserControl
             using var _ = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /t 0")
                 { UseShellExecute = false, CreateNoWindow = true });
         }
-        catch (Exception ex) { MessageBox.Show("Redémarre le PC depuis le menu Démarrer.\n\n" + ex.Message, "Redémarrage"); }
+        catch (Exception ex) { MessageBox.Show("Redémarrez le PC depuis le menu Démarrer.\n\n" + ex.Message, "Redémarrage"); }
     }
 
     private void Terminer_Click(object s, RoutedEventArgs e)
     {
-        if (MessageBox.Show("Terminer ce parcours ? L'avancement et la comparaison seront effacés.\n\nLes changements faits sur le PC restent, et l'Historique permet toujours de les annuler.",
+        if (MessageBox.Show("Terminer ce parcours ? L'avancement et la comparaison seront effacés.\n\nLes changements effectués sur le PC sont conservés et restent annulables depuis l'Historique.",
                 "Terminer", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         Parcours.Terminer();
         BCUninstaller.Supprimer();

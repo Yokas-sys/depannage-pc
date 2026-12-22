@@ -22,9 +22,9 @@ public sealed class ProgrammeInstalle
     public string AvisTexte => Avis switch
     {
         Avis.Retirer => "À retirer",
-        Avis.Antivirus => "Payé ou pas ?",
+        Avis.Antivirus => "Abonnement à vérifier",
         Avis.Verifier => "À vérifier",
-        Avis.Garder => "À garder",
+        Avis.Garder => "À conserver",
         _ => "",
     };
     public string TailleTexte => TailleMo is not { } t ? "" : t >= 1000 ? $"{t / 1000:0.0} Go" : $"{t:0} Mo";
@@ -97,12 +97,12 @@ public static class ProgrammesInstalles
             "microsoft visual c++", "microsoft .net", "microsoft windows desktop runtime", "webview2", "microsoft edge", "directx",
             "nvidia", "amd software", "amd chipset", "intel", "realtek", "synaptics", "pawnio", "microsoft update health tools", "skype for business",
         }),
-        (Avis.Retirer, "Souvent installé avec un autre logiciel, sans que la personne l'ait voulu.", new[]
+        (Avis.Retirer, "Souvent installé avec un autre logiciel, à l'insu de l'utilisateur.", new[]
         {
             "web companion", "webdiscover", "onelaunch", "wave browser", "pc app store", "ask toolbar", "babylon toolbar", "segurazo", "santivirus",
             "bytefence", "mcafee security scan", "mcafee webadvisor", "opera browser assistant",
         }),
-        (Avis.Retirer, "Ces logiciels qui promettent d'accélérer le PC ou de mettre à jour ses pilotes créent souvent plus de problèmes qu'ils n'en règlent.", new[]
+        (Avis.Retirer, "Ces logiciels qui promettent d'accélérer le PC ou de mettre à jour ses pilotes causent souvent plus de problèmes qu'ils n'en résolvent.", new[]
         {
             "driver booster", "driver easy", "driverupdate", "slimdrivers", "driver updater", "advanced systemcare", "mycleanpc", "pc accelerate",
             "reimage", "restoro", "outbyte", "pc helpsoft",
@@ -111,13 +111,13 @@ public static class ProgrammesInstalles
         {
             "adobe flash player", "adobe shockwave player", "microsoft silverlight", "quicktime", "java 6", "java(tm) 6", "java 7", "skype",
         }),
-        (Avis.Antivirus, "À retirer si l'abonnement n'est pas payé : l'antivirus de Windows suffit et pèse moins lourd.", new[]
+        (Avis.Antivirus, "À retirer si l'abonnement n'est pas payé : l'antivirus de Windows suffit et consomme moins de ressources.", new[]
         {
             "avast", "avg", "avira", "mcafee", "norton", "kaspersky", "bitdefender", "eset", "panda dome", "trend micro", "f-secure", "g data",
             "sophos", "totalav", "360 total security", "webroot", "bullguard", "zonealarm",
         }),
-        (Avis.Verifier, "Peut contenir de vieux mails ou des photos : à sauvegarder avant tout retrait.", new[] { "windows live", "windows essentials" }),
-        (Avis.Verifier, "Outil de nettoyage : inutile de le laisser installé si personne ne s'en sert.", new[]
+        (Avis.Verifier, "Peut contenir d'anciens e-mails ou des photos : à sauvegarder avant tout retrait.", new[] { "windows live", "windows essentials" }),
+        (Avis.Verifier, "Outil de nettoyage : à retirer s'il n'est pas utilisé.", new[]
         {
             "ccleaner", "iobit", "wise care 365", "glary utilities", "auslogics", "tuneup", "ashampoo winoptimizer",
         }),
@@ -151,6 +151,6 @@ public static class ProgrammesInstalles
         return aRetirer.Count > 0
             ? new(Niveau.Attention, aRetirer.Count == 1 ? "Un logiciel à retirer" : $"{aRetirer.Count} logiciels à retirer",
                 string.Join(", ", aRetirer.Take(5)) + (aRetirer.Count > 5 ? "…" : ".") + " L'écran Logiciels installés explique pourquoi.", "Voir", "logiciels")
-            : new(Niveau.Ok, "Pas de logiciel problématique connu", $"{liste.Count} programmes installés. Fais le tri de ceux qui ne servent plus.", "Voir", "logiciels");
+            : new(Niveau.Ok, "Aucun logiciel problématique connu", $"{liste.Count} programmes installés. Retirez ceux qui ne sont plus utilisés.", "Voir", "logiciels");
     }
 }

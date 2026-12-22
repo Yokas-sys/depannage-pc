@@ -4,11 +4,11 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Nettoyer les fichiers inutiles"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-               Text="Coche ce qui peut partir. Les documents, les photos et les mots de passe ne sont jamais touchés. Attention : contrairement aux réglages, un fichier supprimé ici ne revient pas."/>
+               Text="Cochez les éléments à supprimer. Les documents, les photos et les mots de passe ne sont jamais concernés. Attention : contrairement aux réglages, la suppression d'un fichier est définitive."/>
     <WrapPanel DockPanel.Dock="Top">
       <Button x:Name="BoutonNettoyer" Content="Nettoyer la sélection" Background="{StaticResource Valider}" Click="Nettoyer_Click"/>
       <Button x:Name="BoutonMesurer" Content="Actualiser" Background="#4B5563" Click="Mesurer_Click"/>
-      <Button Content="Stockage de Windows" Background="#4B5563" Click="Stockage_Click" ToolTip="Ouvre la page officielle de Windows, utile pour voir ce qui prend le plus de place ou retirer une ancienne version de Windows."/>
+      <Button Content="Stockage de Windows" Background="#4B5563" Click="Stockage_Click" ToolTip="Ouvre la page officielle de Windows, qui détaille l'espace utilisé et permet de supprimer une ancienne version de Windows."/>
     </WrapPanel>
     <TextBlock DockPanel.Dock="Top" x:Name="Statut" Foreground="{StaticResource Texte}" TextWrapping="Wrap" Margin="0,4,0,10"/>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -22,10 +22,10 @@
                 <StackPanel>
                   <TextBlock Text="{Binding Nom}" FontSize="15" FontWeight="SemiBold"/>
                   <TextBlock TextWrapping="Wrap" Margin="0,3,0,0">
-                    <Run Text="Ce que c'est : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCest, Mode=OneWay}"/>
+                    <Run Text="Description : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCest, Mode=OneWay}"/>
                   </TextBlock>
                   <TextBlock TextWrapping="Wrap" Margin="0,2,0,0">
-                    <Run Text="Ce que ça change : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaChange, Mode=OneWay}"/>
+                    <Run Text="Conséquences : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaChange, Mode=OneWay}"/>
                   </TextBlock>
                 </StackPanel>
               </DockPanel>

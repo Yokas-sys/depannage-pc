@@ -92,15 +92,15 @@ public static class ActiviteRepos
     internal static ResultatDiagnostic Evaluer(double total, IEnumerable<PartProcesseur> programmes)
     {
         if (total <= Seuil)
-            return new(Niveau.Ok, "Processeur calme au repos", $"{total:0} % d'activité quand le PC ne fait rien.");
+            return new(Niveau.Ok, "Activité du processeur normale au repos", $"{total:0} % d'activité lorsque le PC est au repos.");
         var gourmands = programmes.Where(p => p.Pourcent >= 2).OrderByDescending(p => p.Pourcent).Take(3).ToList();
         var detail = $"{total:0} % d'activité alors que le PC devrait être au repos.";
         if (gourmands.Count > 0)
-            detail += " Principaux responsables : " + string.Join(", ", gourmands.Select(p => $"{NomClair(p.Nom)} ({p.Pourcent:0} %)")) + ".";
+            detail += " Principaux programmes concernés : " + string.Join(", ", gourmands.Select(p => $"{NomClair(p.Nom)} ({p.Pourcent:0} %)")) + ".";
         detail += gourmands.Count > 0 && Passagers.Contains(gourmands[0].Nom, StringComparer.OrdinalIgnoreCase)
-            ? " C'est un travail normal de Windows (mise à jour, antivirus…) : relance le diagnostic dans une demi-heure."
-            : " Si tu as des programmes ouverts ou si tu viens d'allumer le PC, ferme-les, attends quelques minutes et relance le diagnostic. Si un nom inconnu reste en tête, lance une analyse antivirus.";
-        return new(Niveau.Attention, "Le processeur travaille trop au repos", detail);
+            ? " C'est un travail normal de Windows (mise à jour, antivirus…) : relancez le diagnostic dans une demi-heure."
+            : " Si des programmes sont ouverts ou si le PC vient d'être allumé, fermez-les, patientez quelques minutes et relancez le diagnostic. Si un nom inconnu reste en tête, lancez une analyse antivirus.";
+        return new(Niveau.Attention, "Activité élevée du processeur au repos", detail);
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

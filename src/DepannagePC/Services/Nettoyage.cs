@@ -49,22 +49,22 @@ public static class Nettoyage
             new()
             {
                 Id = "temporaires", Nom = "Fichiers temporaires", Selectionne = true,
-                CeQueCest = "Des restes d'installations et de programmes, gardés pour rien. Ceux de moins de deux jours sont laissés.",
-                CeQueCaChange = "Rien de visible, à part la place retrouvée.",
+                CeQueCest = "Fichiers laissés par des installations et des programmes, devenus inutiles. Les fichiers de moins de deux jours sont conservés.",
+                CeQueCaChange = "Aucune, hormis l'espace libéré.",
                 Dossiers = new[] { temp, Path.Combine(windows, "Temp") },
             },
             new()
             {
                 Id = "rapports", Nom = "Anciens rapports d'erreur", Selectionne = true,
-                CeQueCest = "Des copies techniques prises quand un programme a planté, destinées à Microsoft.",
-                CeQueCaChange = "Rien. Le diagnostic garde la liste des plantages, qui est ailleurs.",
+                CeQueCest = "Données techniques enregistrées lors du plantage d'un programme, destinées à Microsoft.",
+                CeQueCaChange = "Aucune. La liste des plantages du diagnostic est enregistrée séparément.",
                 Dossiers = new[] { Path.Combine(rapports, "ReportArchive"), Path.Combine(rapports, "ReportQueue") },
             },
             new()
             {
                 Id = "memoire", Nom = "Copie de la mémoire après un écran bleu",
-                CeQueCest = "Un très gros fichier que Windows écrit lors d'un écran bleu, utile seulement pour en chercher la cause.",
-                CeQueCaChange = "À laisser si tu enquêtes encore sur un écran bleu.",
+                CeQueCest = "Fichier volumineux créé par Windows lors d'un écran bleu, utile uniquement pour en rechercher la cause.",
+                CeQueCaChange = "À conserver si la cause d'un écran bleu est en cours de recherche.",
                 Fichier = Path.Combine(windows, "MEMORY.DMP"),
             },
         };
@@ -73,8 +73,8 @@ public static class Nettoyage
             liste.Add(new()
             {
                 Id = Corbeille, Nom = "Corbeille",
-                CeQueCest = "Les fichiers que la personne a supprimés, encore récupérables.",
-                CeQueCaChange = "Ils ne seront plus récupérables. Demande toujours avant.",
+                CeQueCest = "Fichiers supprimés par l'utilisateur, encore récupérables.",
+                CeQueCaChange = "Ces fichiers ne seront plus récupérables. Demandez l'accord de l'utilisateur au préalable.",
             });
         return liste;
     }
@@ -143,8 +143,8 @@ public static class Nettoyage
     internal static ResultatDiagnostic Diagnostiquer() => Evaluer(Mesurer().Where(c => c.Selectionne).Sum(c => c.Octets));
 
     internal static ResultatDiagnostic Evaluer(long octets) => octets > 2e9
-        ? new(Niveau.Attention, "Beaucoup de fichiers inutiles", $"{Taille(octets)} de restes d'installations et de vieux rapports à supprimer sans risque.", "Nettoyer", "nettoyage")
-        : new(Niveau.Ok, "Peu de fichiers inutiles", $"{Taille(octets)} de fichiers temporaires anciens, rien d'urgent.", "Voir", "nettoyage");
+        ? new(Niveau.Attention, "Beaucoup de fichiers inutiles", $"{Taille(octets)} de fichiers temporaires et d'anciens rapports à supprimer sans risque.", "Nettoyer", "nettoyage")
+        : new(Niveau.Ok, "Peu de fichiers inutiles", $"{Taille(octets)} de fichiers temporaires anciens. Aucune action nécessaire.", "Voir", "nettoyage");
 
     // ---------- Corbeille ----------
 

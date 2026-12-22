@@ -23,7 +23,7 @@ public partial class MainWindow : Window
             if (Utilisateur.EstAutreCompte)
                 MessageBox.Show(
                     $"La session ouverte est celle de {Utilisateur.Nom}, mais DépannagePC a été lancé avec le compte {Utilisateur.NomCompteExecution}.\n\n" +
-                    $"Les réglages et le démarrage s'appliquent bien à {Utilisateur.Nom}. Le retrait d'applis est désactivé, " +
+                    $"Les réglages et le démarrage s'appliquent bien à {Utilisateur.Nom}. Le retrait d'applications est désactivé, " +
                     "car Windows ne permettrait pas de les réinstaller depuis ce compte.",
                     "Compte de la session", MessageBoxButton.OK, MessageBoxImage.Information);
         };
@@ -114,7 +114,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         if (Operations.EnCours && MessageBox.Show(
-                "Une opération est en cours. Si tu fermes maintenant, elle peut rester à moitié faite et ne plus être annulable.\n\nFermer quand même ?",
+                "Une opération est en cours. Si vous fermez maintenant, elle peut rester incomplète et ne plus être annulable.\n\nFermer malgré tout ?",
                 "Opération en cours", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             e.Cancel = true;
         base.OnClosing(e);

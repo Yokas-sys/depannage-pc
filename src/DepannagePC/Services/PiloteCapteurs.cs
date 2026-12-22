@@ -25,16 +25,16 @@ public static class PiloteCapteurs
     {
         if (EstInstalle) return new(true, false, "PawnIO est déjà installé.");
 
-        progression("Installation via winget...");
+        progression("Installation en cours...");
         var code = await Winget.ExecuterAsync($"install --id {IdWinget} -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity");
         if (!EstInstalle)
         {
-            progression("winget indisponible, téléchargement de l'installeur officiel...");
+            progression("Téléchargement de l'installeur officiel...");
             code = await InstallerDepuisGitHubAsync(progression);
         }
 
         if (!EstInstalle)
-            return new(false, false, $"L'installation n'a pas abouti (code {code}). Vérifie la connexion Internet et réessaie.");
+            return new(false, false, $"L'installation n'a pas abouti (code {code}). Vérifiez la connexion Internet et réessayez.");
 
         Historique.Ajouter(new Changement
         {
@@ -45,7 +45,7 @@ public static class PiloteCapteurs
         Capteurs.Partage.Reinitialiser();
         var redemarrage = code == 3010;
         return new(true, redemarrage, redemarrage
-            ? "PawnIO est installé. Redémarre le PC pour voir toutes les températures."
+            ? "PawnIO est installé. Redémarrez le PC pour afficher toutes les températures."
             : "PawnIO est installé. Les températures du processeur et de la carte mère sont maintenant lisibles.");
     }
 
@@ -85,11 +85,11 @@ public static class PiloteCapteurs
         var commande = cle?.GetValue("UninstallString") as string;
         var (exe, args) = Decouper(commande);
         if (exe is null || !File.Exists(exe) || !Path.GetFileName(exe).StartsWith("PawnIO", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Désinstalleur de PawnIO introuvable : retire-le depuis Paramètres > Applications.");
+            throw new InvalidOperationException("Désinstalleur de PawnIO introuvable : retirez-le depuis Paramètres > Applications.");
         Capteurs.Partage.Reinitialiser();
         await ExecuteurCommande.ExecuterAsync(exe, (args + " -silent").Trim(), Encoding.UTF8, _ => { }, CancellationToken.None);
         if (EstInstalle)
-            throw new InvalidOperationException("PawnIO n'a pas pu être désinstallé : retire-le depuis Paramètres > Applications.");
+            throw new InvalidOperationException("PawnIO n'a pas pu être désinstallé : retirez-le depuis Paramètres > Applications.");
     }
 
     private static (string? exe, string args) Decouper(string? commande)
