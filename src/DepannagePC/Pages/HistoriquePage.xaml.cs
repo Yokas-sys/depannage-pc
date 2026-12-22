@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using DepannagePC.Services;
@@ -55,8 +54,10 @@ public partial class HistoriquePage : UserControl
 
     private async void Annuler_Click(object s, RoutedEventArgs e)
     {
-        var selection = Grille.SelectedItems.OfType<Changement>().Where(c => !c.Annule)
-            .OrderByDescending(c => c.Date).ToList();
+        var lignes = Grille.SelectedItems.OfType<Changement>().ToList();
+        var selection = lignes.Where(c => !c.Annule && c.Annulable).OrderByDescending(c => c.Date).ToList();
+        AiderAReinstaller(lignes.Where(c => !c.Annulable).ToList());
+        if (selection.Count == 0) return;
         await ExecuterAsync(async () =>
         {
             foreach (var c in selection)
@@ -75,15 +76,29 @@ public partial class HistoriquePage : UserControl
         });
     }
 
+    /// <summary>Un logiciel désinstallé ne revient pas tout seul : on propose le site de son éditeur, s'il est connu.</summary>
+    private static void AiderAReinstaller(List<Changement> logiciels)
+    {
+        foreach (var c in logiciels)
+        {
+            var site = Liens.AdresseWeb(c.Donnees.GetValueOrDefault("site"));
+            if (site is null)
+                MessageBox.Show($"{c.Description}\n\nUne désinstallation ne s'annule pas. Réinstalle ce logiciel depuis le site de son éditeur.", "Réinstaller");
+            else if (MessageBox.Show($"{c.Description}\n\nUne désinstallation ne s'annule pas. Ouvrir le site de l'éditeur pour le réinstaller ?\n{site}",
+                         "Réinstaller", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                Liens.Ouvrir(site);
+        }
+    }
+
     private static bool DemanderForcage(string detail) =>
         MessageBox.Show(detail + "\n\nRemettre quand même la valeur d'origine ? Cela écrase le changement fait depuis.",
             "Valeur modifiée depuis", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
 
     private async void ToutAnnuler_Click(object s, RoutedEventArgs e)
     {
-        var actifs = Historique.Lire().Count(c => !c.Annule);
+        var actifs = Historique.Lire().Count(c => !c.Annule && c.Annulable);
         if (actifs == 0) { MessageBox.Show(Historique.Probleme ?? "Rien à annuler."); return; }
-        if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ?",
+        if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ? Les logiciels désinstallés, eux, ne reviennent pas.",
                 "Tout annuler", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
         await ExecuterAsync(async () =>
         {
@@ -105,5 +120,5 @@ public partial class HistoriquePage : UserControl
     }
 
     private void Journal_Click(object s, RoutedEventArgs e) =>
-        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{Journal.Dossier}\"") { UseShellExecute = true });
+        Liens.Ouvrir(Journal.Dossier);
 }

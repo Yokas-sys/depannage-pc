@@ -283,15 +283,16 @@ public static class Debloat
     /// <summary>Applis du catalogue installées pour le compte de la session, avec leur origine.</summary>
     public static async Task<List<AppliInstallee>> ListerApplisInstalleesAsync()
     {
-        var (_, json) = await ExecuterPowerShellAsync(
+        var (code, texte) = await ExecuterPowerShellAsync(
             "$a = @(Get-AppxPackage -User $env:DPC_SID | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework } | " +
             "Select-Object Name, PackageFullName, PackageFamilyName, InstallLocation); " +
             "$p = @(Get-AppxProvisionedPackage -Online | Select-Object -ExpandProperty DisplayName); " +
             "@{ Applis = $a; Provisionnees = $p } | ConvertTo-Json -Compress -Depth 4",
             new Dictionary<string, string> { ["DPC_SID"] = Utilisateur.Sid });
-        var debut = json.IndexOf('{');
-        if (debut < 0) return new();
-        using var doc = JsonDocument.Parse(json[debut..]);
+        // Le résultat tient sur une ligne. Les avertissements de PowerShell peuvent en ajouter avant ou après.
+        var json = texte.Split('\n').FirstOrDefault(l => l.StartsWith('{'))
+                   ?? throw new InvalidOperationException($"Windows n'a pas donné la liste des applis (code {code}).");
+        using var doc = JsonDocument.Parse(json);
         var provisionnees = doc.RootElement.TryGetProperty("Provisionnees", out var p)
             ? Elements(p).Select(x => x.GetString() ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase)
             : new HashSet<string>();

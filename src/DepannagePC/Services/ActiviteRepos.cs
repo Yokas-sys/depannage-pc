@@ -17,6 +17,13 @@ public static class ActiviteRepos
 
     public static async Task<List<ResultatDiagnostic>> DiagnostiquerAsync()
     {
+        var (total, programmes) = await MesurerAsync();
+        return new() { Evaluer(total, programmes) };
+    }
+
+    /// <summary>Activité totale (en %) et part de chaque programme. Dure environ 6 secondes.</summary>
+    public static async Task<(double Total, List<PartProcesseur> Programmes)> MesurerAsync()
+    {
         // Laisse retomber l'activité causée par le reste du diagnostic.
         await Task.Delay(2000);
         var avant = Releve();
@@ -33,7 +40,21 @@ public static class ActiviteRepos
         var total = Math.Clamp(100 * (tempsApres - tempsAvant).TotalSeconds / capacite - nous, 0, 100);
         var programmes = parts.Where(p => p.Key != Environment.ProcessId)
             .GroupBy(p => p.nom).Select(g => new PartProcesseur(g.Key, g.Sum(p => p.Pourcent))).ToList();
-        return new() { Evaluer(total, programmes) };
+        return (total, programmes);
+    }
+
+    /// <summary>Programmes qui occupent le plus de mémoire, leurs processus additionnés (un navigateur en a des dizaines).</summary>
+    public static string PlusGourmandsEnMemoire(int combien)
+    {
+        var parNom = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in Process.GetProcesses())
+            using (p)
+            {
+                if (p.Id is 0 or 4 || p.Id == Environment.ProcessId) continue;   // Windows lui-même et nous
+                try { parNom[p.ProcessName] = parNom.GetValueOrDefault(p.ProcessName) + p.PrivateMemorySize64; }
+                catch { /* terminé entre-temps */ }
+            }
+        return string.Join(", ", parNom.OrderByDescending(p => p.Value).Take(combien).Select(p => $"{p.Key} ({p.Value / 1e6:0} Mo)"));
     }
 
     private static Dictionary<int, (string nom, TimeSpan temps)> Releve()

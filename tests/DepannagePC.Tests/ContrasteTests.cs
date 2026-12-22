@@ -54,13 +54,33 @@ public class ContrasteTests(ITestOutputHelper sortie)
         var defauts = new List<string>();
         var menu = (ListBox)fenetre.FindName("Menu");
         var contenu = (ContentControl)fenetre.FindName("Contenu");
-        foreach (var entree in menu.Items.OfType<ListBoxItem>().ToList())
+        foreach (var entree in menu.Items.OfType<ListBoxItem>().Where(i => i.Tag is string).ToList())
         {
             menu.SelectedItem = entree;
             var page = (UserControl)contenu.Content;
             Remplir(page);
             Disposer(hote);
             Controler((string)entree.Tag, hote, defauts);
+            if (page is ParcoursPage)
+            {
+                // Avant de commencer, puis en plein parcours, puis avec la comparaison.
+                Parcours.Commencer("Il rame depuis un mois", MesureDExemple(9.1, 214, 11, 42), Array.Empty<ProgrammeInstalle>());
+                Parcours.Marquer("observer", EtatEtape.Faite);
+                Parcours.Marquer("retirer", EtatEtape.Passee);
+                ((ParcoursPage)page).Afficher();
+                Disposer(hote);
+                Controler("parcours-en-cours", hote, defauts);
+                Parcours.Courant!.Apres = MesureDExemple(5.6, 158, 4, 61);
+                ((ParcoursPage)page).Afficher();
+                Disposer(hote);
+                Controler("parcours-bilan", hote, defauts);
+                fenetre.OuvrirEtape(Parcours.Etapes[2], "startup");
+                Remplir((UserControl)contenu.Content);
+                Disposer(hote);
+                Controler("bandeau", hote, defauts);
+                fenetre.Naviguer("parcours");
+                Parcours.Terminer();
+            }
             if (page is DebloatPage)
             {
                 ((TabControl)page.FindName("Onglets")).SelectedIndex = 1;
@@ -85,10 +105,37 @@ public class ContrasteTests(ITestOutputHelper sortie)
         Assert.True(defauts.Count == 0, "Textes peu lisibles :\n" + string.Join("\n", defauts.Distinct()));
     }
 
+    private static Mesure MesureDExemple(double memoire, int processus, int demarrage, double libre) => new()
+    {
+        Date = DateTime.Now, MemoireUtiliseeGo = memoire, MemoireTotaleGo = 16, Processus = processus, Processeur = 4,
+        ProgrammesDemarrage = demarrage, EspaceLibreGo = libre, AllumeDepuisHeures = 80,
+    };
+
     private static void Remplir(UserControl page)
     {
         switch (page)
         {
+            case ParcoursPage parcours:
+                parcours.Afficher();
+                break;
+            case LogicielsPage:
+                ((FrameworkElement)page.FindName("PanneauAntivirus")).Visibility = Visibility.Visible;
+                ((TextBlock)page.FindName("TexteAntivirus")).Text = "Antivirus installé : Avast. La personne paye-t-elle son abonnement ?";
+                ((TextBlock)page.FindName("Statut")).Text = "4 logiciels installés, 3 à regarder.";
+                Selectionner(page, "Grille", new[] { "Driver Booster 11", "Avast Free Antivirus", "CCleaner", "VLC media player" }.Select(n =>
+                {
+                    var (avis, raison) = ProgrammesInstalles.Evaluer(n);
+                    return new ProgrammeInstalle { Nom = n, Editeur = "Un éditeur", TailleMo = 1240, InstalleLe = new(2025, 3, 2), Avis = avis, Raison = raison };
+                }).ToList());
+                break;
+            case NettoyagePage:
+                ((TextBlock)page.FindName("Statut")).Text = "6,2 Go trouvés, dont 4,1 Go cochés d'office car sans risque.";
+                ((ItemsControl)page.FindName("Liste")).ItemsSource = new[]
+                {
+                    new CategorieNettoyage { Id = "a", Nom = "Fichiers temporaires", CeQueCest = "Des restes d'installations.", CeQueCaChange = "Rien de visible.", Octets = 4_100_000_000, Selectionne = true },
+                    new CategorieNettoyage { Id = "b", Nom = "Corbeille", CeQueCest = "Les fichiers supprimés.", CeQueCaChange = "Ils ne seront plus récupérables.", Octets = 2_100_000_000 },
+                };
+                break;
             case DiagnosticPage:
                 var liste = (ItemsControl)page.FindName("Liste");
                 liste.ItemsSource = new[]

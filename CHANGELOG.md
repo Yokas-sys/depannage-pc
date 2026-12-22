@@ -3,6 +3,25 @@
 Ce que chaque version de DépannagePC a apporté, de la plus récente à la plus ancienne.
 L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
+## v0.8.0 — Un parcours pour remettre un PC d'équerre
+- **Remettre ce PC d'équerre** : l'appli s'ouvre sur un parcours en cinq étapes, dans l'ordre d'un vrai dépannage.
+  Observer, retirer les programmes problématiques, alléger le démarrage, alléger Windows, redémarrer et constater.
+  - Chaque étape explique quoi faire, et comment le dire simplement à la personne.
+  - L'avancement est gardé après le redémarrage. Une étape peut être passée.
+- **Avant et après** : mémoire, processus, processeur au repos, démarrage et place libre sont comparés après le redémarrage.
+  L'appli prévient quand une partie du gain vient du redémarrage lui-même.
+- **Logiciels installés** : signale les antivirus en trop, les faux accélérateurs et les logiciels abandonnés, avec la raison.
+  - La désinstallation passe par **BCUninstaller**, gratuit et reconnu, téléchargé à la demande et vérifié. Il n'est pas installé sur le PC.
+  - Une désinstallation ne s'annule pas : point de restauration avant, et liste des logiciels retirés dans l'Historique.
+  - Après le retrait d'un antivirus, l'appli vérifie que celui de Windows a pris le relais.
+- **Nettoyer les fichiers** : fichiers temporaires, vieux rapports d'erreur, copie mémoire d'un écran bleu, corbeille.
+- **Démarrage** : les applis du Microsoft Store (Teams, Spotify, WhatsApp…) apparaissent enfin, et se désactivent comme les autres.
+- **Corrigé**
+  - « Réparer Windows » affichait « Terminé » même quand DISM avait échoué.
+  - Si Windows ne donnait pas la liste des applis, l'écran Alléger faisait croire qu'il n'y avait rien à retirer.
+  - Un nom de compte comme « Nero » pouvait fausser le conseil donné sur un programme au démarrage.
+  - winget est lancé par son chemin complet : un faux winget posé à côté de l'appli ne peut plus être exécuté.
+
 ## v0.7.0 — Plus légère, plus fluide, plus stable
 - **Exe plus petit** : environ 62 Mo au lieu de 74. Les parties de .NET que l'appli n'utilise jamais ont été retirées.
 - **Passage à .NET 10** : la version précédente (.NET 8) ne reçoit plus de correctifs de sécurité de Microsoft depuis novembre 2026.
@@ -78,5 +97,7 @@ L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Téléchar
 
 ## Prévu
 - Service ventilateurs en arrière-plan (courbes, sécurité température, retour au BIOS si arrêt).
-- Nettoyage (fichiers temporaires, navigateurs), réparations réseau, nettoyage du registre avec sauvegarde.
+- v0.9, après le redémarrage : mises à jour de Windows et des logiciels, réparation de Windows Update et de Defender,
+  pilotes manquants avec Snappy Driver Installer Origin, réinstallation propre et bilan pour la personne.
+- Réparations réseau, nettoyage du registre avec sauvegarde.
 - Signature de l'exe.

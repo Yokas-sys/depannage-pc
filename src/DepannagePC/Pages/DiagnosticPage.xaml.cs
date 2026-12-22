@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using DepannagePC.Services;
@@ -45,7 +43,11 @@ public partial class DiagnosticPage : UserControl
     {
         if (s is not Button { DataContext: ResultatDiagnostic r } bouton) return;
         if (r.Corriger is not null) await CorrigerAsync(r, bouton);
-        else if (r.Lien is not null) OuvrirLien(r.Lien);
+        else if (r.Lien is not null)
+        {
+            try { Liens.Ouvrir(r.Lien); }
+            catch (Exception ex) { MessageBox.Show($"Ouvre cette page toi-même : {r.Lien}\n\n{ex.Message}"); }
+        }
         else if (r.Page is not null && Window.GetWindow(this) is MainWindow fenetre) fenetre.Naviguer(r.Page);
     }
 
@@ -78,16 +80,5 @@ public partial class DiagnosticPage : UserControl
             bouton.IsEnabled = !corrige;
         }
         if (corrige) await LancerAsync();
-    }
-
-    /// <summary>Passe par l'Explorateur pour que le navigateur ne s'ouvre pas en administrateur.</summary>
-    private static void OuvrirLien(string adresse)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{adresse}\"") { UseShellExecute = false });
-        }
-        catch (Exception ex) { MessageBox.Show($"Ouvre cette page dans ton navigateur : {adresse}\n\n{ex.Message}"); }
     }
 }

@@ -10,6 +10,8 @@ public partial class DebloatPage : UserControl
     private List<Reglage> _reglages = new();
     private List<AppliInstallee> _applis = new();
     private bool _charge;
+    /// <summary>Sans ce message, une liste illisible passerait pour « aucune appli à retirer ».</summary>
+    private string _erreurApplis = "";
 
     public DebloatPage()
     {
@@ -21,11 +23,17 @@ public partial class DebloatPage : UserControl
     private async Task ChargerAsync()
     {
         _charge = true;
+        _erreurApplis = "";
         _reglages = await Task.Run(Debloat.ListerReglages);
         GrilleReglages.ItemsSource = _reglages;
         Statut.Text = "Recherche des applis installées...";
         try { _applis = await Debloat.ListerApplisInstalleesAsync(); }
-        catch (Exception ex) { _applis = new(); Journal.Ecrire("Liste des applis : " + ex.Message); }
+        catch (Exception ex)
+        {
+            _applis = new();
+            _erreurApplis = " La liste des applis n'a pas pu être lue : " + ex.Message + " Les réglages restent utilisables.";
+            Journal.Ecrire("Liste des applis : " + ex.Message);
+        }
         GrilleApplis.ItemsSource = _applis;
         MettreAJourStatut();
         if (Utilisateur.EstAutreCompte)
@@ -37,7 +45,7 @@ public partial class DebloatPage : UserControl
     {
         OngletReglages.Header = $"Réglages ({_reglages.Count(r => r.Selectionne)} cochés)";
         OngletApplis.Header = $"Applis préinstallées ({_applis.Count(a => a.Selectionne)} cochées sur {_applis.Count})";
-        Statut.Text = $"{_reglages.Count(r => r.DejaApplique)} réglage(s) déjà en place sur ce PC. Source : {Debloat.Source}";
+        Statut.Text = $"{_reglages.Count(r => r.DejaApplique)} réglage(s) déjà en place sur ce PC. Source : {Debloat.Source}{_erreurApplis}";
     }
 
     private static readonly Brush BordActif = new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA));

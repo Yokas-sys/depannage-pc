@@ -60,6 +60,7 @@ public partial class RepairPage : UserControl
         _longueur = 0;
         _debutDerniereLigne = -1;
 
+        var echecs = new List<string>();
         try
         {
             for (var i = 0; i < etapes.Length; i++)
@@ -73,9 +74,13 @@ public partial class RepairPage : UserControl
                     ligne => Dispatcher.BeginInvoke(() => Ajouter(ligne)), _annulation.Token);
                 Ajouter($"----- Terminé (code {code}) -----");
                 Ajouter("");
+                // DISM renvoie 0 (réussi) ou 3010 (redémarrage nécessaire). SFC ne documente pas ses codes : son texte fait foi.
+                if (etape.Fichier == Dism && code is not (0 or 3010)) echecs.Add($"{etape.Titre} (code {code})");
                 if (_annulation.IsCancellationRequested) { Statut.Text = "Annulé."; return; }
             }
-            Statut.Text = "Terminé. Lis le résultat ci-dessous ; redémarre le PC si des réparations ont été faites.";
+            Statut.Text = echecs.Count > 0
+                ? $"Terminé, mais une étape a échoué : {string.Join(", ", echecs)}. Vérifie la connexion Internet, redémarre le PC, puis relance « Tout réparer »."
+                : "Terminé. Lis le résultat ci-dessous ; redémarre le PC si des réparations ont été faites.";
         }
         catch (Exception ex)
         {

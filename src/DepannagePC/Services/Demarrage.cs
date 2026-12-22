@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
 namespace DepannagePC.Services;
@@ -20,6 +21,8 @@ public sealed class EntreeDemarrage
         Classement.Prudence => "À garder sauf besoin précis",
         _ => "Facultatif",
     };
+    /// <summary>Appli du Microsoft Store : l'interrupteur est un nombre, pas les octets de StartupApproved.</summary>
+    public bool EstTacheStore { get; init; }
     public bool Modifiable => Classement != Classement.Protege;
 
     public required RegistryHive RucheApprouve { get; init; }
@@ -29,7 +32,7 @@ public sealed class EntreeDemarrage
 
 /// <summary>
 /// Programmes lancés au démarrage. La désactivation utilise le même mécanisme que le
-/// Gestionnaire des tâches (clés StartupApproved) : rien n'est supprimé, tout est réversible.
+/// Gestionnaire des tâches (clés StartupApproved, ou état de la tâche pour une appli du Store) : rien n'est supprimé, tout est réversible.
 /// </summary>
 public static class Demarrage
 {
@@ -49,6 +52,7 @@ public static class Demarrage
         LireDossier(liste, Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup),
             "Dossier Démarrage (tous)", RegistryHive.LocalMachine, "");
         foreach (var e in liste) e.Classement = Classer(e);
+        LireStore(liste);
         return liste.OrderBy(e => e.Classement == Classement.Recommande ? 0 : 1)
             .ThenBy(e => e.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
@@ -96,6 +100,58 @@ public static class Demarrage
         }
     }
 
+    /// <summary>
+    /// Applis du Microsoft Store (Teams, Spotify, WhatsApp...) : absentes des clés Run, elles ont leur
+    /// propre interrupteur, celui que montre aussi le Gestionnaire des tâches.
+    /// </summary>
+    private static void LireStore(List<EntreeDemarrage> liste)
+    {
+        var racineStore = Utilisateur.Sid + "_Classes" + TachesStore;
+        using var racine = Base(RegistryHive.Users);
+        using var applis = racine.OpenSubKey(racineStore);
+        foreach (var famille in applis?.GetSubKeyNames() ?? Array.Empty<string>())
+        {
+            using var appli = applis!.OpenSubKey(famille);
+            foreach (var tache in appli?.GetSubKeyNames() ?? Array.Empty<string>())
+            {
+                using var cle = appli!.OpenSubKey(tache);
+                if (cle?.GetValue(EtatStore) is not int etat || etat is < 0 or > 4) continue;
+                var nom = famille.Split('_')[0];
+                liste.Add(new EntreeDemarrage
+                {
+                    Nom = NomAppli(nom),
+                    Commande = $"{nom} ({tache})",
+                    Emplacement = "Appli du Store",
+                    Active = etat is StoreActive or StoreImposee,
+                    EstTacheStore = true,
+                    // 3 et 4 : décidé par une stratégie d'entreprise, Windows ignorerait notre choix.
+                    Classement = etat is 3 or StoreImposee ? Classement.Protege : Classer(nom, ""),
+                    RucheApprouve = RegistryHive.Users,
+                    CleApprouve = $@"{racineStore}\{famille}\{tache}",
+                    NomApprouve = EtatStore,
+                });
+            }
+        }
+    }
+
+    private const string TachesStore = @"\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
+    private const string EtatStore = "State";
+    /// <summary>Valeurs de Windows : 0 éteinte, 1 éteinte par l'utilisateur, 2 allumée, 3 et 4 imposées.</summary>
+    private const int StoreEteinte = 1, StoreActive = 2, StoreImposee = 4;
+
+    /// <summary>Nom du catalogue de débloat, sinon la fin du nom technique (« SpotifyAB.SpotifyMusic »).</summary>
+    private static string NomAppli(string id) =>
+        Debloat.ApplisDuCatalogue.FirstOrDefault(a => a.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.Nom ?? id[(id.LastIndexOf('.') + 1)..];
+
+    /// <summary>Vrai pour le seul réglage qu'on modifie chez une appli du Store (sert à valider l'historique).</summary>
+    public static bool EstTacheStore(string cle, string nom)
+    {
+        var debut = cle.IndexOf('\\');
+        return debut > 0 && nom == EtatStore && cle[..debut].EndsWith("_Classes", StringComparison.OrdinalIgnoreCase)
+            && cle[debut..].StartsWith(TachesStore + "\\", StringComparison.OrdinalIgnoreCase)
+            && cle[(debut + TachesStore.Length + 1)..].Split('\\') is { Length: 2 } morceaux && morceaux.All(m => m.Length > 0);
+    }
+
     /// <summary>Premier octet pair (02, 06) = activé, impair (03, 07) = désactivé. Absent = activé.</summary>
     private static bool EstActive(RegistryHive ruche, string cleApprouve, string nom)
     {
@@ -110,6 +166,14 @@ public static class Demarrage
         if (!activer && entree.Classement == Classement.Protege)
             throw new InvalidOperationException("Ce programme est protégé : il sert au système, à la sécurité ou au matériel.");
 
+        if (entree.EstTacheStore)
+        {
+            Historique.ModifierValeurRegistre("Démarrage", Description(entree, activer),
+                entree.RucheApprouve, entree.CleApprouve, EtatStore, activer ? StoreActive : StoreEteinte, RegistryValueKind.DWord);
+            entree.Active = activer;
+            return;
+        }
+
         var octets = new byte[12];
         if (activer)
         {
@@ -121,11 +185,13 @@ public static class Demarrage
             BitConverter.GetBytes(DateTime.UtcNow.ToFileTimeUtc()).CopyTo(octets, 4);
         }
 
-        Historique.ModifierValeurRegistre("Démarrage",
-            $"{(activer ? "Réactivé" : "Désactivé")} au démarrage : {entree.Nom}",
+        Historique.ModifierValeurRegistre("Démarrage", Description(entree, activer),
             entree.RucheApprouve, entree.CleApprouve, entree.NomApprouve, octets, RegistryValueKind.Binary);
         entree.Active = activer;
     }
+
+    private static string Description(EntreeDemarrage entree, bool activer) =>
+        $"{(activer ? "Réactivé" : "Désactivé")} au démarrage : {entree.Nom}";
 
     /// <summary>Vrai pour les seules clés que l'écran Démarrage modifie (sert à valider l'historique).</summary>
     public static bool EstCleApprouve(string cle) =>
@@ -156,7 +222,7 @@ public static class Demarrage
     {
         "onedrive", "dropbox", "google drive", "googledrivefs", "icloud", "backup", "sauvegarde",
         "vpn", "keepass", "bitwarden", "1password", "dashlane", "teamviewer", "anydesk", "printer", "imprimante",
-        "teams", "msteams", "outlook",
+        "teams", "msteams", "outlook", "yourphone", "crossdevice",
     };
 
     private static readonly string[] MotsRecommandes =
@@ -164,7 +230,7 @@ public static class Demarrage
         "spotify", "discord", "steam", "epicgames", "epic games", "battle.net", "ubisoft", "uplay", "origin.exe",
         "ea desktop", "eadesktop", "skype", "zoom", "slack", "whatsapp", "telegram",
         "ccxprocess", "adobe creative cloud", "adobegcclient", "acrotray", "itunes", "ituneshelper",
-        "microsoftedgeautolaunch", "cortana", "opera browser assistant", "utorrent", "bittorrent", "qbittorrent", "ccleaner",
+        "microsoftedgeautolaunch", "cortana", "copilot", "gamingapp", "opera browser assistant", "utorrent", "bittorrent", "qbittorrent", "ccleaner",
         "googleupdate", "brave", "vivaldi", "gog galaxy", "riot client", "overwolf", "wallpaper engine", "quicktime",
         "java update", "jusched", "cyberlink", "nero", "wondershare",
     };
@@ -173,7 +239,8 @@ public static class Demarrage
 
     internal static Classement Classer(string nom, string commande)
     {
-        var texte = (nom + " " + commande).ToLowerInvariant();
+        // Sans le nom du compte : chez une personne nommée Nero, tout serait pris pour le graveur Nero.
+        var texte = Regex.Replace((nom + " " + commande).ToLowerInvariant(), @"\\users\\[^\\]+", "");
         if (MotsProteges.Any(texte.Contains)) return Classement.Protege;
         if (MotsPrudence.Any(texte.Contains)) return Classement.Prudence;
         if (MotsRecommandes.Any(texte.Contains)) return Classement.Recommande;

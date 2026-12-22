@@ -35,12 +35,13 @@ public static class Diagnostic
             ("autres disques", Plusieurs(AutresDisques)),
             ("santé des disques", Plusieurs(SanteMateriel.DiagnostiquerDisques)),
             ("batterie", Plusieurs(SanteMateriel.DiagnostiquerBatterie)),
-            ("antivirus", Un(Antivirus)),
+            ("antivirus", Un(() => EvaluerAntivirus(Antivirus.Lire().Select(p => (p.Nom, p.Etat)).ToList()))),
             ("pare-feu", Un(PareFeu.Diagnostiquer)),
             ("redémarrage en attente", Un(RedemarrageEnAttente)),
             ("durée d'allumage", Un(DureeAllumage)),
             ("programmes au démarrage", Un(ProgrammesDemarrage)),
-            ("fichiers temporaires", Un(FichiersTemporaires)),
+            ("logiciels installés", Un(ProgrammesInstalles.Diagnostiquer)),
+            ("fichiers inutiles", Un(Nettoyage.Diagnostiquer)),
             ("points de restauration", Un(PointsRestauration)),
             ("mémoire", Un(Memoire)),
             ("pilotes", Plusieurs(Pilotes.Diagnostiquer)),
@@ -150,13 +151,6 @@ public static class Diagnostic
     /// <summary>Page « Stockage » des Paramètres de Windows, qui propose le nettoyage officiel.</summary>
     private const string PageStockage = "ms-settings:storagesense";
 
-    private static ResultatDiagnostic Antivirus()
-    {
-        using var recherche = new ManagementObjectSearcher(@"root\SecurityCenter2", "SELECT displayName, productState FROM AntiVirusProduct");
-        return EvaluerAntivirus(recherche.Get().Cast<ManagementObject>().Select(p => (
-            p["displayName"]?.ToString() ?? "?", Convert.ToInt32(p["productState"] ?? 0))).ToList());
-    }
-
     /// <summary>
     /// productState : 0xF000 = état (0x1000 actif, 0x2000 en pause, 0x3000 licence expirée, 0 arrêté) ;
     /// 0x00F0 = signatures (0 à jour).
@@ -167,21 +161,23 @@ public static class Diagnostic
         if (actifs.Count == 0)
             return new(Niveau.Probleme, "Aucun antivirus actif",
                 (produits.Count == 0 ? "Aucun antivirus détecté." : "Antivirus arrêté, en pause ou expiré : " + string.Join(", ", produits.Select(p => p.Nom)) + ".") +
-                " Ouvre la Sécurité Windows pour le réactiver. Si un antivirus payant a expiré, désinstalle-le : celui de Windows, gratuit, prend le relais.",
+                " Ouvre la Sécurité Windows pour le réactiver. Si un antivirus payant a expiré, désinstalle-le depuis l'écran Logiciels installés : celui de Windows, gratuit, prend le relais.",
                 "Ouvrir") { Lien = "windowsdefender:" };
         var noms = string.Join(", ", actifs.Select(p => p.Nom));
         if (actifs.All(p => (p.Etat & 0x00F0) != 0))
             return new(Niveau.Attention, "Antivirus pas à jour", noms + " : lance sa mise à jour, sinon il ne reconnaît pas les menaces récentes.", "Ouvrir") { Lien = "windowsdefender:" };
-        return new(Niveau.Ok, "Protection antivirus active", noms);
+        // Avis de la méthode : sans abonnement payé, l'antivirus de Windows suffit et pèse moins lourd.
+        return actifs.All(p => p.Nom.Contains("Defender", StringComparison.OrdinalIgnoreCase))
+            ? new(Niveau.Ok, "Protection antivirus active", noms)
+            : new(Niveau.Ok, "Protection antivirus active", noms + ". Si son abonnement n'est pas payé, mieux vaut le retirer : l'antivirus de Windows prend le relais.", "Voir", "logiciels");
     }
 
     private static ResultatDiagnostic? RedemarrageEnAttente()
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-        var enAttente =
-            hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending") is not null ||
-            hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") is not null;
-        return enAttente
+        using var composants = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending");
+        using var misesAJour = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
+        return composants is not null || misesAJour is not null
             ? new(Niveau.Attention, "Redémarrage en attente", "Windows a installé des mises à jour qui demandent un redémarrage. Redémarre avant toute réparation.")
             : null;
     }
@@ -206,35 +202,6 @@ public static class Diagnostic
                 $"{string.Join(", ", recommandes)} ralentissent l'allumage et peuvent être désactivés sans souci.", "Voir", "startup");
         return new(Niveau.Ok, "Démarrage propre", $"{actifs} programme(s) lancés au démarrage" +
             (recommandes.Count > 0 ? $", dont {recommandes.Count} facultatif(s)." : "."), recommandes.Count > 0 ? "Voir" : null, "startup");
-    }
-
-    private static ResultatDiagnostic FichiersTemporaires()
-    {
-        long total = 0;
-        // Le compte de la session, même si l'appli tourne avec un autre compte administrateur.
-        var temporaires = Utilisateur.DossierProfil is { } profil ? Path.Combine(profil, @"AppData\Local\Temp") : Path.GetTempPath();
-        foreach (var dossier in new[] { temporaires, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") })
-            total += Taille(dossier);
-        var go = total / 1e9;
-        return go > 2
-            ? new(Niveau.Attention, "Beaucoup de fichiers temporaires", $"{go:0.0} Go. Windows peut en supprimer une bonne partie, dans « Fichiers temporaires ».", "Nettoyer") { Lien = PageStockage }
-            : new(Niveau.Ok, "Fichiers temporaires", $"{total / 1e6:0} Mo, rien d'urgent.");
-    }
-
-    private static long Taille(string dossier)
-    {
-        long total = 0;
-        if (!Directory.Exists(dossier)) return 0;
-        var options = new System.IO.EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        try
-        {
-            foreach (var f in new DirectoryInfo(dossier).EnumerateFiles("*", options))
-            {
-                try { total += f.Length; } catch { }
-            }
-        }
-        catch { }
-        return total;
     }
 
     private static ResultatDiagnostic PointsRestauration()
@@ -290,7 +257,7 @@ public static class Diagnostic
         var installeGo = GetPhysicallyInstalledSystemMemory(out var ko) ? ko / 1024.0 / 1024 : totalGo;
         var libreGo = Convert.ToDouble(os["FreePhysicalMemory"]) / 1024 / 1024;
         var utilise = 100 * (1 - libreGo / totalGo);
-        var detail = $"{installeGo:0} Go installés, {utilise:0} % utilisés.";
+        var detail = $"{installeGo:0} Go installés, {utilise:0} % utilisés. Les plus gourmands : {ActiviteRepos.PlusGourmandsEnMemoire(3)}.";
         if (installeGo < 7.5)
             return new(Niveau.Attention, "Peu de mémoire vive", detail + " Avec moins de 8 Go, Windows 11 est souvent lent.");
         return utilise > 90
