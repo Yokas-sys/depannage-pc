@@ -9,7 +9,7 @@
                Text="Lecture seule : cet écran ne change rien. Repères : processeur normal sous 75 °C, à surveiller jusqu'à 90 °C, trop chaud au-delà. Min et Max sont les valeurs vues depuis l'ouverture de l'appli. « Commande ventilo » est la puissance demandée au ventilateur, en %."/>
     <Border DockPanel.Dock="Top" x:Name="PanneauPilote" Background="#3B2F12" CornerRadius="6" Padding="14,10" Margin="0,0,0,10" Visibility="Collapsed">
       <DockPanel>
-        <Button DockPanel.Dock="Right" x:Name="BoutonPilote" Content="Installer le pilote" Background="#16A34A" VerticalAlignment="Center"
+        <Button DockPanel.Dock="Right" x:Name="BoutonPilote" Content="Installer le pilote" Background="{StaticResource Valider}" VerticalAlignment="Center"
                 Margin="12,0,0,0" Click="InstallerPilote_Click"
                 ToolTip="Installe PawnIO en silence (aucune fenêtre à valider). Désinstallable à tout moment depuis l'Historique."/>
         <StackPanel>
@@ -19,17 +19,7 @@
         </StackPanel>
       </DockPanel>
     </Border>
-    <DataGrid x:Name="Grille" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-              Background="{StaticResource FondPanneau}" RowBackground="{StaticResource FondPanneau}"
-              AlternatingRowBackground="#2C2C35" Foreground="{StaticResource Texte}"
-              GridLinesVisibility="None" BorderThickness="0" CanUserAddRows="False">
-      <DataGrid.ColumnHeaderStyle>
-        <Style TargetType="DataGridColumnHeader">
-          <Setter Property="Background" Value="#30303A"/>
-          <Setter Property="Foreground" Value="{StaticResource Texte}"/>
-          <Setter Property="Padding" Value="8,6"/>
-        </Style>
-      </DataGrid.ColumnHeaderStyle>
+    <DataGrid x:Name="Grille" IsReadOnly="True">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Composant" Binding="{Binding Composant}" Width="2*"/>
         <DataGridTextColumn Header="Capteur" Binding="{Binding Nom}" Width="2*"/>

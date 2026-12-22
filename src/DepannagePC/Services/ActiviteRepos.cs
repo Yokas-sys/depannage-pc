@@ -1,0 +1,75 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace DepannagePC.Services;
+
+public sealed record PartProcesseur(string Nom, double Pourcent);
+
+/// <summary>Mesure l'activité du processeur quand le PC ne devrait rien faire, sans compter DépannagePC.</summary>
+public static class ActiviteRepos
+{
+    /// <summary>Au-delà, un programme travaille vraiment en arrière-plan.</summary>
+    private const double Seuil = 15;
+
+    /// <summary>Travail normal et passager de Windows : mises à jour, antivirus, indexation.</summary>
+    private static readonly string[] Passagers =
+        { "TiWorker", "TrustedInstaller", "MsMpEng", "SearchIndexer", "MoUsoCoreWorker", "CompatTelRunner", "WmiPrvSE", "ngen", "mscorsvw" };
+
+    public static async Task<List<ResultatDiagnostic>> DiagnostiquerAsync()
+    {
+        // Laisse retomber l'activité causée par le reste du diagnostic.
+        await Task.Delay(2000);
+        var avant = Releve();
+        var tempsAvant = TempsOccupe();
+        var chrono = Stopwatch.StartNew();
+        await Task.Delay(4000);
+        var apres = Releve();
+        var tempsApres = TempsOccupe();
+        var capacite = chrono.Elapsed.TotalSeconds * Environment.ProcessorCount;
+
+        var parts = apres.Where(p => avant.TryGetValue(p.Key, out var a) && a.nom == p.Value.nom)
+            .Select(p => (p.Key, p.Value.nom, Pourcent: 100 * (p.Value.temps - avant[p.Key].temps).TotalSeconds / capacite)).ToList();
+        var nous = parts.Where(p => p.Key == Environment.ProcessId).Sum(p => p.Pourcent);
+        var total = Math.Clamp(100 * (tempsApres - tempsAvant).TotalSeconds / capacite - nous, 0, 100);
+        var programmes = parts.Where(p => p.Key != Environment.ProcessId)
+            .GroupBy(p => p.nom).Select(g => new PartProcesseur(g.Key, g.Sum(p => p.Pourcent))).ToList();
+        return new() { Evaluer(total, programmes) };
+    }
+
+    private static Dictionary<int, (string nom, TimeSpan temps)> Releve()
+    {
+        var releve = new Dictionary<int, (string, TimeSpan)>();
+        foreach (var p in Process.GetProcesses())
+            using (p)
+            {
+                if (p.Id == 0) continue;   // processus inactif
+                try { releve[p.Id] = (p.ProcessName, p.TotalProcessorTime); }
+                catch { /* processus protégé ou terminé entre-temps */ }
+            }
+        return releve;
+    }
+
+    private static TimeSpan TempsOccupe()
+    {
+        if (!GetSystemTimes(out var inactif, out var noyau, out var utilisateur))
+            throw new InvalidOperationException("Mesure du processeur impossible.");
+        return TimeSpan.FromTicks(noyau + utilisateur - inactif);   // le temps noyau inclut le temps inactif
+    }
+
+    internal static ResultatDiagnostic Evaluer(double total, IEnumerable<PartProcesseur> programmes)
+    {
+        if (total <= Seuil)
+            return new(Niveau.Ok, "Processeur calme au repos", $"{total:0} % d'activité quand le PC ne fait rien.");
+        var gourmands = programmes.Where(p => p.Pourcent >= 2).OrderByDescending(p => p.Pourcent).Take(3).ToList();
+        var detail = $"{total:0} % d'activité alors que le PC devrait être au repos.";
+        if (gourmands.Count > 0)
+            detail += " Principaux responsables : " + string.Join(", ", gourmands.Select(p => $"{p.Nom} ({p.Pourcent:0} %)")) + ".";
+        detail += gourmands.Count > 0 && Passagers.Contains(gourmands[0].Nom, StringComparer.OrdinalIgnoreCase)
+            ? " C'est un travail normal de Windows (mise à jour, antivirus…) : relance le diagnostic dans une demi-heure."
+            : " Si tu as des programmes ouverts ou si tu viens d'allumer le PC, ferme-les, attends quelques minutes et relance le diagnostic. Si un nom inconnu reste en tête, lance une analyse antivirus.";
+        return new(Niveau.Attention, "Le processeur travaille trop au repos", detail);
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetSystemTimes(out long inactif, out long noyau, out long utilisateur);
+}
