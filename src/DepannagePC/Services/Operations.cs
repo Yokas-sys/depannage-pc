@@ -18,5 +18,5 @@ public static class Operations
         finally { Verrou.Release(); }
     }
 
-    public const string MessageOccupe = "Une autre opération est en cours. Attends qu'elle se termine.";
+    public const string MessageOccupe = "Une autre opération est en cours. Veuillez attendre qu'elle se termine.";
 }

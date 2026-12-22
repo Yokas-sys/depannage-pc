@@ -1,0 +1,38 @@
+<UserControl x:Class="DepannagePC.Pages.NettoyagePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Nettoyer les fichiers inutiles"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Cochez les éléments à supprimer. Les documents, les photos et les mots de passe ne sont jamais concernés. Attention : contrairement aux réglages, la suppression d'un fichier est définitive."/>
+    <WrapPanel DockPanel.Dock="Top">
+      <Button x:Name="BoutonNettoyer" Content="Nettoyer la sélection" Background="{StaticResource Valider}" Click="Nettoyer_Click"/>
+      <Button x:Name="BoutonMesurer" Content="Actualiser" Background="#4B5563" Click="Mesurer_Click"/>
+      <Button Content="Stockage de Windows" Background="#4B5563" Click="Stockage_Click" ToolTip="Ouvre la page officielle de Windows, qui détaille l'espace utilisé et permet de supprimer une ancienne version de Windows."/>
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" Foreground="{StaticResource Texte}" TextWrapping="Wrap" Margin="0,4,0,10"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="Liste">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+              <DockPanel>
+                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selectionne}" AutomationProperties.Name="{Binding Nom}" VerticalAlignment="Top" Margin="0,4,12,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding TailleTexte}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel>
+                  <TextBlock Text="{Binding Nom}" FontSize="15" FontWeight="SemiBold"/>
+                  <TextBlock TextWrapping="Wrap" Margin="0,3,0,0">
+                    <Run Text="Description : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCest, Mode=OneWay}"/>
+                  </TextBlock>
+                  <TextBlock TextWrapping="Wrap" Margin="0,2,0,0">
+                    <Run Text="Conséquences : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaChange, Mode=OneWay}"/>
+                  </TextBlock>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

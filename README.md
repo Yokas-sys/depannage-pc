@@ -1,65 +1,79 @@
 # DépannagePC
 
-**Remettre un PC Windows d'équerre, simplement et sans risque.**
+**Diagnostic, réparation et optimisation de PC Windows, en toute sécurité.**
 
-DépannagePC regroupe dans une seule appli ce qu'il faut pour vérifier, réparer et alléger un PC
-sous Windows 10 ou 11. Chaque bouton explique ce qu'il fait avant que tu cliques, et tout ce que
-l'appli change peut être annulé.
+DépannagePC réunit dans une seule application les outils nécessaires pour vérifier, réparer et alléger un PC
+sous Windows 10 ou 11. Chaque action est expliquée avant d'être lancée, et les réglages modifiés peuvent être annulés.
+Les suppressions (logiciels, fichiers inutiles) sont définitives : l'application le signale et demande une confirmation.
 
-> Pas besoin d'être informaticien : l'appli te dit en français clair ce qui va bien, ce qui ne va pas, et quoi faire.
+> Aucune connaissance technique n'est nécessaire : l'application indique en français clair ce qui fonctionne, ce qui pose problème et la solution conseillée.
 
 ---
 
-## Ce que l'appli fait pour toi
+## Le parcours de remise en état
 
-| Écran | À quoi ça sert | Est-ce que ça modifie le PC ? |
+L'application s'ouvre sur cinq étapes, dans l'ordre d'une intervention de dépannage :
+
+1. **Observer** : le PC est mesuré au repos, puis le diagnostic vérifie son état général.
+2. **Retirer les programmes problématiques** : antivirus non payé, logiciels d'optimisation douteux, logiciels abandonnés.
+3. **Alléger le démarrage** : moins de programmes lancés, donc un PC disponible plus rapidement.
+4. **Alléger Windows** et supprimer les fichiers inutiles.
+5. **Redémarrer et comparer** : à sa réouverture, l'application compare le PC avant et après.
+
+Chaque étape est facultative, et tous les outils restent accessibles directement dans la « Boîte à outils ».
+
+## Les outils
+
+| Écran | Utilité | Modifie le PC ? |
 | --- | --- | --- |
-| **Diagnostic** | Fait le tour du PC en une vingtaine de secondes : mises à jour de Windows, disques, batterie, pilotes, plantages récents, antivirus, pare-feu, températures, mémoire, réglages abîmés par d'autres logiciels… et dit ce qui va bien ou pas. | Non, il ne fait que regarder. Si un réglage est mauvais, un bouton « Corriger » te propose de le remettre à la normale, et c'est annulable. |
-| **Températures et capteurs** | Affiche la chaleur du processeur, de la carte graphique, des disques et la vitesse des ventilateurs. | Non. Un bouton propose d'installer le petit pilote nécessaire si besoin. |
-| **Réparer Windows** | Répare les fichiers abîmés de Windows avec les outils officiels de Microsoft (DISM et SFC). Un bouton « Tout réparer » fait tout dans le bon ordre. | Oui, mais seulement pour remettre les fichiers d'origine. Tes documents et tes programmes ne sont pas touchés. |
-| **Programmes au démarrage** | Empêche les programmes inutiles de se lancer à l'allumage, pour un démarrage plus rapide. | Oui, et c'est annulable. Rien n'est désinstallé. |
-| **Alléger et optimiser** | Enlève les publicités, les applis inutiles et règle Windows pour qu'il soit plus rapide et plus calme, selon un profil au choix. | Oui, et c'est annulable. |
-| **Historique** | Liste tout ce que l'appli a changé sur ce PC, avec un bouton Annuler sur chaque ligne et un bouton Tout annuler. | Il sert à revenir en arrière. |
+| **Diagnostic** | Vérifie le PC en une vingtaine de secondes : mises à jour de Windows, disques, batterie, pilotes, plantages récents, antivirus, pare-feu, températures, mémoire, réglages modifiés par d'autres logiciels. | Non. Si un réglage est incorrect, un bouton « Corriger » propose de le rétablir. Cette correction est annulable. |
+| **Logiciels installés** | Signale les logiciels qui posent souvent problème et explique pourquoi. La désinstallation s'effectue dans BCUninstaller, téléchargé à la demande. | Oui, en cas de désinstallation. **Cette action n'est pas annulable** : l'Historique conserve uniquement la liste. |
+| **Nettoyer les fichiers** | Supprime les fichiers temporaires, les anciens rapports d'erreur et, sur demande, le contenu de la corbeille. | Oui. **La suppression est définitive.** Vos documents ne sont pas concernés. |
+| **Températures et capteurs** | Affiche la température du processeur, de la carte graphique et des disques, ainsi que la vitesse des ventilateurs. | Non. Si nécessaire, un bouton propose d'installer le pilote de lecture des capteurs. |
+| **Réparer Windows** | Répare les fichiers endommagés de Windows avec les outils officiels de Microsoft (DISM et SFC). Le bouton « Tout réparer » effectue les étapes dans le bon ordre. | Oui, uniquement pour rétablir les fichiers d'origine. Vos documents et vos programmes ne sont pas modifiés. |
+| **Programmes au démarrage** | Empêche les programmes non essentiels de se lancer à l'allumage, pour un démarrage plus rapide. | Oui, et c'est annulable. Aucun programme n'est désinstallé. |
+| **Alléger Windows** | Retire les publicités et les applications superflues, et optimise les réglages de Windows selon un profil au choix. | Oui, et c'est annulable. |
+| **Historique** | Liste tous les changements effectués par l'application, avec la possibilité de les annuler un par un ou tous à la fois. | Il permet de revenir à l'état d'origine. |
 
 ## Les 4 profils d'optimisation
 
-Tu choisis un profil, l'appli coche les réglages correspondants et t'explique chacun d'eux. Tu peux ensuite décocher ce que tu veux garder.
+Le profil sélectionné coche les réglages correspondants, tous expliqués. Vous pouvez ensuite décocher les éléments à conserver.
 
-| Profil | Pour qui | Ce que tu remarqueras |
+| Profil | Public | Résultat |
 | --- | --- | --- |
-| **Minimum** | Tout le monde, surtout un PC neuf. | Moins de pubs et un menu Démarrer propre. Rien d'utile ne disparaît. |
-| **Recommandé** | Toute personne qui travaille ou joue sur son PC. | Un PC plus rapide, plus fiable et plus calme. C'est le bon choix si tu hésites. |
-| **Agressif** | Joueurs et PC modestes. | Une interface plus sobre et quelques applis secondaires en moins, pour plus de performances. |
-| **Total** | Poste dédié au calcul ou à la recherche. | Certaines fonctions disparaissent vraiment (localisation, chiffrement automatique…). Pour les connaisseurs. |
+| **Minimum** | Tous les utilisateurs, en particulier sur un PC neuf. | Moins de publicités et un menu Démarrer simplifié. Aucune fonction utile n'est retirée. |
+| **Recommandé** | Usage courant, professionnel ou jeu. | Un PC plus rapide et plus fiable. Choix conseillé en cas d'hésitation. |
+| **Agressif** | Joueurs et PC modestes. | Une interface plus sobre et quelques applications secondaires en moins, pour de meilleures performances. |
+| **Total** | Poste dédié au calcul ou à la recherche. | Certaines fonctions ne sont plus disponibles (localisation, chiffrement automatique…). Réservé aux utilisateurs avancés. |
 
-Chaque profil contient le précédent : Recommandé fait tout ce que fait Minimum, et ainsi de suite.
+Chaque profil inclut le précédent : Recommandé applique tous les réglages de Minimum, et ainsi de suite.
 
-## Tes garanties
+## Garanties
 
-- **Tout s'explique** : chaque réglage affiche « ce que ça fait » et « ce que ça change pour toi ».
-- **Tout s'annule** : chaque changement est noté dans l'Historique, même après un redémarrage.
-- **Un filet de sécurité** : un point de restauration Windows est créé avant chaque optimisation.
-- **Rien n'est supprimé en douce** : les programmes au démarrage sont désactivés, pas désinstallés, et les applis retirées peuvent être remises.
-- **L'essentiel est protégé** : antivirus, son, pilotes, clavier et souris ne peuvent pas être désactivés.
+- **Transparence** : la fonction et les conséquences de chaque réglage sont affichées.
+- **Réglages annulables** : chaque changement est enregistré dans l'Historique, conservé après un redémarrage.
+- **Point de restauration** : il est créé avant chaque optimisation et chaque désinstallation.
+- **Aucune suppression sans accord** : une désinstallation ou un nettoyage demande toujours une confirmation. Les programmes au démarrage sont désactivés, pas désinstallés, et les applications retirées peuvent être réinstallées.
+- **Éléments essentiels protégés** : antivirus, son, pilotes, clavier et souris ne peuvent pas être désactivés.
 
-Seules exceptions, sans danger : les réparations SFC/DISM (elles remettent les fichiers d'origine de Microsoft)
+Deux opérations sans danger ne sont pas annulables : les réparations SFC et DISM, qui rétablissent les fichiers d'origine de Microsoft,
 et le nettoyage des anciennes versions de fichiers de Windows.
 
 ## Télécharger et lancer
 
-1. Ouvre l'onglet **[Actions](https://github.com/Yokas-sys/depannage-pc/actions/workflows/build.yml)** du dépôt, puis la dernière exécution réussie de « Compilation Windows ».
-2. En bas de la page, télécharge **DepannagePC-win-x64** et décompresse-le.
-3. Lance **DepannagePC.exe**. Windows demande l'autorisation administrateur : c'est normal, l'appli en a besoin pour réparer et régler Windows.
-4. Commence par l'écran **Diagnostic**, puis suis ses conseils.
+1. Ouvrez l'onglet **[Actions](https://github.com/Yokas-sys/depannage-pc/actions/workflows/build.yml)** du dépôt, puis la dernière exécution réussie de « Compilation Windows ».
+2. En bas de la page, téléchargez **DepannagePC-win-x64** et décompressez le fichier.
+3. Lancez **DepannagePC.exe**. Windows demande l'autorisation administrateur, nécessaire pour réparer et régler le système.
+4. Cliquez sur **Commencer** et suivez les étapes.
 
-L'appli est portable : rien à installer, elle tient sur une clé USB. Comme elle n'est pas encore signée,
-Windows peut afficher « Windows a protégé votre ordinateur » : clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+L'application est portable : elle ne nécessite aucune installation et fonctionne depuis une clé USB. Elle n'est pas encore signée :
+Windows peut afficher « Windows a protégé votre ordinateur ». Dans ce cas, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
 ## Évolution du projet
 
-Toutes les versions et ce qu'elles ont apporté sont détaillées dans le **[journal des versions](CHANGELOG.md)**.
+Le contenu de chaque version est détaillé dans le **[journal des versions](CHANGELOG.md)**.
 
-À venir : pilotage des ventilateurs en arrière-plan, nettoyage des fichiers inutiles, réparations réseau, nettoyage du registre avec sauvegarde.
+À venir : mises à jour, réparations et réinstallation propre après le redémarrage, puis ventilateurs, réseau et registre.
 
 ---
 
@@ -68,8 +82,13 @@ Toutes les versions et ce qu'elles ont apporté sont détaillées dans le **[jou
 Application WPF .NET 10, exe unique autonome, droits administrateur (`app.manifest`).
 
 - **Historique** : `%ProgramData%\DepannagePC\historique.json`, dossier réservé aux administrateurs.
-  L'annulation n'exécute que des opérations connues de l'appli, vérifie qu'une valeur n'a pas changé depuis,
+  L'annulation n'exécute que des opérations connues de l'application, vérifie qu'une valeur n'a pas changé depuis,
   et supprime les clés qu'un réglage a créées. Les réglages utilisateur visent la session ouverte.
+- **Parcours** : `Services/Parcours.cs` décrit les étapes ; l'avancement est dans `parcours.json`, même dossier.
+  Conception : `docs/superpowers/specs/2026-12-22-parcours-design.md`.
+- **BCUninstaller** : version portable épinglée par empreinte SHA-256 dans `Services/BCUninstaller.cs`
+  ([projet](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller), licence Apache 2.0).
+- **Nettoyage** : `Services/FichiersProteges.cs` contrôle l'emplacement réel de chaque fichier avant de le supprimer.
 - **Capteurs** : [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), pilote
   [PawnIO](https://github.com/namazso/PawnIO) installé par winget ou par l'installeur officiel vérifié par empreinte.
 - **Catalogue d'optimisation** : `src/DepannagePC/Donnees/Debloat.json`, adapté de

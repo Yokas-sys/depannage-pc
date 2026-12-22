@@ -1,0 +1,53 @@
+<UserControl x:Class="DepannagePC.Pages.LogicielsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Logiciels installés"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="La liste signale les logiciels qui posent souvent problème. Pour les autres, vérifiez avec l'utilisateur lesquels lui sont utiles. La désinstallation s'effectue dans BCUninstaller, un outil gratuit et reconnu qui supprime aussi les fichiers résiduels."/>
+
+    <Border DockPanel.Dock="Top" x:Name="PanneauAntivirus" Background="{StaticResource FondSelection}" CornerRadius="6" Padding="14,10,14,4" Margin="0,0,0,12" Visibility="Collapsed">
+      <StackPanel>
+        <TextBlock x:Name="TexteAntivirus" TextWrapping="Wrap" Margin="0,0,0,8" Foreground="{StaticResource Texte}"/>
+        <WrapPanel>
+          <Button Content="Oui, le conserver" Background="#374151" Click="AntivirusPaye_Click"/>
+          <Button Content="Non, le retirer" Click="AntivirusNonPaye_Click"/>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <WrapPanel DockPanel.Dock="Top" x:Name="Boutons">
+      <Button Content="Désinstaller avec BCUninstaller" Click="Bcu_Click"
+              ToolTip="Crée un point de restauration, télécharge BCUninstaller (80 Mo, la première fois) et l'ouvre. Il n'est pas installé sur le PC et il est effacé à la fin du parcours."/>
+      <Button Content="Applications de Windows" Background="#4B5563" Click="Windows_Click" ToolTip="Ouvre la liste de Windows. Utile sans connexion Internet ou pour un seul logiciel."/>
+      <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click" ToolTip="Relit la liste et note dans l'Historique les logiciels qui ont disparu."/>
+    </WrapPanel>
+    <Button DockPanel.Dock="Bottom" x:Name="BoutonAnnuler" Content="Annuler le téléchargement" Background="#B91C1C" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" Click="Annuler_Click"/>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{StaticResource Texte}"/>
+
+    <DataGrid x:Name="Grille" IsReadOnly="True">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="Logiciel" Width="*" SortMemberPath="Nom">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <StackPanel Margin="2,5">
+                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Raison}" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers><DataTrigger Binding="{Binding Raison}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Conseil" Binding="{Binding AvisTexte}" SortMemberPath="Avis" Width="160"/>
+        <DataGridTextColumn Header="Éditeur" Binding="{Binding Editeur}" Width="170"/>
+        <DataGridTextColumn Header="Taille" Binding="{Binding TailleTexte}" SortMemberPath="TailleMo" Width="75"/>
+        <DataGridTextColumn Header="Installé le" Binding="{Binding DateTexte}" SortMemberPath="InstalleLe" Width="90"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

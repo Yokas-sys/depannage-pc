@@ -60,22 +60,27 @@ public partial class RepairPage : UserControl
         _longueur = 0;
         _debutDerniereLigne = -1;
 
+        var echecs = new List<string>();
         try
         {
             for (var i = 0; i < etapes.Length; i++)
             {
                 var etape = etapes[i];
                 Statut.Text = $"Étape {i + 1}/{etapes.Length} : {etape.Titre} en cours..." +
-                              (etape.Interruptible ? "" : " Cette étape répare Windows : elle ne peut pas être interrompue, laisse le PC allumé.");
+                              (etape.Interruptible ? "" : " Cette étape répare Windows : elle ne peut pas être interrompue. Laissez le PC allumé.");
                 BoutonAnnuler.IsEnabled = etape.Interruptible;
                 Ajouter($"===== {etape.Titre} =====");
                 var code = await ExecuteurCommande.ExecuterAsync(etape.Fichier, etape.Arguments, etape.Encodage,
                     ligne => Dispatcher.BeginInvoke(() => Ajouter(ligne)), _annulation.Token);
                 Ajouter($"----- Terminé (code {code}) -----");
                 Ajouter("");
+                // DISM renvoie 0 (réussi) ou 3010 (redémarrage nécessaire). SFC ne documente pas ses codes : son texte fait foi.
+                if (etape.Fichier == Dism && code is not (0 or 3010)) echecs.Add($"{etape.Titre} (code {code})");
                 if (_annulation.IsCancellationRequested) { Statut.Text = "Annulé."; return; }
             }
-            Statut.Text = "Terminé. Lis le résultat ci-dessous ; redémarre le PC si des réparations ont été faites.";
+            Statut.Text = echecs.Count > 0
+                ? $"Terminé, mais une étape a échoué : {string.Join(", ", echecs)}. Vérifiez la connexion Internet, redémarrez le PC, puis relancez « Tout réparer »."
+                : "Terminé. Consultez le résultat ci-dessous et redémarrez le PC si des réparations ont été effectuées.";
         }
         catch (Exception ex)
         {

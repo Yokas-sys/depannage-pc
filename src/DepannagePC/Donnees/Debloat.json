@@ -5,38 +5,38 @@
    "Id": "Minimum",
    "Nom": "Minimum",
    "PourQui": "Tout le monde, et surtout un PC neuf ou fraîchement réinstallé.",
-   "CeQueCaFait": "Enlève le surplus livré avec Windows : jeux et applis promotionnelles, applis Bing, vieilles applis Microsoft, publicités et collecte de données.",
-   "CeQueTuRemarqueras": "Un menu Démarrer propre et moins de pubs. Aucune fonction utile ne disparaît."
+   "CeQueCaFait": "Retire les éléments superflus fournis avec Windows : jeux et applications promotionnelles, applications Bing, anciennes applications Microsoft, publicités et collecte de données.",
+   "CeQueTuRemarqueras": "Un menu Démarrer propre et moins de publicités. Aucune fonction utile ne disparaît."
   },
   {
    "Id": "Recommande",
    "Nom": "Recommandé",
-   "PourQui": "Toute personne qui travaille ou joue sur son PC et veut qu'il soit agréable et fiable sans s'en occuper.",
-   "CeQueCaFait": "Minimum + coupe l'IA intrusive (Copilot, Recall), la recherche Bing, les widgets, Edge en arrière-plan et les redémarrages surprise. Active le vrai arrêt du PC et accélère le démarrage.",
-   "CeQueTuRemarqueras": "Un PC plus rapide et plus calme. Edge et Windows peuvent afficher « géré par votre organisation » : c'est normal."
+   "PourQui": "Toute personne qui travaille ou joue sur son PC et souhaite un PC agréable et fiable au quotidien.",
+   "CeQueCaFait": "Profil Minimum, puis désactivation de Copilot, de Recall, de la recherche Bing, des widgets, d'Edge en arrière-plan et des redémarrages automatiques. Active l'arrêt complet du PC et accélère le démarrage.",
+   "CeQueTuRemarqueras": "Un PC plus rapide et plus calme. Edge et Windows peuvent afficher « géré par votre organisation » : ce message est normal."
   },
   {
    "Id": "Agressif",
    "Nom": "Agressif",
-   "PourQui": "Joueurs et PC modestes qui veulent chaque goutte de performance.",
-   "CeQueCaFait": "Recommandé + coupe transparence, animations, Xbox Game Bar et enregistrement de jeu, l'IA des applis, et propose de retirer les applis grand public (streaming, réseaux sociaux, météo, cartes...). L'appli Xbox et le Game Pass restent.",
-   "CeQueTuRemarqueras": "Une interface plus sèche et quelques applis secondaires en moins. Tout l'essentiel reste."
+   "PourQui": "Joueurs et PC modestes, pour des performances maximales.",
+   "CeQueCaFait": "Profil Recommandé, puis désactivation de la transparence, des animations, de la Xbox Game Bar, de l'enregistrement de jeu et de l'IA des applications. Propose de retirer les applications grand public (streaming, réseaux sociaux, météo, cartes...). L'application Xbox et le Game Pass sont conservés.",
+   "CeQueTuRemarqueras": "Une interface plus sobre et quelques applications secondaires en moins. Les fonctions essentielles sont conservées."
   },
   {
    "Id": "Total",
    "Nom": "Total",
-   "PourQui": "Poste dédié au calcul ou à la recherche, qui doit avoir le moins de parasites possible.",
-   "CeQueCaFait": "Agressif + coupe la localisation, « Localiser mon appareil », le chiffrement automatique, les pilotes via Windows Update, les logiciels constructeurs automatiques et les rapports de plantage, et retire Xbox, Outlook, Lien avec Windows et les petits outils (pense-bêtes, alarmes, OneNote, Teams).",
-   "CeQueTuRemarqueras": "Certaines fonctions disparaissent vraiment. À réserver aux connaisseurs qui savent mettre à jour leurs pilotes."
+   "PourQui": "Poste dédié au calcul ou à la recherche, avec le minimum de programmes en arrière-plan.",
+   "CeQueCaFait": "Profil Agressif, puis désactivation de la localisation, de « Localiser mon appareil », du chiffrement automatique, des pilotes via Windows Update, des logiciels constructeurs automatiques et des rapports de plantage. Retire Xbox, Outlook, Lien avec Windows et des outils courants (pense-bêtes, alarmes, OneNote, Teams).",
+   "CeQueTuRemarqueras": "Certaines fonctions ne sont plus disponibles. Réservé aux utilisateurs avancés, capables de mettre à jour leurs pilotes."
   }
  ],
  "Reglages": [
   {
    "Id": "Disable_Windows_Suggestions",
    "Categorie": "Publicité",
-   "Nom": "Couper les suggestions et publicités de Windows",
-   "CeQueCaFait": "Empêche Windows d'installer des applis promotionnelles en douce et retire les « conseils » publicitaires du menu Démarrer, des Paramètres et des notifications.",
-   "CeQueCaChange": "Rien ne disparaît de tes applis. Tu verras simplement moins de pubs et de suggestions.",
+   "Nom": "Désactiver les suggestions et publicités de Windows",
+   "CeQueCaFait": "Empêche Windows d'installer des applications promotionnelles sans accord et retire les « conseils » publicitaires du menu Démarrer, des Paramètres et des notifications.",
+   "CeQueCaChange": "Aucune application n'est supprimée. Les publicités et les suggestions sont moins nombreuses.",
    "Risque": "Faible",
    "Profil": "Minimum",
    "Operations": [
@@ -238,7 +238,7 @@
    "Id": "Disable_Lockscreen_Tips",
    "Categorie": "Publicité",
    "Nom": "Retirer les astuces de l'écran de verrouillage",
-   "CeQueCaFait": "Garde ton image de fond mais retire les textes et liens promotionnels posés dessus.",
+   "CeQueCaFait": "Conserve l'image de fond et retire les textes et liens promotionnels affichés dessus.",
    "CeQueCaChange": "Aucun changement visible à part l'absence de ces textes.",
    "Risque": "Faible",
    "Profil": "Minimum",
@@ -264,9 +264,9 @@
   {
    "Id": "Disable_Settings_365_Ads",
    "Categorie": "Publicité",
-   "Nom": "Retirer les pubs Microsoft 365 des Paramètres",
-   "CeQueCaFait": "Masque les encarts qui poussent à s'abonner à Microsoft 365 sur la page d'accueil des Paramètres.",
-   "CeQueCaChange": "Aucun, si ce n'est moins de pub.",
+   "Nom": "Retirer les publicités Microsoft 365 des Paramètres",
+   "CeQueCaFait": "Masque les encarts qui incitent à s'abonner à Microsoft 365 sur la page d'accueil des Paramètres.",
+   "CeQueCaChange": "Aucune, hormis des publicités en moins.",
    "Risque": "Faible",
    "Profil": "Minimum",
    "Operations": [
@@ -284,8 +284,8 @@
    "Id": "Disable_Telemetry",
    "Categorie": "Confidentialité",
    "Nom": "Réduire la télémétrie et la publicité ciblée",
-   "CeQueCaFait": "Envoie à Microsoft le minimum de données de diagnostic, coupe l'identifiant publicitaire, l'historique d'activité, et l'envoi des données de diagnostic en arrière-plan.",
-   "CeQueCaChange": "Rien ne change dans ton usage. Windows peut afficher « Certains paramètres sont gérés par votre organisation » sur la page Confidentialité : c'est la trace de ce réglage, pas un piratage.",
+   "CeQueCaFait": "Envoie à Microsoft le minimum de données de diagnostic, désactive l'identifiant publicitaire, l'historique d'activité, et l'envoi des données de diagnostic en arrière-plan.",
+   "CeQueCaChange": "L'utilisation du PC ne change pas. Windows peut afficher « Certains paramètres sont gérés par votre organisation » sur la page Confidentialité : ce message provient de ce réglage et ne signale pas un piratage.",
    "Risque": "Faible",
    "Profil": "Minimum",
    "Operations": [
@@ -450,7 +450,7 @@
    "Categorie": "IA",
    "Nom": "Désactiver Copilot",
    "CeQueCaFait": "Retire l'assistant Copilot de la barre des tâches et de Windows.",
-   "CeQueCaChange": "Le bouton Copilot disparaît. Tu peux toujours utiliser Copilot sur le web si tu en as besoin.",
+   "CeQueCaChange": "Le bouton Copilot disparaît. Copilot reste accessible sur le web.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -516,7 +516,7 @@
    "Id": "Disable_AI_Recall",
    "Categorie": "IA",
    "Nom": "Désactiver Recall",
-   "CeQueCaFait": "Empêche Windows de prendre des captures d'écran régulières de ton activité pour les retrouver plus tard.",
+   "CeQueCaFait": "Empêche Windows de prendre des captures d'écran régulières de l'activité pour la consulter plus tard.",
    "CeQueCaChange": "Recall et « Cliquer pour faire » ne sont plus disponibles. Gain en confidentialité et en espace disque.",
    "Risque": "Faible",
    "Profil": "Recommande",
@@ -583,7 +583,7 @@
    "Id": "Disable_AI_Service_Auto_Start",
    "Categorie": "IA",
    "Nom": "Ne plus lancer le service IA au démarrage",
-   "CeQueCaFait": "Le service IA de Windows ne démarre que si une appli en a besoin.",
+   "CeQueCaFait": "Le service IA de Windows ne démarre que si une application en a besoin.",
    "CeQueCaChange": "Un service de moins au démarrage. Les fonctions IA restent possibles à la demande.",
    "Risque": "Faible",
    "Profil": "Recommande",
@@ -604,7 +604,7 @@
    "Categorie": "Recherche",
    "Nom": "Recherche locale uniquement (sans Bing)",
    "CeQueCaFait": "La recherche du menu Démarrer ne cherche plus sur Internet, seulement sur le PC.",
-   "CeQueCaChange": "Plus de résultats web dans le menu Démarrer : la recherche est plus rapide et plus privée. Pour chercher sur le web, utilise ton navigateur.",
+   "CeQueCaChange": "Plus de résultats web dans le menu Démarrer : la recherche est plus rapide et plus privée. Les recherches sur le web se font dans le navigateur.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -658,7 +658,7 @@
    "Categorie": "Performance",
    "Nom": "Lancer les programmes de démarrage sans attendre",
    "CeQueCaFait": "Windows attend normalement quelques secondes après l'ouverture de session avant de lancer les programmes de démarrage.",
-   "CeQueCaChange": "Tes programmes habituels apparaissent plus vite après l'allumage.",
+   "CeQueCaChange": "Les programmes habituels apparaissent plus vite après l'allumage.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -684,8 +684,8 @@
    "Id": "Enable_End_Task",
    "Categorie": "Confort",
    "Nom": "Ajouter « Fin de tâche » au clic droit de la barre des tâches",
-   "CeQueCaFait": "Ajoute une option pour fermer de force une appli bloquée, sans ouvrir le Gestionnaire des tâches.",
-   "CeQueCaChange": "Une ligne de plus dans le menu du clic droit sur une appli de la barre des tâches.",
+   "CeQueCaFait": "Ajoute une option pour fermer de force une application bloquée, sans ouvrir le Gestionnaire des tâches.",
+   "CeQueCaChange": "Une option supplémentaire dans le menu du clic droit sur une application de la barre des tâches.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -704,7 +704,7 @@
    "Categorie": "Sécurité",
    "Nom": "Afficher les extensions des fichiers",
    "CeQueCaFait": "Affiche la fin du nom des fichiers (.pdf, .exe, .docx...).",
-   "CeQueCaChange": "Les noms de fichiers sont un peu plus longs. Tu repères facilement un faux fichier comme « facture.pdf.exe ».",
+   "CeQueCaChange": "Les noms de fichiers sont un peu plus longs. Un fichier trompeur devient facile à repérer, par exemple « facture.pdf.exe ».",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -721,9 +721,9 @@
   {
    "Id": "Disable_Edge_Ads_And_Suggestions",
    "Categorie": "Navigateurs",
-   "Nom": "Retirer pubs, actualités et achats d'Edge",
-   "CeQueCaFait": "Coupe le fil d'actualités, l'assistant d'achat, Microsoft Rewards et les suggestions dans Edge.",
-   "CeQueCaChange": "Edge affiche « Votre navigateur est géré par votre organisation » : c'est normal, c'est ainsi que ce réglage fonctionne.",
+   "Nom": "Retirer les publicités, actualités et achats d'Edge",
+   "CeQueCaFait": "Désactive le fil d'actualités, l'assistant d'achat, Microsoft Rewards et les suggestions dans Edge.",
+   "CeQueCaChange": "Edge affiche « Votre navigateur est géré par votre organisation » : ce message est normal et provient de ce réglage.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -844,8 +844,8 @@
   {
    "Id": "Disable_Edge_Startup",
    "Categorie": "Navigateurs",
-   "Nom": "Empêcher Edge de tourner en arrière-plan",
-   "CeQueCaFait": "Edge ne se précharge plus à l'ouverture de session et se ferme vraiment quand tu le fermes.",
+   "Nom": "Empêcher Edge de fonctionner en arrière-plan",
+   "CeQueCaFait": "Edge ne se précharge plus à l'ouverture de session et se ferme complètement.",
    "CeQueCaChange": "Moins de mémoire utilisée. Edge met une seconde de plus à s'ouvrir. Même message « géré par votre organisation » dans Edge.",
    "Risque": "Faible",
    "Profil": "Recommande",
@@ -891,8 +891,8 @@
    "Id": "Disable_Fast_Startup",
    "Categorie": "Système",
    "Nom": "Désactiver le démarrage rapide",
-   "CeQueCaFait": "Chaque extinction devient un vrai arrêt complet au lieu d'une demi-veille.",
-   "CeQueCaChange": "Règle beaucoup de bugs de pilotes et de mises à jour bloquées. L'allumage prend quelques secondes de plus.",
+   "CeQueCaFait": "Chaque extinction devient un arrêt complet au lieu d'une mise en veille partielle.",
+   "CeQueCaChange": "Corrige de nombreux dysfonctionnements de pilotes et de mises à jour bloquées. L'allumage prend quelques secondes de plus.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -910,8 +910,8 @@
    "Id": "Disable_Delivery_Optimization",
    "Categorie": "Windows Update",
    "Nom": "Ne pas partager les mises à jour avec d'autres PC",
-   "CeQueCaFait": "Ton PC n'envoie plus de morceaux de mises à jour aux autres ordinateurs via Internet.",
-   "CeQueCaChange": "Économise ta connexion. Les mises à jour arrivent toujours.",
+   "CeQueCaFait": "Le PC n'envoie plus de parties de mises à jour aux autres ordinateurs via Internet.",
+   "CeQueCaChange": "Réduit l'utilisation de la connexion. Les mises à jour sont toujours reçues.",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -928,9 +928,9 @@
   {
    "Id": "Prevent_Auto_Reboot",
    "Categorie": "Windows Update",
-   "Nom": "Pas de redémarrage automatique pendant que tu travailles",
-   "CeQueCaFait": "Windows télécharge et installe les mises à jour, mais attend que tu redémarres toi-même.",
-   "CeQueCaChange": "Plus de redémarrage surprise. Pense à redémarrer quand Windows le demande. La page Windows Update affiche « géré par votre organisation ».",
+   "Nom": "Pas de redémarrage automatique pendant l'utilisation",
+   "CeQueCaFait": "Windows télécharge et installe les mises à jour, mais attend un redémarrage manuel.",
+   "CeQueCaChange": "Plus de redémarrage inattendu. Redémarrez le PC lorsque Windows le demande. La page Windows Update affiche « géré par votre organisation ».",
    "Risque": "Faible",
    "Profil": "Recommande",
    "Operations": [
@@ -1264,8 +1264,8 @@
    "Id": "Disable_DVR",
    "Categorie": "Jeux",
    "Nom": "Désactiver l'enregistrement de jeu en arrière-plan",
-   "CeQueCaFait": "Coupe l'enregistrement automatique des dernières minutes de jeu.",
-   "CeQueCaChange": "Un peu plus de performances en jeu. Tu ne peux plus enregistrer tes parties avec l'outil de Windows.",
+   "CeQueCaFait": "Désactive l'enregistrement automatique des dernières minutes de jeu.",
+   "CeQueCaChange": "Un peu plus de performances en jeu. L'enregistrement des parties avec l'outil de Windows n'est plus disponible.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1299,8 +1299,8 @@
    "Id": "Disable_Sticky_Keys_Shortcut",
    "Categorie": "Confort",
    "Nom": "Désactiver le raccourci des touches rémanentes",
-   "CeQueCaFait": "Supprime la fenêtre qui surgit après 5 appuis sur Maj.",
-   "CeQueCaChange": "Plus de fenêtre surprise en jeu. La fonction reste activable dans les paramètres d'accessibilité.",
+   "CeQueCaFait": "Supprime la fenêtre qui s'affiche après 5 appuis sur Maj.",
+   "CeQueCaChange": "Plus de fenêtre inattendue en jeu. La fonction reste activable dans les paramètres d'accessibilité.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1317,9 +1317,9 @@
   {
    "Id": "Disable_Modern_Standby_Networking",
    "Categorie": "Système",
-   "Nom": "Couper le réseau pendant la veille",
+   "Nom": "Désactiver le réseau pendant la veille",
    "CeQueCaFait": "Le PC ne reste plus connecté à Internet pendant la veille moderne.",
-   "CeQueCaChange": "Économise la batterie des portables. Mails et notifications n'arrivent qu'au réveil.",
+   "CeQueCaChange": "Économise la batterie des portables. Les e-mails et les notifications n'arrivent qu'à la sortie de veille.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1346,7 +1346,7 @@
    "Categorie": "Apparence",
    "Nom": "Désactiver la transparence",
    "CeQueCaFait": "Remplace les effets de flou et de transparence par des couleurs pleines.",
-   "CeQueCaChange": "Interface un peu plus fluide sur les PC modestes, look plus plat.",
+   "CeQueCaChange": "Interface un peu plus fluide sur les PC modestes, apparence plus sobre.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1364,7 +1364,7 @@
    "Id": "Disable_Game_Bar_Integration",
    "Categorie": "Jeux",
    "Nom": "Désactiver la Xbox Game Bar",
-   "CeQueCaFait": "Coupe la Game Bar (Win+G) et ses fenêtres surgissantes.",
+   "CeQueCaFait": "Désactive la Game Bar (Win+G) et ses notifications.",
    "CeQueCaChange": "Plus de superposition Xbox en jeu ni de capture avec Win+G.",
    "Risque": "Moyen",
    "Profil": "Agressif",
@@ -1447,8 +1447,8 @@
    "Id": "Disable_Animations",
    "Categorie": "Apparence",
    "Nom": "Désactiver les animations",
-   "CeQueCaFait": "Coupe les animations des menus, des listes et des info-bulles.",
-   "CeQueCaChange": "Interface plus vive mais plus sèche. Tes autres préférences visuelles ne bougent pas. Pris en compte à la prochaine ouverture de session.",
+   "CeQueCaFait": "Désactive les animations des menus, des listes et des info-bulles.",
+   "CeQueCaChange": "Interface plus réactive, sans effets de transition. Les autres préférences visuelles ne changent pas. Pris en compte à la prochaine ouverture de session.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1467,8 +1467,8 @@
    "Id": "Disable_Enhance_Pointer_Precision",
    "Categorie": "Confort",
    "Nom": "Désactiver l'accélération de la souris",
-   "CeQueCaFait": "La souris se déplace exactement selon ton geste, quelle que soit la vitesse.",
-   "CeQueCaChange": "Apprécié en jeu ; il faut parfois augmenter la vitesse du pointeur. Pris en compte à la prochaine ouverture de session.",
+   "CeQueCaFait": "La souris se déplace exactement selon le geste, quelle que soit la vitesse.",
+   "CeQueCaChange": "Utile en jeu. Il peut être nécessaire d'augmenter la vitesse du pointeur. Pris en compte à la prochaine ouverture de session.",
    "Risque": "Faible",
    "Profil": "Agressif",
    "Operations": [
@@ -1501,9 +1501,9 @@
   {
    "Id": "Disable_Device_Auto_App_Download",
    "Categorie": "Windows Update",
-   "Nom": "Bloquer l'installation auto des logiciels constructeurs",
-   "CeQueCaFait": "Empêche Windows d'installer seul les logiciels fournis par les fabricants (Armoury Crate, Lenovo Vantage, logiciels de souris...).",
-   "CeQueCaChange": "Certains périphériques (imprimantes, souris, casques) peuvent ne plus s'installer complètement : leur logiciel devra être installé à la main depuis le site du fabricant.",
+   "Nom": "Bloquer l'installation automatique des logiciels constructeurs",
+   "CeQueCaFait": "Empêche Windows d'installer automatiquement les logiciels fournis par les fabricants (Armoury Crate, Lenovo Vantage, logiciels de souris...).",
+   "CeQueCaChange": "Certains périphériques (imprimantes, souris, casques) peuvent ne plus s'installer complètement : leur logiciel devra être installé manuellement depuis le site du fabricant.",
    "Risque": "Moyen",
    "Profil": "Total",
    "Operations": [
@@ -1537,7 +1537,7 @@
    "Id": "Disable_Location_Services",
    "Categorie": "Confidentialité",
    "Nom": "Désactiver la localisation",
-   "CeQueCaFait": "Coupe la localisation pour Windows et toutes les applis.",
+   "CeQueCaFait": "Désactive la localisation pour Windows et toutes les applications.",
    "CeQueCaChange": "La météo locale, les cartes, « Localiser mon appareil », le fuseau horaire automatique et l'horaire automatique de l'éclairage nocturne ne fonctionnent plus.",
    "Risque": "Moyen",
    "Profil": "Total",
@@ -1556,8 +1556,8 @@
    "Id": "Disable_Find_My_Device",
    "Categorie": "Confidentialité",
    "Nom": "Désactiver « Localiser mon appareil »",
-   "CeQueCaFait": "Le PC n'envoie plus sa position à ton compte Microsoft.",
-   "CeQueCaChange": "Tu ne pourras plus retrouver le PC en cas de perte ou de vol.",
+   "CeQueCaFait": "Le PC n'envoie plus sa position au compte Microsoft.",
+   "CeQueCaChange": "Il ne sera plus possible de localiser le PC en cas de perte ou de vol.",
    "Risque": "Moyen",
    "Profil": "Total",
    "Operations": [
@@ -1575,8 +1575,8 @@
    "Id": "Disable_Bitlocker_Auto_Encryption",
    "Categorie": "Système",
    "Nom": "Empêcher le chiffrement automatique BitLocker",
-   "CeQueCaFait": "Windows ne chiffre plus le disque tout seul lors d'une réinstallation.",
-   "CeQueCaChange": "Ne déchiffre pas un disque déjà chiffré. Sans chiffrement, un voleur peut lire le disque.",
+   "CeQueCaFait": "Windows ne chiffre plus automatiquement le disque lors d'une réinstallation.",
+   "CeQueCaChange": "Ne déchiffre pas un disque déjà chiffré. Sans chiffrement, le contenu du disque est lisible en cas de vol.",
    "Risque": "Moyen",
    "Profil": "Total",
    "Operations": [
@@ -1595,7 +1595,7 @@
    "Categorie": "Windows Update",
    "Nom": "Bloquer les pilotes via Windows Update",
    "CeQueCaFait": "Windows Update n'installe plus de pilotes.",
-   "CeQueCaChange": "Utile seulement si un pilote récent pose problème. Sinon tu devras mettre à jour tes pilotes toi-même.",
+   "CeQueCaChange": "Utile seulement si un pilote récent pose problème. Les pilotes devront ensuite être mis à jour manuellement.",
    "Risque": "Élevé",
    "Profil": "Total",
    "Operations": [
@@ -1621,8 +1621,8 @@
    "Id": "Disable_Error_Reporting",
    "Categorie": "Confidentialité",
    "Nom": "Désactiver les rapports de plantage",
-   "CeQueCaFait": "Coupe le service qui enregistre et envoie les rapports quand une appli plante.",
-   "CeQueCaChange": "Microsoft ne reçoit plus tes plantages, et il devient plus difficile d'en trouver la cause en cas de souci.",
+   "CeQueCaFait": "Désactive le service qui enregistre et envoie les rapports quand une application plante.",
+   "CeQueCaChange": "Microsoft ne reçoit plus les rapports, et la cause d'un plantage devient plus difficile à identifier.",
    "Risque": "Moyen",
    "Profil": "Total",
    "Operations": [
@@ -1688,7 +1688,7 @@
    "Categorie": "Personnalisation",
    "Nom": "Aligner la barre des tâches à gauche",
    "CeQueCaFait": "Place le bouton Démarrer et les icônes à gauche, comme avant.",
-   "CeQueCaChange": "Seulement l'apparence change.",
+   "CeQueCaChange": "Seule l'apparence change.",
    "Risque": "Faible",
    "Profil": "",
    "Operations": [
@@ -1707,7 +1707,7 @@
    "Categorie": "Personnalisation",
    "Nom": "Retirer l'icône Conversation",
    "CeQueCaFait": "Retire le raccourci Teams Conversation de la barre des tâches.",
-   "CeQueCaChange": "Seulement l'apparence change.",
+   "CeQueCaChange": "Seule l'apparence change.",
    "Risque": "Faible",
    "Profil": "",
    "Operations": [
@@ -1733,8 +1733,8 @@
    "Id": "Hide_Taskview_Taskbar",
    "Categorie": "Personnalisation",
    "Nom": "Retirer le bouton Vue des tâches",
-   "CeQueCaFait": "Retire le bouton des bureaux virtuels. Win+Tab marche toujours.",
-   "CeQueCaChange": "Seulement l'apparence change.",
+   "CeQueCaFait": "Retire le bouton des bureaux virtuels. Win+Tab fonctionne toujours.",
+   "CeQueCaChange": "Seule l'apparence change.",
    "Risque": "Faible",
    "Profil": "",
    "Operations": [
@@ -1751,9 +1751,9 @@
   {
    "Id": "Disable_Online_Speech",
    "Categorie": "Confidentialité",
-   "Nom": "Couper la reconnaissance vocale en ligne",
-   "CeQueCaFait": "N'envoie plus ta voix aux serveurs de Microsoft.",
-   "CeQueCaChange": "La dictée (Win+H) et l'accès vocal ne fonctionnent plus. À ne cocher que si tu ne parles jamais à ton PC.",
+   "Nom": "Désactiver la reconnaissance vocale en ligne",
+   "CeQueCaFait": "N'envoie plus la voix aux serveurs de Microsoft.",
+   "CeQueCaChange": "La dictée (Win+H) et l'accès vocal ne fonctionnent plus. À cocher uniquement si ces fonctions ne sont pas utilisées.",
    "Risque": "Moyen",
    "Profil": "",
    "Operations": [
@@ -1779,7 +1779,7 @@
    "Id": "Disable_Start_Tracking",
    "Categorie": "Confidentialité",
    "Nom": "Ne plus mémoriser les programmes lancés",
-   "CeQueCaFait": "Windows arrête de noter les programmes que tu ouvres.",
+   "CeQueCaFait": "Windows n'enregistre plus les programmes ouverts.",
    "CeQueCaChange": "La liste « Les plus utilisées » du menu Démarrer et l'historique de Win+R se vident.",
    "Risque": "Faible",
    "Profil": "",
@@ -1800,722 +1800,722 @@
    "Id": "king.com.CandyCrushSaga",
    "Nom": "Candy Crush Saga",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "king.com.CandyCrushSodaSaga",
    "Nom": "Candy Crush Soda Saga",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "king.com.BubbleWitch3Saga",
    "Nom": "Bubble Witch 3",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "Asphalt8Airborne",
    "Nom": "Asphalt 8",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "CaesarsSlotsFreeCasino",
    "Nom": "Caesars Slots",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "COOKINGFEVER",
    "Nom": "Cooking Fever",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "DisneyMagicKingdoms",
    "Nom": "Disney Magic Kingdoms",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "FarmVille2CountryEscape",
    "Nom": "FarmVille 2",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "HiddenCity",
    "Nom": "Hidden City",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "MarchofEmpires",
    "Nom": "March of Empires",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "flaregamesGmbH.RoyalRevolt",
    "Nom": "Royal Revolt",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "NYTCrossword",
    "Nom": "NYT Crossword",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "ACGMediaPlayer",
    "Nom": "ACG Media Player",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "ActiproSoftwareLLC",
    "Nom": "Actipro",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "CyberLinkMediaSuiteEssentials",
    "Nom": "CyberLink Media Suite",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "PhototasticCollage",
    "Nom": "Phototastic Collage",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "PicsArt-PhotoStudio",
    "Nom": "PicsArt",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "PolarrPhotoEditorAcademicEdition",
    "Nom": "Polarr",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "Sidia.LiveWallpaper",
    "Nom": "Live Wallpaper",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "WinZipUniversal",
    "Nom": "WinZip Universal",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "OneCalendar",
    "Nom": "One Calendar",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "Flipboard",
    "Nom": "Flipboard",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "AutodeskSketchBook",
    "Nom": "SketchBook",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "DrawboardPDF",
    "Nom": "Drawboard PDF",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "AdobeSystemsIncorporated.AdobePhotoshopExpress",
    "Nom": "Photoshop Express",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "Amazon.com.Amazon",
    "Nom": "Amazon",
    "Profil": "Minimum",
-   "CeQueCest": "Jeu ou appli promotionnelle installée d'office par Windows ou le fabricant.",
-   "SiTuLaRetires": "Libère de la place et des mises à jour inutiles. Si tu y jouais, ta progression en ligne reste sur ton compte et tu peux la réinstaller depuis le Store."
+   "CeQueCest": "Jeu ou application promotionnelle installée automatiquement par Windows ou le fabricant.",
+   "SiTuLaRetires": "Libère de l'espace et évite des mises à jour inutiles. La progression enregistrée en ligne est conservée. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.BingFinance",
    "Nom": "Finance (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.BingFoodAndDrink",
    "Nom": "Cuisine (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.BingHealthAndFitness",
    "Nom": "Santé (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.BingNews",
    "Nom": "Actualités (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.BingSports",
    "Nom": "Sports (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.BingTravel",
    "Nom": "Voyages (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.BingTranslator",
    "Nom": "Traducteur (Bing)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
-   "SiTuLaRetires": "Les mêmes infos restent accessibles dans ton navigateur."
+   "CeQueCest": "Application d'informations Bing (actualités, finance, sport...), qui affiche le même contenu que le web.",
+   "SiTuLaRetires": "Les mêmes informations restent accessibles dans le navigateur."
   },
   {
    "Id": "Microsoft.3DBuilder",
    "Nom": "3D Builder",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Microsoft3DViewer",
    "Nom": "Visionneuse 3D",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Print3D",
    "Nom": "Print 3D",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MixedReality.Portal",
    "Nom": "Portail de réalité mixte",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Office.Sway",
    "Nom": "Sway",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.OneConnect",
    "Nom": "Forfaits mobiles",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Messaging",
    "Nom": "Messages",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MicrosoftPowerBIForWindows",
    "Nom": "Power BI",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Getstarted",
    "Nom": "Astuces / Prise en main",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.WindowsFeedbackHub",
    "Nom": "Hub de commentaires",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.SkypeApp",
    "Nom": "Skype (abandonné)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.XboxApp",
-   "Nom": "Xbox (ancienne appli)",
+   "Nom": "Xbox (ancienne application)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Windows.DevHome",
    "Nom": "Dev Home",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.549981C3F5F10",
    "Nom": "Cortana (abandonnée)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "MicrosoftTeams",
    "Nom": "Teams personnel (ancien)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.PCManager",
    "Nom": "PC Manager",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MicrosoftPCManager",
    "Nom": "PC Manager",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Windows.AIHub",
    "Nom": "AI Hub",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.NetworkSpeedTest",
    "Nom": "Test de débit",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MicrosoftOfficeHub",
    "Nom": "Microsoft 365 (raccourci Office)",
    "Profil": "Minimum",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Clipchamp.Clipchamp",
    "Nom": "Clipchamp (montage vidéo)",
    "Profil": "Recommande",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MicrosoftSolitaireCollection",
-   "Nom": "Solitaire Collection (avec pubs)",
+   "Nom": "Solitaire Collection (avec publicités)",
    "Profil": "Recommande",
-   "CeQueCest": "Appli Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
-   "SiTuLaRetires": "Aucun manque pour la plupart des gens. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft peu utilisée, abandonnée ou purement promotionnelle.",
+   "SiTuLaRetires": "Aucune gêne pour la plupart des utilisateurs. Réinstallable depuis le Store."
   },
   {
    "Id": "4DF9E0F8.Netflix",
    "Nom": "Netflix",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "SpotifyAB.SpotifyMusic",
    "Nom": "Spotify",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "BytedancePte.Ltd.TikTok",
    "Nom": "TikTok",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "Facebook.Instagram",
    "Nom": "Instagram",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "FACEBOOK.FACEBOOK",
    "Nom": "Facebook",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "AmazonVideo.PrimeVideo",
    "Nom": "Prime Video",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "Disney.37853FC22B2CE",
    "Nom": "Disney+",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "LinkedInforWindows",
    "Nom": "LinkedIn",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "Duolingo-LearnLanguagesforFree",
    "Nom": "Duolingo",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "HULULLC.HULUPLUS",
    "Nom": "Hulu",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "iHeartRadio",
    "Nom": "iHeartRadio",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "PandoraMediaInc",
    "Nom": "Pandora",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "SlingTV",
    "Nom": "Sling TV",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "TuneInRadio",
    "Nom": "TuneIn Radio",
    "Profil": "Agressif",
-   "CeQueCest": "Appli de service en ligne préinstallée (streaming, réseau social...).",
-   "SiTuLaRetires": "Si tu t'en sers, tu seras déconnecté ; le site web ou le Store la remplacent. Ne la retire que si tu ne l'utilises pas."
+   "CeQueCest": "Application de service en ligne préinstallée (streaming, réseau social...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée. Le service reste accessible sur son site web, et l'application est réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.BingWeather",
    "Nom": "Météo",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.WindowsMaps",
    "Nom": "Cartes",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Todos",
    "Nom": "To Do",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.MicrosoftJournal",
    "Nom": "Journal",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.PowerAutomateDesktop",
    "Nom": "Power Automate",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.windowscommunicationsapps",
    "Nom": "Courrier et Calendrier (ancien)",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.People",
    "Nom": "Contacts",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "MicrosoftWindows.CrossDevice",
    "Nom": "Expérience multi-appareils",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.BingSearch",
    "Nom": "Recherche Bing",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "MicrosoftCorporationII.Windows365",
    "Nom": "Windows 365",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.Whiteboard",
    "Nom": "Whiteboard",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.StartExperiencesApp",
    "Nom": "Suggestions du menu Démarrer",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.M365Companions",
    "Nom": "Compagnons Microsoft 365",
    "Profil": "Agressif",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "AD2F1837.HPJumpStarts",
    "Nom": "HP JumpStart",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "AD2F1837.HPWelcome",
    "Nom": "HP Welcome",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "AD2F1837.HPConnectedMusic",
    "Nom": "HP Connected Music",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "AD2F1837.HPConnectedPhotopoweredbySnapfish",
    "Nom": "HP Connected Photo",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "AcerIncorporated.AcerRegistration",
    "Nom": "Acer Registration",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "SAMSUNGELECTRONICSCO.LTD.SamsungWelcome",
    "Nom": "Samsung Welcome",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "LGElectronics.LGMonitorApp",
    "Nom": "LG Monitor App",
    "Profil": "Agressif",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "Microsoft.ZuneVideo",
    "Nom": "Films et TV",
    "Profil": "Total",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.OutlookForWindows",
    "Nom": "Outlook (nouveau)",
    "Profil": "Total",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.YourPhone",
    "Nom": "Lien avec Windows (téléphone)",
    "Profil": "Total",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.GamingApp",
    "Nom": "Xbox",
    "Profil": "Total",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.XboxGameOverlay",
    "Nom": "Xbox Game Bar (ancien)",
    "Profil": "Total",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "Microsoft.XboxGamingOverlay",
    "Nom": "Xbox Game Bar",
    "Profil": "Total",
-   "CeQueCest": "Appli Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
-   "SiTuLaRetires": "Tu perds ce raccourci ; la plupart ont un équivalent web. Réinstallable depuis le Store."
+   "CeQueCest": "Application Microsoft d'usage courant pour certains (météo, cartes, courrier, Xbox...).",
+   "SiTuLaRetires": "L'application n'est plus disponible. La plupart ont un équivalent web. Réinstallable depuis le Store."
   },
   {
    "Id": "DellInc.DellDigitalDelivery",
    "Nom": "Dell Digital Delivery",
    "Profil": "Total",
-   "CeQueCest": "Appli d'accueil ou d'enregistrement du fabricant du PC.",
+   "CeQueCest": "Application d'accueil ou d'enregistrement du fabricant du PC.",
    "SiTuLaRetires": "Aucun impact sur le matériel ni les pilotes."
   },
   {
    "Id": "Microsoft.MicrosoftStickyNotes",
    "Nom": "Pense-bêtes",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   },
   {
    "Id": "Microsoft.WindowsAlarms",
    "Nom": "Horloge et alarmes",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   },
   {
    "Id": "Microsoft.WindowsSoundRecorder",
    "Nom": "Enregistreur audio",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   },
   {
    "Id": "Microsoft.Office.OneNote",
    "Nom": "OneNote",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   },
   {
    "Id": "MSTeams",
    "Nom": "Teams (peut servir au travail)",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   },
   {
    "Id": "MicrosoftCorporationII.MicrosoftFamily",
    "Nom": "Contrôle parental (Family)",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   },
   {
    "Id": "AD2F1837.HPAIExperienceCenter",
    "Nom": "HP AI Experience Center",
    "Profil": "Total",
-   "CeQueCest": "Petit outil de Windows que beaucoup de gens utilisent (pense-bêtes, alarmes, OneNote...).",
-   "SiTuLaRetires": "À ne retirer que si tu es sûr de ne pas t'en servir : tu perdrais l'accès rapide à ces outils."
+   "CeQueCest": "Outil de Windows couramment utilisé (pense-bêtes, alarmes, OneNote...).",
+   "SiTuLaRetires": "À retirer uniquement si elle n'est pas utilisée."
   }
  ]
 }

@@ -4,16 +4,16 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Alléger et optimiser Windows"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,10"
-               Text="Choisis un profil : chaque réglage et chaque appli est expliqué ci-dessous avant que tu valides. Un point de restauration est créé avant d'appliquer, et tout reste annulable depuis l'Historique."/>
+               Text="Sélectionnez un profil. Chaque réglage et chaque application sont expliqués ci-dessous. Un point de restauration est créé avant l'application des changements, qui restent annulables depuis l'Historique."/>
 
     <UniformGrid DockPanel.Dock="Top" Rows="1" x:Name="CartesProfils" Margin="0,0,0,8"/>
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <Button DockPanel.Dock="Right" x:Name="BoutonAppliquer" Content="Appliquer la sélection" Background="{StaticResource Valider}"
               Margin="12,0,0,0" VerticalAlignment="Center" Click="Appliquer_Click"
-              ToolTip="Crée un point de restauration, puis applique les réglages cochés et retire les applis cochées. Tout reste annulable."/>
+              ToolTip="Crée un point de restauration, puis applique les réglages cochés et retire les applications cochées. Tout reste annulable."/>
       <Button DockPanel.Dock="Right" Content="Tout décocher" Background="#374151" VerticalAlignment="Center" Click="Decocher_Click"/>
       <TextBlock x:Name="DescriptionProfil" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource TexteDiscret}"
-                 Text="Clique sur un profil pour cocher ses réglages et ses applis. Tu peux ensuite décocher ce que tu veux garder."/>
+                 Text="Sélectionnez un profil pour cocher ses réglages et ses applications. Vous pouvez ensuite décocher les éléments à conserver."/>
     </DockPanel>
 
     <TextBlock DockPanel.Dock="Bottom" x:Name="Statut" Foreground="{StaticResource TexteDiscret}" Margin="0,8,0,0" TextWrapping="Wrap"/>
@@ -22,7 +22,7 @@
         <DataGrid x:Name="GrilleReglages" Margin="0,6,0,0">
           <DataGrid.Columns>
             <DataGridCheckBoxColumn Header="" Binding="{Binding Selectionne, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
-            <DataGridTemplateColumn Header="Réglage expliqué" Width="*" IsReadOnly="True">
+            <DataGridTemplateColumn Header="Réglage" Width="*" IsReadOnly="True">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <StackPanel Margin="2,6">
@@ -31,10 +31,10 @@
                       <Run Text="{Binding Categorie, Mode=OneWay, StringFormat='  ·  {0}'}" Foreground="{StaticResource TexteDiscret}" FontWeight="Normal"/>
                     </TextBlock>
                     <TextBlock TextWrapping="Wrap" Margin="0,3,0,0">
-                      <Run Text="Ce que ça fait : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaFait, Mode=OneWay}"/>
+                      <Run Text="Fonction : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaFait, Mode=OneWay}"/>
                     </TextBlock>
                     <TextBlock TextWrapping="Wrap" Margin="0,2,0,0">
-                      <Run Text="Ce que ça change pour toi : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaChange, Mode=OneWay}"/>
+                      <Run Text="Conséquences : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCaChange, Mode=OneWay}"/>
                     </TextBlock>
                   </StackPanel>
                 </DataTemplate>
@@ -46,20 +46,20 @@
           </DataGrid.Columns>
         </DataGrid>
       </TabItem>
-      <TabItem x:Name="OngletApplis" Header="Applis préinstallées" ToolTip="Une appli « Installée par toi » n'est jamais cochée d'office : elle ne se réinstalle que depuis le Microsoft Store.">
+      <TabItem x:Name="OngletApplis" Header="Applications préinstallées" ToolTip="Une application « Installée par l'utilisateur » n'est jamais cochée automatiquement : elle ne peut être réinstallée que depuis le Microsoft Store.">
         <DataGrid x:Name="GrilleApplis" Margin="0,6,0,0">
           <DataGrid.Columns>
             <DataGridCheckBoxColumn Header="" Binding="{Binding Selectionne, UpdateSourceTrigger=PropertyChanged}" Width="36"/>
-            <DataGridTemplateColumn Header="Appli expliquée" Width="*" IsReadOnly="True">
+            <DataGridTemplateColumn Header="Application" Width="*" IsReadOnly="True">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate>
                   <StackPanel Margin="2,6">
                     <TextBlock Text="{Binding Nom}" FontWeight="SemiBold"/>
                     <TextBlock TextWrapping="Wrap" Margin="0,3,0,0">
-                      <Run Text="Ce que c'est : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCest, Mode=OneWay}"/>
+                      <Run Text="Description : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding CeQueCest, Mode=OneWay}"/>
                     </TextBlock>
                     <TextBlock TextWrapping="Wrap" Margin="0,2,0,0">
-                      <Run Text="Si tu la retires : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding SiTuLaRetires, Mode=OneWay}"/>
+                      <Run Text="Conséquences du retrait : " Foreground="{StaticResource TexteDiscret}"/><Run Text="{Binding SiTuLaRetires, Mode=OneWay}"/>
                     </TextBlock>
                   </StackPanel>
                 </DataTemplate>

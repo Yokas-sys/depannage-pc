@@ -1,7 +1,4 @@
-using System.ComponentModel;
 using System.IO;
-using System.Net.Http;
-using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32;
 
@@ -28,16 +25,16 @@ public static class PiloteCapteurs
     {
         if (EstInstalle) return new(true, false, "PawnIO est déjà installé.");
 
-        progression("Installation via winget...");
-        var code = await WingetAsync($"install --id {IdWinget} -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity");
+        progression("Installation en cours...");
+        var code = await Winget.ExecuterAsync($"install --id {IdWinget} -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity");
         if (!EstInstalle)
         {
-            progression("winget indisponible, téléchargement de l'installeur officiel...");
+            progression("Téléchargement de l'installeur officiel...");
             code = await InstallerDepuisGitHubAsync(progression);
         }
 
         if (!EstInstalle)
-            return new(false, false, $"L'installation n'a pas abouti (code {code}). Vérifie la connexion Internet et réessaie.");
+            return new(false, false, $"L'installation n'a pas abouti (code {code}). Vérifiez la connexion Internet et réessayez.");
 
         Historique.Ajouter(new Changement
         {
@@ -48,57 +45,26 @@ public static class PiloteCapteurs
         Capteurs.Partage.Reinitialiser();
         var redemarrage = code == 3010;
         return new(true, redemarrage, redemarrage
-            ? "PawnIO est installé. Redémarre le PC pour voir toutes les températures."
+            ? "PawnIO est installé. Redémarrez le PC pour afficher toutes les températures."
             : "PawnIO est installé. Les températures du processeur et de la carte mère sont maintenant lisibles.");
-    }
-
-    /// <summary>Retourne le code de sortie de winget, ou -1 si winget est absent.</summary>
-    private static async Task<int> WingetAsync(string arguments)
-    {
-        try
-        {
-            return await ExecuteurCommande.ExecuterAsync("winget", arguments, Encoding.UTF8, _ => { }, CancellationToken.None);
-        }
-        catch (Win32Exception)
-        {
-            Journal.Ecrire("winget introuvable sur ce PC.");
-            return -1;
-        }
     }
 
     private static async Task<int> InstallerDepuisGitHubAsync(Action<string> progression)
     {
-        // Dossier réservé aux administrateurs : personne ne peut remplacer l'installeur entre la vérification et le lancement.
-        Historique.Preparer();
-        var dossier = Path.Combine(Historique.DossierAffiche, "Telechargements");
-        Directory.CreateDirectory(dossier);
-        var fichier = Path.Combine(dossier, $"PawnIO_setup_{Guid.NewGuid():N}.exe");
         try
         {
-            using (var client = new HttpClient { Timeout = TimeSpan.FromMinutes(3) })
-            await using (var flux = await client.GetStreamAsync(UrlInstalleur))
-            await using (var sortie = new FileStream(fichier, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                await flux.CopyToAsync(sortie);
-
-            // Fichier gardé ouvert en lecture seule partagée pendant l'exécution : il ne peut pas être modifié.
-            await using var verrou = new FileStream(fichier, FileMode.Open, FileAccess.Read, FileShare.Read);
-            var empreinte = Convert.ToHexString(await SHA256.HashDataAsync(verrou));
-            if (!empreinte.Equals(Sha256Installeur, StringComparison.OrdinalIgnoreCase))
+            var installeur = await Telechargement.TelechargerAsync(UrlInstalleur, Sha256Installeur, "PawnIO_setup.exe");
+            try
             {
-                Journal.Ecrire("PawnIO : empreinte inattendue, installeur rejeté : " + empreinte);
-                return -2;
+                progression("Installation du pilote...");
+                return await ExecuteurCommande.ExecuterAsync(installeur.Name, "-install -silent", Encoding.UTF8, _ => { }, CancellationToken.None);
             }
-            progression("Installation du pilote...");
-            return await ExecuteurCommande.ExecuterAsync(fichier, "-install -silent", Encoding.UTF8, _ => { }, CancellationToken.None);
+            finally { Telechargement.Supprimer(installeur); }
         }
         catch (Exception ex)
         {
-            Journal.Ecrire("PawnIO : téléchargement impossible : " + ex.Message);
+            Journal.Ecrire("PawnIO : installation directe impossible : " + ex.Message);
             return -3;
-        }
-        finally
-        {
-            try { File.Delete(fichier); } catch { }
         }
     }
 
@@ -106,7 +72,7 @@ public static class PiloteCapteurs
     public static async Task DesinstallerAsync()
     {
         if (!EstInstalle) return;
-        await WingetAsync($"uninstall --id {IdWinget} -e --silent --accept-source-agreements --disable-interactivity");
+        await Winget.ExecuterAsync($"uninstall --id {IdWinget} -e --silent --accept-source-agreements --disable-interactivity");
         if (!EstInstalle)
         {
             Capteurs.Partage.Reinitialiser();
@@ -119,11 +85,11 @@ public static class PiloteCapteurs
         var commande = cle?.GetValue("UninstallString") as string;
         var (exe, args) = Decouper(commande);
         if (exe is null || !File.Exists(exe) || !Path.GetFileName(exe).StartsWith("PawnIO", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Désinstalleur de PawnIO introuvable : retire-le depuis Paramètres > Applications.");
+            throw new InvalidOperationException("Désinstalleur de PawnIO introuvable : retirez-le depuis Paramètres > Applications.");
         Capteurs.Partage.Reinitialiser();
         await ExecuteurCommande.ExecuterAsync(exe, (args + " -silent").Trim(), Encoding.UTF8, _ => { }, CancellationToken.None);
         if (EstInstalle)
-            throw new InvalidOperationException("PawnIO n'a pas pu être désinstallé : retire-le depuis Paramètres > Applications.");
+            throw new InvalidOperationException("PawnIO n'a pas pu être désinstallé : retirez-le depuis Paramètres > Applications.");
     }
 
     private static (string? exe, string args) Decouper(string? commande)

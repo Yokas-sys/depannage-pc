@@ -35,12 +35,13 @@ public static class Diagnostic
             ("autres disques", Plusieurs(AutresDisques)),
             ("santé des disques", Plusieurs(SanteMateriel.DiagnostiquerDisques)),
             ("batterie", Plusieurs(SanteMateriel.DiagnostiquerBatterie)),
-            ("antivirus", Un(Antivirus)),
+            ("antivirus", Un(() => EvaluerAntivirus(Antivirus.Lire().Select(p => (p.Nom, p.Etat)).ToList()))),
             ("pare-feu", Un(PareFeu.Diagnostiquer)),
             ("redémarrage en attente", Un(RedemarrageEnAttente)),
             ("durée d'allumage", Un(DureeAllumage)),
             ("programmes au démarrage", Un(ProgrammesDemarrage)),
-            ("fichiers temporaires", Un(FichiersTemporaires)),
+            ("logiciels installés", Un(ProgrammesInstalles.Diagnostiquer)),
+            ("fichiers inutiles", Un(Nettoyage.Diagnostiquer)),
             ("points de restauration", Un(PointsRestauration)),
             ("mémoire", Un(Memoire)),
             ("pilotes", Plusieurs(Pilotes.Diagnostiquer)),
@@ -82,8 +83,8 @@ public static class Diagnostic
         var echecs = lots.Where(l => l.Resultats is null).Select(l => l.Nom).ToList();
         // Ne jamais laisser croire que tout va bien quand une vérification n'a pas pu se faire.
         if (echecs.Count > 0)
-            resultats.Add(new(Niveau.Info, "Certaines vérifications n'ont pas pu se faire",
-                $"Windows n'a pas donné l'information pour : {string.Join(", ", echecs)}. Ce n'est pas forcément une panne ; le détail est dans le journal.", "Voir", "log"));
+            resultats.Add(new(Niveau.Info, "Certaines vérifications n'ont pas abouti",
+                $"Windows n'a pas fourni l'information pour : {string.Join(", ", echecs)}. Ce n'est pas forcément une panne ; le détail est dans le journal.", "Voir", "log"));
         Journal.Ecrire("Diagnostic : " + string.Join(" | ", resultats.Select(r => $"{r.Etiquette} - {r.Titre}")));
         return resultats.OrderByDescending(r => r.Niveau).ToList();
     }
@@ -123,9 +124,9 @@ public static class Diagnostic
         var detail = $"{libreGo:0.0} Go libres sur {taille / 1e9:0} Go ({pourcent:0} %).";
         if (libreGo < 10 || (pourcent < 10 && libreGo < 25))
             return new(Niveau.Probleme, "Disque système presque plein",
-                detail + " Windows ralentit et les mises à jour peuvent échouer. Libère de la place.", "Faire de la place") { Lien = PageStockage };
+                detail + " Windows ralentit et les mises à jour peuvent échouer. Libérez de l'espace.", "Libérer de l'espace") { Lien = PageStockage };
         if (libreGo < 30 || (pourcent < 15 && libreGo < 60))
-            return new(Niveau.Attention, "Espace disque limité", detail + " Pense à faire un peu de tri.", "Faire de la place") { Lien = PageStockage };
+            return new(Niveau.Attention, "Espace disque limité", detail + " Supprimez les fichiers devenus inutiles.", "Libérer de l'espace") { Lien = PageStockage };
         return new(Niveau.Ok, "Espace disque suffisant", detail);
     }
 
@@ -144,18 +145,11 @@ public static class Diagnostic
         // Petites partitions de récupération ou du constructeur : pleines par nature.
         if (taille < 32e9 || libre > 20e9 || 100.0 * libre / taille >= 5) return null;
         return new(Niveau.Attention, $"Disque {lettre} presque plein",
-            $"{(nom.Length > 0 ? nom + " : " : "")}{libre / 1e9:0.0} Go libres sur {taille / 1e9:0} Go. Tu ne pourras bientôt plus rien y enregistrer.", "Faire de la place") { Lien = PageStockage };
+            $"{(nom.Length > 0 ? nom + " : " : "")}{libre / 1e9:0.0} Go libres sur {taille / 1e9:0} Go. Il ne sera bientôt plus possible d'y enregistrer des fichiers.", "Libérer de l'espace") { Lien = PageStockage };
     }
 
     /// <summary>Page « Stockage » des Paramètres de Windows, qui propose le nettoyage officiel.</summary>
     private const string PageStockage = "ms-settings:storagesense";
-
-    private static ResultatDiagnostic Antivirus()
-    {
-        using var recherche = new ManagementObjectSearcher(@"root\SecurityCenter2", "SELECT displayName, productState FROM AntiVirusProduct");
-        return EvaluerAntivirus(recherche.Get().Cast<ManagementObject>().Select(p => (
-            p["displayName"]?.ToString() ?? "?", Convert.ToInt32(p["productState"] ?? 0))).ToList());
-    }
 
     /// <summary>
     /// productState : 0xF000 = état (0x1000 actif, 0x2000 en pause, 0x3000 licence expirée, 0 arrêté) ;
@@ -167,22 +161,24 @@ public static class Diagnostic
         if (actifs.Count == 0)
             return new(Niveau.Probleme, "Aucun antivirus actif",
                 (produits.Count == 0 ? "Aucun antivirus détecté." : "Antivirus arrêté, en pause ou expiré : " + string.Join(", ", produits.Select(p => p.Nom)) + ".") +
-                " Ouvre la Sécurité Windows pour le réactiver. Si un antivirus payant a expiré, désinstalle-le : celui de Windows, gratuit, prend le relais.",
+                " Ouvrez la Sécurité Windows pour le réactiver. Si un antivirus payant a expiré, désinstallez-le depuis l'écran Logiciels installés : celui de Windows, gratuit, prend le relais.",
                 "Ouvrir") { Lien = "windowsdefender:" };
         var noms = string.Join(", ", actifs.Select(p => p.Nom));
         if (actifs.All(p => (p.Etat & 0x00F0) != 0))
-            return new(Niveau.Attention, "Antivirus pas à jour", noms + " : lance sa mise à jour, sinon il ne reconnaît pas les menaces récentes.", "Ouvrir") { Lien = "windowsdefender:" };
-        return new(Niveau.Ok, "Protection antivirus active", noms);
+            return new(Niveau.Attention, "Antivirus non mis à jour", noms + " : lancez sa mise à jour pour qu'il reconnaisse les menaces récentes.", "Ouvrir") { Lien = "windowsdefender:" };
+        // Avis de la méthode : sans abonnement payé, l'antivirus de Windows suffit et consomme moins de ressources.
+        return actifs.All(p => p.Nom.Contains("Defender", StringComparison.OrdinalIgnoreCase))
+            ? new(Niveau.Ok, "Protection antivirus active", noms)
+            : new(Niveau.Ok, "Protection antivirus active", noms + ". Si son abonnement n'est pas payé, son retrait est conseillé : l'antivirus de Windows prend le relais.", "Voir", "logiciels");
     }
 
     private static ResultatDiagnostic? RedemarrageEnAttente()
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-        var enAttente =
-            hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending") is not null ||
-            hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired") is not null;
-        return enAttente
-            ? new(Niveau.Attention, "Redémarrage en attente", "Windows a installé des mises à jour qui demandent un redémarrage. Redémarre avant toute réparation.")
+        using var composants = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending");
+        using var misesAJour = hklm.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired");
+        return composants is not null || misesAJour is not null
+            ? new(Niveau.Attention, "Redémarrage en attente", "Windows a installé des mises à jour qui nécessitent un redémarrage. Redémarrez le PC avant toute réparation.")
             : null;
     }
 
@@ -191,8 +187,8 @@ public static class Diagnostic
         var duree = TimeSpan.FromMilliseconds(Environment.TickCount64);
         var texte = duree.TotalDays >= 1 ? $"{duree.TotalDays:0} jour(s)" : duree.TotalHours >= 1 ? $"{duree.TotalHours:0} heure(s)" : "moins d'une heure";
         return duree.TotalDays > 7
-            ? new(Niveau.Attention, "Pas de vrai redémarrage depuis longtemps",
-                $"Windows tourne sans interruption depuis {texte}. Avec le démarrage rapide, « Arrêter » ne remet pas Windows à zéro : utilise « Redémarrer » de temps en temps pour libérer la mémoire et terminer les mises à jour.")
+            ? new(Niveau.Attention, "Aucun redémarrage complet récent",
+                $"Windows fonctionne sans interruption depuis {texte}. Avec le démarrage rapide, « Arrêter » ne réinitialise pas complètement Windows : utilisez régulièrement « Redémarrer » pour libérer la mémoire et terminer les mises à jour.")
             : new(Niveau.Ok, "Redémarré récemment", $"Allumé depuis {texte}.");
     }
 
@@ -203,38 +199,9 @@ public static class Diagnostic
         var recommandes = liste.Where(e => e.Active && e.Classement == Classement.Recommande).Select(e => e.Nom).ToList();
         if (recommandes.Count >= 3)
             return new(Niveau.Attention, $"{recommandes.Count} programmes inutiles au démarrage",
-                $"{string.Join(", ", recommandes)} ralentissent l'allumage et peuvent être désactivés sans souci.", "Voir", "startup");
-        return new(Niveau.Ok, "Démarrage propre", $"{actifs} programme(s) lancés au démarrage" +
+                $"{string.Join(", ", recommandes)} ralentissent l'allumage et peuvent être désactivés sans risque.", "Voir", "startup");
+        return new(Niveau.Ok, "Démarrage satisfaisant", $"{actifs} programme(s) lancés au démarrage" +
             (recommandes.Count > 0 ? $", dont {recommandes.Count} facultatif(s)." : "."), recommandes.Count > 0 ? "Voir" : null, "startup");
-    }
-
-    private static ResultatDiagnostic FichiersTemporaires()
-    {
-        long total = 0;
-        // Le compte de la session, même si l'appli tourne avec un autre compte administrateur.
-        var temporaires = Utilisateur.DossierProfil is { } profil ? Path.Combine(profil, @"AppData\Local\Temp") : Path.GetTempPath();
-        foreach (var dossier in new[] { temporaires, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp") })
-            total += Taille(dossier);
-        var go = total / 1e9;
-        return go > 2
-            ? new(Niveau.Attention, "Beaucoup de fichiers temporaires", $"{go:0.0} Go. Windows peut en supprimer une bonne partie, dans « Fichiers temporaires ».", "Nettoyer") { Lien = PageStockage }
-            : new(Niveau.Ok, "Fichiers temporaires", $"{total / 1e6:0} Mo, rien d'urgent.");
-    }
-
-    private static long Taille(string dossier)
-    {
-        long total = 0;
-        if (!Directory.Exists(dossier)) return 0;
-        var options = new System.IO.EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-        try
-        {
-            foreach (var f in new DirectoryInfo(dossier).EnumerateFiles("*", options))
-            {
-                try { total += f.Length; } catch { }
-            }
-        }
-        catch { }
-        return total;
     }
 
     private static ResultatDiagnostic PointsRestauration()
@@ -244,7 +211,7 @@ public static class Diagnostic
             .Select(p => ManagementDateTimeConverter.ToDateTime(p["CreationTime"].ToString()!)).ToList();
         if (dates.Count == 0)
             return new(Niveau.Attention, "Aucun point de restauration",
-                "En cas de pépin, Windows n'a pas d'état antérieur où revenir. Dans la fenêtre qui s'ouvre, choisis C:, puis Configurer, et active la protection du système.", "Activer")
+                "En cas de problème, Windows ne dispose d'aucun état antérieur à rétablir. Dans la fenêtre qui s'ouvre, sélectionnez C:, puis Configurer, et activez la protection du système.", "Activer")
                 { Lien = Path.Combine(Environment.SystemDirectory, "SystemPropertiesProtection.exe") };
         var dernier = dates.Max();
         return new(Niveau.Ok, "Point de restauration disponible", $"Dernier : {dernier:dd/MM/yyyy HH:mm} ({dates.Count} au total).");
@@ -267,16 +234,16 @@ public static class Diagnostic
         }
         if (lectures.Count > 0) return EvaluerTemperature(lectures);
         if (Capteurs.PawnIoInstalle) throw new InvalidOperationException("aucun capteur de température du processeur reconnu.");
-        return new(Niveau.Info, "Température du processeur illisible", "Il manque un petit pilote gratuit (PawnIO). Il s'installe en un clic depuis l'écran Températures.", "Installer", "dashboard");
+        return new(Niveau.Info, "Température du processeur illisible", "Un pilote gratuit (PawnIO) est nécessaire. Il s'installe depuis l'écran Températures.", "Installer", "dashboard");
     }
 
     internal static ResultatDiagnostic EvaluerTemperature(IReadOnlyCollection<float> lectures)
     {
         var cpu = lectures.Order().ElementAt(lectures.Count / 2);
         if (cpu >= 90)
-            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C sans gros travail en cours. Dépoussière le PC et vérifie que le ventilateur tourne ; sinon la pâte thermique est à refaire.", "Voir", "dashboard");
+            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C sans tâche importante en cours. Dépoussiérez le PC et vérifiez que le ventilateur fonctionne. Si le problème persiste, la pâte thermique est à remplacer.", "Voir", "dashboard");
         if (cpu >= 75)
-            return new(Niveau.Attention, "Processeur chaud au repos", $"{cpu:0} °C. Vérifie que les aérations ne sont pas bouchées. Si un programme lourd est ouvert, ferme-le et relance le diagnostic.", "Voir", "dashboard");
+            return new(Niveau.Attention, "Processeur chaud au repos", $"{cpu:0} °C. Vérifiez que les aérations ne sont pas obstruées. Si un programme exigeant est ouvert, fermez-le et relancez le diagnostic.", "Voir", "dashboard");
         return new(Niveau.Ok, "Température normale", $"Processeur à {cpu:0} °C.", "Voir", "dashboard");
     }
 
@@ -290,11 +257,11 @@ public static class Diagnostic
         var installeGo = GetPhysicallyInstalledSystemMemory(out var ko) ? ko / 1024.0 / 1024 : totalGo;
         var libreGo = Convert.ToDouble(os["FreePhysicalMemory"]) / 1024 / 1024;
         var utilise = 100 * (1 - libreGo / totalGo);
-        var detail = $"{installeGo:0} Go installés, {utilise:0} % utilisés.";
+        var detail = $"{installeGo:0} Go installés, {utilise:0} % utilisés. Programmes les plus consommateurs : {ActiviteRepos.PlusGourmandsEnMemoire(3)}.";
         if (installeGo < 7.5)
             return new(Niveau.Attention, "Peu de mémoire vive", detail + " Avec moins de 8 Go, Windows 11 est souvent lent.");
         return utilise > 90
-            ? new(Niveau.Attention, "Mémoire presque pleine", detail + " Ferme des programmes ou redémarre.")
+            ? new(Niveau.Attention, "Mémoire presque pleine", detail + " Fermez des programmes ou redémarrez le PC.")
             : new(Niveau.Ok, "Mémoire vive suffisante", detail);
     }
 

@@ -44,7 +44,7 @@ public static class ReglagesSuspects
         return new(Niveau.Attention, "Horloge de Windows modifiée",
             "Un tutoriel ou un « optimiseur » a forcé un réglage d'horloge réservé au débogage. Il peut causer des saccades et augmenter la consommation.", "Corriger")
         {
-            Confirmation = "Remettre l'horloge de Windows en mode automatique ?\n\nCe que ça change : moins de risques de saccades. Effectif après un redémarrage.",
+            Confirmation = "Remettre l'horloge de Windows en mode automatique ?\n\nConséquence : moins de risques de saccades. Effectif après un redémarrage.",
             Corriger = async () =>
             {
                 Historique.VerifierDisponible();
@@ -58,7 +58,7 @@ public static class ReglagesSuspects
                         Type = Historique.TypeOptionDemarrage, Donnees = { ["option"] = option },
                     });
                 }
-                return "L'horloge est de nouveau gérée par Windows. Redémarre le PC pour terminer.";
+                return "L'horloge est de nouveau gérée par Windows. Redémarrez le PC pour terminer.";
             }
         };
     }
@@ -99,10 +99,10 @@ public static class ReglagesSuspects
     }
 
     internal static ResultatDiagnostic? Maintenance() => !VautUn(CleMaintenance, NomMaintenance) ? null
-        : new(Niveau.Attention, "Entretien automatique de Windows coupé",
+        : new(Niveau.Attention, "Entretien automatique de Windows désactivé",
             "Windows ne fait plus son entretien (nettoyage, optimisation des disques, vérifications). Le PC peut ralentir avec le temps.", "Corriger")
         {
-            Confirmation = "Réactiver l'entretien automatique de Windows ?\n\nCe que ça change : Windows s'entretient de nouveau tout seul, quand tu n'utilises pas le PC.",
+            Confirmation = "Réactiver l'entretien automatique de Windows ?\n\nConséquence : Windows effectue de nouveau son entretien automatiquement, lorsque le PC n'est pas utilisé.",
             Corriger = () =>
             {
                 Historique.SupprimerValeurRegistre(Module, "Entretien automatique de Windows réactivé",
@@ -115,12 +115,12 @@ public static class ReglagesSuspects
         : new(Niveau.Attention, "Entretien du SSD désactivé (TRIM)",
             "Si ce PC a un SSD, il ralentit et s'use plus vite sans le TRIM. Avec un disque dur classique, c'est sans effet.", "Corriger")
         {
-            Confirmation = "Réactiver le TRIM ?\n\nCe que ça change : le SSD garde sa vitesse dans le temps. Tes fichiers ne sont pas touchés. Effectif après un redémarrage.",
+            Confirmation = "Réactiver le TRIM ?\n\nConséquence : le SSD conserve sa vitesse dans le temps. Vos fichiers ne sont pas modifiés. Effectif après un redémarrage.",
             Corriger = () =>
             {
                 Historique.ModifierValeurRegistre(Module, "Entretien du SSD (TRIM) réactivé",
                     RegistryHive.LocalMachine, CleFichiers, NomTrim, 0, RegistryValueKind.DWord);
-                return Task.FromResult("Le TRIM est réactivé. Redémarre le PC pour terminer.");
+                return Task.FromResult("Le TRIM est réactivé. Redémarrez le PC pour terminer.");
             }
         };
 
@@ -131,10 +131,10 @@ public static class ReglagesSuspects
         // Sur un portable, le mode économie peut être un choix : on n'en parle que sur un PC fixe.
         if (SanteMateriel.BatteriePresente()) return null;
         if (LireMode(await SortieAsync("powercfg.exe", "/getactivescheme")) != Guid.Parse(ModeEconomie)) return null;
-        return new(Niveau.Attention, "PC fixe bridé en mode économie d'énergie",
-            "Le processeur ne donne pas toute sa vitesse alors que le PC est branché en permanence.", "Corriger")
+        return new(Niveau.Attention, "PC fixe limité par le mode économie d'énergie",
+            "Le processeur n'atteint pas sa vitesse maximale alors que le PC est branché en permanence.", "Corriger")
         {
-            Confirmation = "Passer en mode d'alimentation « Utilisation normale » ?\n\nCe que ça change : le processeur accélère quand il le faut et ralentit au repos.",
+            Confirmation = "Passer en mode d'alimentation « Utilisation normale » ?\n\nConséquence : le processeur accélère quand il le faut et ralentit au repos.",
             Corriger = async () =>
             {
                 Historique.VerifierDisponible();

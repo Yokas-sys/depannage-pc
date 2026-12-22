@@ -14,7 +14,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         var machine = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
         InfoMachine.Text = machine;
-        Menu.SelectedIndex = 0;
+        Naviguer(EcranDemande() ?? "parcours");
         Loaded += async (_, _) =>
         {
             // Sur un PC d'entreprise hors réseau, Windows peut mettre plusieurs secondes à donner le nom du compte.
@@ -23,10 +23,18 @@ public partial class MainWindow : Window
             if (Utilisateur.EstAutreCompte)
                 MessageBox.Show(
                     $"La session ouverte est celle de {Utilisateur.Nom}, mais DépannagePC a été lancé avec le compte {Utilisateur.NomCompteExecution}.\n\n" +
-                    $"Les réglages et le démarrage s'appliquent bien à {Utilisateur.Nom}. Le retrait d'applis est désactivé, " +
+                    $"Les réglages et le démarrage s'appliquent bien à {Utilisateur.Nom}. Le retrait d'applications est désactivé, " +
                     "car Windows ne permettrait pas de les réinstaller depuis ce compte.",
                     "Compte de la session", MessageBoxButton.OK, MessageBoxImage.Information);
         };
+    }
+
+    /// <summary>« --ecran diagnostic » ouvre directement un outil (mesures automatiques, raccourcis).</summary>
+    private static string? EcranDemande()
+    {
+        var arguments = Environment.GetCommandLineArgs();
+        var i = Array.IndexOf(arguments, "--ecran");
+        return i >= 0 && i + 1 < arguments.Length ? arguments[i + 1] : null;
     }
 
     private void Menu_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -36,7 +44,10 @@ public partial class MainWindow : Window
         {
             page = tag switch
             {
+                "parcours" => new ParcoursPage(),
                 "diagnostic" => new DiagnosticPage(),
+                "logiciels" => new LogicielsPage(),
+                "nettoyage" => new NettoyagePage(),
                 "dashboard" => new DashboardPage(),
                 "repair" => new RepairPage(),
                 "startup" => new StartupPage(),
@@ -49,12 +60,42 @@ public partial class MainWindow : Window
         }
         if (page is LogPage log) log.Recharger();
         Contenu.Content = page;
+        if (tag == "parcours") _etape = null;
+        AfficherBandeau();
     }
 
     public void Naviguer(string tag)
     {
-        Menu.SelectedItem = Menu.Items.OfType<ListBoxItem>().FirstOrDefault(i => (string)i.Tag == tag);
+        // Un écran inconnu (argument mal tapé) ramène au parcours, jamais à une fenêtre vide.
+        var entrees = Menu.Items.OfType<ListBoxItem>().Where(i => i.Tag is string).ToList();
+        Menu.SelectedItem = entrees.FirstOrDefault(i => (string)i.Tag == tag) ?? entrees[0];
     }
+
+    // ---------- Parcours ----------
+
+    private Etape? _etape;
+
+    /// <summary>Ouvre l'écran d'une étape ; le bandeau reste affiché jusqu'au retour au parcours.</summary>
+    public void OuvrirEtape(Etape etape, string ecran)
+    {
+        _etape = etape;
+        Naviguer(ecran);
+        AfficherBandeau();
+    }
+
+    private void AfficherBandeau()
+    {
+        Bandeau.Visibility = _etape is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_etape is not null) TexteBandeau.Text = $"Étape {_etape.Numero} sur {Parcours.Etapes.Count} : {_etape.Titre}";
+    }
+
+    private void EtapeTerminee_Click(object sender, RoutedEventArgs e)
+    {
+        if (_etape is not null) Parcours.Marquer(_etape.Id, EtatEtape.Faite);
+        Naviguer("parcours");
+    }
+
+    private void RetourParcours_Click(object sender, RoutedEventArgs e) => Naviguer("parcours");
 
     private async void PointRestauration_Click(object sender, RoutedEventArgs e)
     {
@@ -73,7 +114,7 @@ public partial class MainWindow : Window
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         if (Operations.EnCours && MessageBox.Show(
-                "Une opération est en cours. Si tu fermes maintenant, elle peut rester à moitié faite et ne plus être annulable.\n\nFermer quand même ?",
+                "Une opération est en cours. Si vous fermez maintenant, elle peut rester incomplète et ne plus être annulable.\n\nFermer malgré tout ?",
                 "Opération en cours", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             e.Cancel = true;
         base.OnClosing(e);

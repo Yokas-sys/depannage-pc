@@ -1,0 +1,83 @@
+<UserControl x:Class="DepannagePC.Pages.ParcoursPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <TextBlock Style="{StaticResource Titre}" Text="Remise en état du PC"/>
+      <TextBlock x:Name="Intro" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Text="Cinq étapes successives pour retrouver un PC sain. Chaque étape est facultative, et rien n'est modifié sans votre accord."/>
+
+      <!-- Avant de commencer -->
+      <StackPanel x:Name="PanneauDebut">
+        <TextBlock Text="Problème signalé par l'utilisateur (facultatif)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBox x:Name="Probleme" MinHeight="56" MaxLength="500" TextWrapping="Wrap" AcceptsReturn="True" Padding="8" Margin="0,0,0,10"
+                 Background="{StaticResource FondInfoBulle}" Foreground="{StaticResource Texte}" BorderBrush="{StaticResource Bordure}" CaretBrush="White"/>
+        <Button x:Name="BoutonCommencer" Content="Commencer" HorizontalAlignment="Left" FontSize="15" Click="Commencer_Click"
+                ToolTip="Mesure d'abord le PC au repos, pour pouvoir comparer après le redémarrage."/>
+      </StackPanel>
+      <TextBlock x:Name="ProblemeRappel" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+      <TextBlock x:Name="Statut" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+
+      <!-- Constat après le redémarrage -->
+      <Border x:Name="PanneauBilan" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12" Margin="0,0,0,14" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="Avant et après" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <ItemsControl x:Name="Comparaison">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid Margin="0,3">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260"/><ColumnDefinition Width="90"/><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Nom}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Avant}" Foreground="{StaticResource TexteDiscret}"/>
+                  <TextBlock Grid.Column="2" Text="{Binding Apres}" FontWeight="SemiBold"/>
+                  <TextBlock Grid.Column="3" Text="{Binding Texte}" Foreground="{Binding Couleur}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock x:Name="Conclusion" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{StaticResource TexteDiscret}"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Étapes -->
+      <ItemsControl x:Name="Liste">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12,16,6" Margin="0,0,0,10">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Marque}" FontSize="22" FontWeight="Bold" Width="36" Foreground="{Binding Couleur}"/>
+                <StackPanel>
+                  <TextBlock FontSize="16" FontWeight="SemiBold">
+                    <Run Text="{Binding Etape.Titre, Mode=OneWay}"/>
+                    <Run Text="{Binding EtatTexte, Mode=OneWay}" Foreground="{StaticResource TexteDiscret}" FontWeight="Normal" FontSize="13"/>
+                  </TextBlock>
+                  <TextBlock Text="{Binding Etape.Quoi}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                  <TextBlock Text="{Binding ADire}" TextWrapping="Wrap" Margin="0,0,0,8" FontStyle="Italic" Foreground="{StaticResource TexteDiscret}" Visibility="{Binding ADireVisible}"/>
+                  <WrapPanel Visibility="{Binding ActionsVisibles}">
+                    <ItemsControl ItemsSource="{Binding Boutons}">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate><Button Content="{Binding Texte}" Click="Ouvrir_Click"/></DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="{Binding TexteMarquer}" Background="#374151" Click="Marquer_Click"/>
+                    <Button Content="Passer" Background="#374151" Click="Passer_Click" Visibility="{Binding PasserVisible}"/>
+                  </WrapPanel>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <WrapPanel x:Name="PanneauFin" Visibility="Collapsed" Margin="0,4,0,0">
+        <Button x:Name="BoutonRedemarrer" Content="Redémarrer le PC" Background="{StaticResource Valider}" Click="Redemarrer_Click"/>
+        <Button x:Name="BoutonConstater" Content="Comparer avant et après" Background="{StaticResource Valider}" Click="Constater_Click"/>
+        <Button x:Name="BoutonTerminer" Content="Terminer ce parcours" Background="#374151" Click="Terminer_Click"
+                ToolTip="Efface l'avancement et BCUninstaller. Les changements effectués sont conservés et restent annulables depuis l'Historique."/>
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

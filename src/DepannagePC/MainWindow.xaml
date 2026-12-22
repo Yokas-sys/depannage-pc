@@ -14,19 +14,35 @@
         <TextBlock Text="DépannagePC" FontSize="20" FontWeight="Bold"/>
         <TextBlock x:Name="InfoMachine" Foreground="{StaticResource TexteDiscret}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
       </StackPanel>
-      <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click" ToolTip="Enregistre l'état actuel de Windows (réglages, pilotes, programmes) pour pouvoir y revenir depuis « Restauration du système ». Tes documents ne sont pas concernés."/>
+      <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click" ToolTip="Enregistre l'état actuel de Windows (réglages, pilotes, programmes) pour pouvoir y revenir depuis « Restauration du système ». Vos documents ne sont pas concernés."/>
       <ListBox x:Name="Menu" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Texte}"
                FontSize="14" SelectionChanged="Menu_SelectionChanged">
+        <ListBoxItem Tag="parcours">Remise en état du PC</ListBoxItem>
+        <ListBoxItem IsEnabled="False" Focusable="False" Padding="16,16,16,4" FontSize="11" Foreground="{StaticResource TexteDiscret}">BOÎTE À OUTILS</ListBoxItem>
         <ListBoxItem Tag="diagnostic">Diagnostic</ListBoxItem>
-        <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
-        <ListBoxItem Tag="repair">Réparer Windows (SFC / DISM)</ListBoxItem>
+        <ListBoxItem Tag="logiciels">Logiciels installés</ListBoxItem>
         <ListBoxItem Tag="startup">Programmes au démarrage</ListBoxItem>
-        <ListBoxItem Tag="debloat">Alléger Windows (débloat)</ListBoxItem>
+        <ListBoxItem Tag="debloat">Alléger Windows</ListBoxItem>
+        <ListBoxItem Tag="nettoyage">Nettoyer les fichiers</ListBoxItem>
+        <ListBoxItem Tag="repair">Réparer Windows (SFC / DISM)</ListBoxItem>
+        <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
         <ListBoxItem Tag="history">Historique (annuler)</ListBoxItem>
         <ListBoxItem Tag="log">Journal détaillé</ListBoxItem>
       </ListBox>
     </DockPanel>
 
-    <ContentControl x:Name="Contenu" Grid.Column="1" Margin="24"/>
+    <DockPanel Grid.Column="1">
+      <!-- Rappel de l'étape quand on travaille dans un outil ouvert depuis le parcours. -->
+      <Border x:Name="Bandeau" DockPanel.Dock="Top" Background="{StaticResource FondSelection}" Padding="24,10,16,2" Visibility="Collapsed">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button Content="Étape terminée" Background="{StaticResource Valider}" Click="EtapeTerminee_Click" ToolTip="Marque cette étape comme terminée et revient au parcours."/>
+            <Button Content="Retour au parcours" Background="#374151" Click="RetourParcours_Click"/>
+          </StackPanel>
+          <TextBlock x:Name="TexteBandeau" VerticalAlignment="Center" Margin="0,0,12,8" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource Texte}"/>
+        </DockPanel>
+      </Border>
+      <ContentControl x:Name="Contenu" Margin="24"/>
+    </DockPanel>
   </Grid>
 </Window>

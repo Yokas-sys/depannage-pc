@@ -6,9 +6,9 @@ $ErrorActionPreference = 'Stop'
 $Exe = (Resolve-Path $Exe).Path
 $journaux = Join-Path (Split-Path $Exe) 'Journaux'
 
-function Ouvrir {
+function Ouvrir([string[]]$arguments = @('--ecran', 'parcours')) {
     $chrono = [Diagnostics.Stopwatch]::StartNew()
-    $p = Start-Process $Exe -PassThru
+    $p = Start-Process $Exe -PassThru -ArgumentList $arguments
     while ($true) {
         if ($p.HasExited) { throw "L'appli s'est fermée toute seule (code $($p.ExitCode))." }
         $p.Refresh()
@@ -32,7 +32,7 @@ $texte = "{0:0.0} Mo | premier lancement {1} ms | ensuite {2} ms (médiane de {3
 
 if (-not $SansDiagnostic) {
     if (Test-Path $journaux) { Remove-Item "$journaux/*.log" }
-    $o = Ouvrir
+    $o = Ouvrir @('--ecran', 'diagnostic')   # cet écran se lance tout seul
     $chrono = [Diagnostics.Stopwatch]::StartNew()
     do {
         Start-Sleep -Milliseconds 500

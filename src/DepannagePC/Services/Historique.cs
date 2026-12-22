@@ -19,7 +19,10 @@ public sealed class Changement
     public DateTime? DateAnnulation { get; set; }
 
     public string DateTexte => Date.ToString("dd/MM/yyyy HH:mm");
-    public string Etat => Annule ? $"Annulé le {DateAnnulation:dd/MM HH:mm}" : "Actif";
+    /// <summary>Une désinstallation ne s'annule pas : elle ne compte ni dans « Annuler » ni dans « Tout annuler ».</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Annulable => Type != Historique.TypeLogicielRetire;
+    public string Etat => !Annulable ? "À réinstaller manuellement" : Annule ? $"Annulé le {DateAnnulation:dd/MM HH:mm}" : "Actif";
 }
 
 /// <summary>La valeur a été modifiée depuis par Windows, l'utilisateur ou un autre réglage.</summary>
@@ -41,6 +44,8 @@ public static class Historique
     public const string TypePiloteInstalle = "PiloteInstalle";
     public const string TypeOptionDemarrage = "OptionDemarrage";
     public const string TypeModeAlimentation = "ModeAlimentation";
+    /// <summary>Gardé pour mémoire : l'appli ne sait pas réinstaller un logiciel, elle ouvre le site de l'éditeur.</summary>
+    public const string TypeLogicielRetire = "LogicielRetire";
 
     private static readonly object Verrou = new();
     private static readonly JsonSerializerOptions OptionsJson = new() { WriteIndented = true };
@@ -52,6 +57,7 @@ public static class Historique
     internal static bool ProtegerDossier { get; set; } = true;
     /// <summary>Liste blanche des opérations que l'annulation accepte d'exécuter.</summary>
     internal static Func<RegistryHive, string, string, bool> OperationAutorisee { get; set; } = OperationConnue;
+    internal static void RetablirListeBlanche() => OperationAutorisee = OperationConnue;
 
     private static string Fichier => Path.Combine(Dossier, "historique.json");
     public static string DossierSauvegardes => Path.Combine(Dossier, "Sauvegardes");
@@ -105,8 +111,8 @@ public static class Historique
                 if (!Directory.EnumerateFiles(Dossier, "historique.corrompu-*.json").Any()) File.Copy(Fichier, copie);
                 Journal.Ecrire("Historique illisible : " + ex.Message);
                 throw Indisponible(
-                    "L'historique est abîmé. Aucune modification n'est possible tant qu'il n'est pas réparé, pour ne pas perdre les annulations. " +
-                    $"Une copie a été gardée dans {Dossier}. Pour repartir de zéro, supprime historique.json dans ce dossier.");
+                    "L'historique est endommagé. Aucune modification n'est possible tant qu'il n'est pas réparé, afin de ne pas perdre les annulations. " +
+                    $"Une copie a été conservée dans {Dossier}. Pour créer un nouvel historique, supprimez historique.json dans ce dossier.");
             }
         }
     }
@@ -120,14 +126,17 @@ public static class Historique
     /// <summary>À appeler avant de modifier le PC : refuse si l'historique ne peut pas enregistrer le changement.</summary>
     public static void VerifierDisponible() => Charger();
 
-    private static void Sauver(List<Changement> liste)
+    private static void Sauver(List<Changement> liste) => EcrireFichier(Fichier, liste);
+
+    /// <summary>Écrit un fichier de l'appli en une fois : une coupure de courant laisse l'ancien intact.</summary>
+    internal static void EcrireFichier<T>(string fichier, T contenu)
     {
         Preparer();
         // Nom imprévisible et création exclusive : personne ne peut préparer le fichier à l'avance.
-        var temporaire = Path.Combine(Dossier, $"historique.{Guid.NewGuid():N}.tmp");
+        var temporaire = Path.Combine(Dossier, $"{Path.GetFileNameWithoutExtension(fichier)}.{Guid.NewGuid():N}.tmp");
         using (var flux = new FileStream(temporaire, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            JsonSerializer.Serialize(flux, liste, OptionsJson);
-        File.Move(temporaire, Fichier, overwrite: true);
+            JsonSerializer.Serialize(flux, contenu, OptionsJson);
+        File.Move(temporaire, fichier, overwrite: true);
     }
 
     internal static void Ajouter(Changement c)
@@ -283,7 +292,7 @@ public static class Historique
     public static async Task AnnulerAsync(Guid id, bool forcer = false)
     {
         var c = Charger().FirstOrDefault(x => x.Id == id);
-        if (c is null || c.Annule) return;
+        if (c is null || c.Annule || !c.Annulable) return;
 
         switch (c.Type)
         {
@@ -336,7 +345,7 @@ public static class Historique
     public static async Task<ResultatAnnulation> AnnulerToutAsync(bool forcer = false)
     {
         var resultat = new ResultatAnnulation(new(), new());
-        var actifs = Charger().Where(x => !x.Annule).Reverse().ToList();
+        var actifs = Charger().Where(x => !x.Annule && x.Annulable).Reverse().ToList();
         foreach (var c in actifs)
         {
             try { await AnnulerAsync(c.Id, forcer); }
@@ -365,7 +374,7 @@ public static class Historique
             var attendue = c.Donnees["nouvelleValeur"];
             var actuelleTexte = actuelle is null ? null : Serialiser(actuelle, lecture!.GetValueKind(nom));
             if (actuelleTexte != attendue)
-                throw new ConflitAnnulationException($"« {c.Description} » : la valeur a été modifiée depuis (par Windows, toi ou un autre réglage).");
+                throw new ConflitAnnulationException($"« {c.Description} » : la valeur a été modifiée depuis (par Windows, par l'utilisateur ou par un autre réglage).");
         }
 
         if (c.Donnees["ancienType"] is not { } typeTexte)
@@ -408,7 +417,7 @@ public static class Historique
 
     /// <summary>
     /// N'accepte que des clés que l'appli sait écrire : le catalogue de débloat, les corrections du
-    /// diagnostic et les clés StartupApproved du démarrage. Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
+    /// diagnostic et les interrupteurs du démarrage (StartupApproved et tâches des applis du Store). Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
     /// </summary>
     private static bool OperationConnue(RegistryHive ruche, string cle, string nom)
     {
@@ -417,6 +426,7 @@ public static class Historique
             var i = cle.IndexOf('\\');
             if (i <= 0 || !cle.StartsWith("S-1-5-", StringComparison.OrdinalIgnoreCase)) return false;
             var reste = cle[(i + 1)..];
+            if (Demarrage.EstTacheStore(cle, nom)) return true;
             if (Demarrage.EstCleApprouve(reste) || Debloat.EstOperationConnue(RegistryHive.CurrentUser, reste, nom)) return true;
         }
         if (ruche == RegistryHive.CurrentUser && Demarrage.EstCleApprouve(cle)) return true;

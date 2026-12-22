@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using DepannagePC.Services;
@@ -30,9 +28,9 @@ public partial class DiagnosticPage : UserControl
             var attention = resultats.Count(r => r.Niveau == Niveau.Attention);
             Resume.Text = (problemes, attention) switch
             {
-                (0, 0) when resultats.Any(r => r.Niveau == Niveau.Info) => "Rien à corriger dans ce qui a pu être vérifié.",
-                (0, 0) => "Tout va bien. Rien à corriger sur ce PC.",
-                (0, _) => $"Rien de grave. {attention} point(s) à surveiller.",
+                (0, 0) when resultats.Any(r => r.Niveau == Niveau.Info) => "Aucun problème détecté parmi les points vérifiés.",
+                (0, 0) => "Aucun problème détecté sur ce PC.",
+                (0, _) => $"Aucun problème grave. {attention} point(s) à surveiller.",
                 _ => $"{problemes} point(s) à corriger" + (attention > 0 ? $" et {attention} à surveiller." : "."),
             };
         }
@@ -45,13 +43,17 @@ public partial class DiagnosticPage : UserControl
     {
         if (s is not Button { DataContext: ResultatDiagnostic r } bouton) return;
         if (r.Corriger is not null) await CorrigerAsync(r, bouton);
-        else if (r.Lien is not null) OuvrirLien(r.Lien);
+        else if (r.Lien is not null)
+        {
+            try { Liens.Ouvrir(r.Lien); }
+            catch (Exception ex) { MessageBox.Show($"Cette page n'a pas pu s'ouvrir. Adresse à saisir dans le navigateur : {r.Lien}\n\n{ex.Message}"); }
+        }
         else if (r.Page is not null && Window.GetWindow(this) is MainWindow fenetre) fenetre.Naviguer(r.Page);
     }
 
     private async Task CorrigerAsync(ResultatDiagnostic r, Button bouton)
     {
-        if (MessageBox.Show(r.Confirmation + "\n\nTu pourras revenir en arrière depuis l'Historique.", r.Titre,
+        if (MessageBox.Show(r.Confirmation + "\n\nCe changement pourra être annulé depuis l'Historique.", r.Titre,
                 MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         bouton.IsEnabled = false;
         BoutonRelancer.IsEnabled = false;
@@ -78,16 +80,5 @@ public partial class DiagnosticPage : UserControl
             bouton.IsEnabled = !corrige;
         }
         if (corrige) await LancerAsync();
-    }
-
-    /// <summary>Passe par l'Explorateur pour que le navigateur ne s'ouvre pas en administrateur.</summary>
-    private static void OuvrirLien(string adresse)
-    {
-        try
-        {
-            Process.Start(new ProcessStartInfo(
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), $"\"{adresse}\"") { UseShellExecute = false });
-        }
-        catch (Exception ex) { MessageBox.Show($"Ouvre cette page dans ton navigateur : {adresse}\n\n{ex.Message}"); }
     }
 }

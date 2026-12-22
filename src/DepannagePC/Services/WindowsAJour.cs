@@ -73,14 +73,14 @@ public static class WindowsAJour
             return new(Niveau.Probleme, "Windows n'est plus protégé", "Cette version de Windows ne reçoit plus aucun correctif de sécurité. Il faut passer à Windows 11, ou changer de PC s'il n'est pas compatible.");
         if (w.Build < 22000)
         {
-            const string inscription = "Dans Windows Update, choisis « S'inscrire » aux mises à jour prolongées, ou passe à Windows 11 si le PC est compatible.";
+            const string inscription = "Dans Windows Update, choisissez « S'inscrire » aux mises à jour prolongées, ou passez à Windows 11 si le PC est compatible.";
             if (w.Build < 19045)
-                return new(Niveau.Probleme, "Windows 10 trop ancien", "Cette version ne reçoit plus de correctifs. Installe les mises à jour proposées, puis passe à Windows 11 si le PC est compatible.", "Mettre à jour") { Lien = PageMisesAJour };
+                return new(Niveau.Probleme, "Windows 10 trop ancien", "Cette version ne reçoit plus de correctifs. Installez les mises à jour proposées, puis passez à Windows 11 si le PC est compatible.", "Mettre à jour") { Lien = PageMisesAJour };
             if (jour > FinWindows10Prolonge)
                 return new(Niveau.Probleme, "Windows 10 n'est plus protégé", "Le programme de mises à jour prolongées est terminé. Il faut passer à Windows 11, ou changer de PC s'il n'est pas compatible.", "Mettre à jour") { Lien = PageMisesAJour };
             // Windows ne dit pas simplement si le PC est inscrit ; une mise à jour récente en est le signe.
             return w.DerniereMiseAJour is { } d && (jour - d).TotalDays <= 60
-                ? new(Niveau.Attention, "Windows 10 en fin de vie", $"Ce PC semble encore recevoir des correctifs, jusqu'au {FinWindows10Prolonge:dd/MM/yyyy} au plus tard. Prépare le passage à Windows 11.")
+                ? new(Niveau.Attention, "Windows 10 en fin de vie", $"Ce PC semble encore recevoir des correctifs, jusqu'au {FinWindows10Prolonge:dd/MM/yyyy} au plus tard. Préparez le passage à Windows 11.")
                 : new(Niveau.Probleme, "Windows 10 n'est probablement plus protégé", "Sans inscription, Windows 10 ne reçoit plus de correctifs de sécurité. " + inscription, "Mettre à jour") { Lien = PageMisesAJour };
         }
 
@@ -88,21 +88,21 @@ public static class WindowsAJour
         if (trouvee.Build == 0) return new(Niveau.Ok, "Version de Windows récente", $"Windows 11, version interne {w.Build}.");
         var entreprise = w.Edition.StartsWith("Enterprise", StringComparison.OrdinalIgnoreCase) || w.Edition.StartsWith("Education", StringComparison.OrdinalIgnoreCase);
         if ((entreprise ? trouvee.FinEntreprise : trouvee.FinGrandPublic) is not { } fin)
-            return new(Niveau.Attention, "Version de Windows ancienne", $"{trouvee.Nom} : passe à une version plus récente.", "Mettre à jour") { Lien = PageMisesAJour };
+            return new(Niveau.Attention, "Version de Windows ancienne", $"{trouvee.Nom} : passez à une version plus récente.", "Mettre à jour") { Lien = PageMisesAJour };
         if (jour > fin)
-            return new(Niveau.Probleme, "Version de Windows plus suivie", $"{trouvee.Nom} ne reçoit plus de correctifs de sécurité depuis le {fin:dd/MM/yyyy}. Installe la version suivante, gratuite : tes fichiers et tes programmes restent.", "Mettre à jour") { Lien = PageMisesAJour };
+            return new(Niveau.Probleme, "Version de Windows non prise en charge", $"{trouvee.Nom} ne reçoit plus de correctifs de sécurité depuis le {fin:dd/MM/yyyy}. Installez la version suivante, gratuite : vos fichiers et vos programmes sont conservés.", "Mettre à jour") { Lien = PageMisesAJour };
         if ((fin - jour).TotalDays <= 60)
-            return new(Niveau.Attention, "Version de Windows bientôt plus suivie", $"{trouvee.Nom} reçoit des correctifs jusqu'au {fin:dd/MM/yyyy}. Installe la version suivante d'ici là.", "Mettre à jour") { Lien = PageMisesAJour };
-        return new(Niveau.Ok, "Version de Windows suivie", $"{trouvee.Nom}, correctifs assurés jusqu'au {fin:dd/MM/yyyy}.");
+            return new(Niveau.Attention, "Fin de prise en charge prochaine de Windows", $"{trouvee.Nom} reçoit des correctifs jusqu'au {fin:dd/MM/yyyy}. Installez la version suivante avant cette date.", "Mettre à jour") { Lien = PageMisesAJour };
+        return new(Niveau.Ok, "Version de Windows prise en charge", $"{trouvee.Nom}, correctifs assurés jusqu'au {fin:dd/MM/yyyy}.");
     }
 
     private static ResultatDiagnostic EvaluerDate(EtatWindows w, DateTime jour)
     {
         if (w.DerniereMiseAJour is not { } date)
-            return new(Niveau.Info, "Date de la dernière mise à jour inconnue", "C'est normal si Windows vient d'être installé. Vérifie dans Windows Update qu'il ne reste rien à installer.", "Vérifier") { Lien = PageMisesAJour };
+            return new(Niveau.Info, "Date de la dernière mise à jour inconnue", "C'est normal si Windows vient d'être installé. Vérifiez dans Windows Update qu'aucune mise à jour n'est en attente.", "Vérifier") { Lien = PageMisesAJour };
         // Une mise à jour de sécurité sort chaque mois : au-delà de deux mois, il en manque au moins une.
         return (jour - date).TotalDays > 60
-            ? new(Niveau.Attention, "Mises à jour en retard", $"La dernière mise à jour de sécurité date du {date:dd/MM/yyyy}, alors qu'il en sort une par mois.", "Mettre à jour") { Lien = PageMisesAJour }
+            ? new(Niveau.Attention, "Mises à jour en retard", $"La dernière mise à jour de sécurité date du {date:dd/MM/yyyy}, alors qu'une nouvelle est publiée chaque mois.", "Mettre à jour") { Lien = PageMisesAJour }
             : new(Niveau.Ok, "Windows à jour", $"Dernière mise à jour de sécurité installée le {date:dd/MM/yyyy}.");
     }
 }
