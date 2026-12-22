@@ -51,11 +51,23 @@ public static class ActiviteRepos
             using (p)
             {
                 if (p.Id is 0 or 4 || p.Id == Environment.ProcessId) continue;   // Windows lui-même et nous
-                try { parNom[p.ProcessName] = parNom.GetValueOrDefault(p.ProcessName) + p.PrivateMemorySize64; }
+                try { var nom = NomClair(p.ProcessName); parNom[nom] = parNom.GetValueOrDefault(nom) + p.PrivateMemorySize64; }
                 catch { /* terminé entre-temps */ }
             }
         return string.Join(", ", parNom.OrderByDescending(p => p.Value).Take(combien).Select(p => $"{p.Key} ({p.Value / 1e6:0} Mo)"));
     }
+
+    /// <summary>Les noms techniques qui reviennent partout, traduits ; les autres se reconnaissent d'eux-mêmes.</summary>
+    internal static string NomClair(string processus) => processus.ToLowerInvariant() switch
+    {
+        "svchost" => "services de Windows",
+        "msmpeng" => "antivirus de Windows",
+        "explorer" => "bureau et Explorateur",
+        "dwm" => "affichage de Windows",
+        "searchhost" or "searchindexer" => "recherche de Windows",
+        "msedge" or "msedgewebview2" => "Edge",
+        _ => processus,
+    };
 
     private static Dictionary<int, (string nom, TimeSpan temps)> Releve()
     {
@@ -84,7 +96,7 @@ public static class ActiviteRepos
         var gourmands = programmes.Where(p => p.Pourcent >= 2).OrderByDescending(p => p.Pourcent).Take(3).ToList();
         var detail = $"{total:0} % d'activité alors que le PC devrait être au repos.";
         if (gourmands.Count > 0)
-            detail += " Principaux responsables : " + string.Join(", ", gourmands.Select(p => $"{p.Nom} ({p.Pourcent:0} %)")) + ".";
+            detail += " Principaux responsables : " + string.Join(", ", gourmands.Select(p => $"{NomClair(p.Nom)} ({p.Pourcent:0} %)")) + ".";
         detail += gourmands.Count > 0 && Passagers.Contains(gourmands[0].Nom, StringComparer.OrdinalIgnoreCase)
             ? " C'est un travail normal de Windows (mise à jour, antivirus…) : relance le diagnostic dans une demi-heure."
             : " Si tu as des programmes ouverts ou si tu viens d'allumer le PC, ferme-les, attends quelques minutes et relance le diagnostic. Si un nom inconnu reste en tête, lance une analyse antivirus.";
