@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -19,7 +20,24 @@ public sealed class OperationRegistre
     public bool SiCleExiste { get; set; }
 }
 
-public sealed class Reglage
+/// <summary>Ligne à cocher : prévient l'écran quand la coche change, sans redessiner tout le tableau.</summary>
+public abstract class LigneCochable : INotifyPropertyChanged
+{
+    private bool _selectionne;
+    public bool Selectionne
+    {
+        get => _selectionne;
+        set
+        {
+            if (_selectionne == value) return;
+            _selectionne = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selectionne)));
+        }
+    }
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+public sealed class Reglage : LigneCochable
 {
     public string Id { get; set; } = "";
     public string Categorie { get; set; } = "";
@@ -31,7 +49,6 @@ public sealed class Reglage
     public List<OperationRegistre> Operations { get; set; } = new();
 
     // État d'affichage
-    public bool Selectionne { get; set; }
     public bool DejaApplique { get; set; }
     public string Etat => DejaApplique ? "Déjà en place" : "";
     public string ProfilTexte => Debloat.NomProfil(Profil);
@@ -56,7 +73,7 @@ public sealed class AppliCatalogue
     public string SiTuLaRetires { get; set; } = "";
 }
 
-public sealed class AppliInstallee
+public sealed class AppliInstallee : LigneCochable
 {
     public required string Id { get; init; }
     public required string Nom { get; init; }
@@ -69,7 +86,6 @@ public sealed class AppliInstallee
     /// <summary>Livrée avec Windows ou le PC (provisionnée) : réinstallable sans Internet.</summary>
     public required bool Preinstallee { get; init; }
     public string Origine => Preinstallee ? "Livrée avec le PC" : "Installée par toi";
-    public bool Selectionne { get; set; }
     public string ProfilTexte => Debloat.NomProfil(Profil);
     public int Rang => Debloat.RangProfil(Profil);
 }

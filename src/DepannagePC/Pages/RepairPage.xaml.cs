@@ -10,6 +10,7 @@ public partial class RepairPage : UserControl
 {
     private CancellationTokenSource? _annulation;
     private int _debutDerniereLigne = -1;
+    private int _longueur;
     private bool _derniereEstProgression;
 
     private static readonly string System32 = Environment.GetFolderPath(Environment.SpecialFolder.System);
@@ -44,13 +45,19 @@ public partial class RepairPage : UserControl
 
     private void Annuler_Click(object s, RoutedEventArgs e) => _annulation?.Cancel();
 
+    /// <summary>DISM ne supporte pas d'être lancé deux fois : pas de réparation pendant une optimisation, ni l'inverse.</summary>
     private async Task LancerAsync(params Etape[] etapes)
     {
-        if (_annulation is not null) return;
+        if (!await Operations.EssayerAsync(() => ExecuterEtapesAsync(etapes))) MessageBox.Show(Operations.MessageOccupe);
+    }
+
+    private async Task ExecuterEtapesAsync(Etape[] etapes)
+    {
         _annulation = new CancellationTokenSource();
         Boutons.IsEnabled = false;
         BoutonAnnuler.IsEnabled = true;
         Sortie.Clear();
+        _longueur = 0;
         _debutDerniereLigne = -1;
 
         try
@@ -91,10 +98,16 @@ public partial class RepairPage : UserControl
     {
         var estProgression = ligne.Contains('%') && ligne.Length < 120;
         if (estProgression && _derniereEstProgression && _debutDerniereLigne >= 0)
-            Sortie.Text = Sortie.Text[.._debutDerniereLigne];
-        _debutDerniereLigne = Sortie.Text.Length;
+        {
+            // Remplace la seule dernière ligne : réécrire tout le texte fait clignoter et ralentir l'écran.
+            Sortie.Select(_debutDerniereLigne, _longueur - _debutDerniereLigne);
+            Sortie.SelectedText = "";
+            _longueur = _debutDerniereLigne;
+        }
+        _debutDerniereLigne = _longueur;
         _derniereEstProgression = estProgression;
         Sortie.AppendText(ligne + Environment.NewLine);
+        _longueur += ligne.Length + Environment.NewLine.Length;
         Sortie.ScrollToEnd();
     }
 

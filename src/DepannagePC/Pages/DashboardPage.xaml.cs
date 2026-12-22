@@ -14,11 +14,18 @@ public sealed class LigneCapteur : INotifyPropertyChanged
     public required string Nom { get; init; }
     public required string Type { get; init; }
     private string _valeur = "", _min = "", _max = "";
-    public string Valeur { get => _valeur; set { _valeur = value; Notifier(nameof(Valeur)); } }
-    public string Min { get => _min; set { _min = value; Notifier(nameof(Min)); } }
-    public string Max { get => _max; set { _max = value; Notifier(nameof(Max)); } }
+    public string Valeur { get => _valeur; set => Changer(ref _valeur, value, nameof(Valeur)); }
+    public string Min { get => _min; set => Changer(ref _min, value, nameof(Min)); }
+    public string Max { get => _max; set => Changer(ref _max, value, nameof(Max)); }
     public event PropertyChangedEventHandler? PropertyChanged;
-    private void Notifier(string p) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p));
+
+    /// <summary>Ne redessine la case que si le texte a vraiment changé.</summary>
+    private void Changer(ref string champ, string valeur, string nom)
+    {
+        if (champ == valeur) return;
+        champ = valeur;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nom));
+    }
 }
 
 public partial class DashboardPage : UserControl, IDisposable
@@ -33,14 +40,25 @@ public partial class DashboardPage : UserControl, IDisposable
     {
         InitializeComponent();
         Grille.ItemsSource = _lignes;
-        _minuterie.Tick += async (_, _) => await RafraichirAsync();
+        _minuterie.Tick += async (_, _) =>
+        {
+            // Fenêtre réduite : personne ne regarde, on laisse le processeur tranquille.
+            if (System.Windows.Window.GetWindow(this)?.WindowState == System.Windows.WindowState.Minimized) return;
+            try { await RafraichirAsync(); }
+            catch (Exception ex)
+            {
+                _minuterie.Stop();   // sinon la même erreur reviendrait toutes les 2 secondes
+                Statut.Text = "Lecture des capteurs interrompue : " + ex.Message + " Change d'écran puis reviens pour réessayer.";
+                Journal.Ecrire("Erreur capteurs : " + ex);
+            }
+        };
         Loaded += async (_, _) =>
         {
             try
             {
                 await Task.Run(_capteurs.Ouvrir);
                 await RafraichirAsync();
-                _minuterie.Start();
+                DemarrerMinuterie();
             }
             catch (Exception ex)
             {
@@ -51,13 +69,19 @@ public partial class DashboardPage : UserControl, IDisposable
         Unloaded += (_, _) => _minuterie.Stop();
     }
 
+    /// <summary>L'ouverture des capteurs prend du temps : l'écran a pu être quitté entre-temps.</summary>
+    private void DemarrerMinuterie()
+    {
+        if (IsLoaded) _minuterie.Start();
+    }
+
     private async Task RafraichirAsync()
     {
         if (_lectureEnCours) return;
         _lectureEnCours = true;
         try
         {
-            var mesures = await Task.Run(_capteurs.Lire);
+            var (mesures, pilote) = await Task.Run(() => (_capteurs.Lire(), PiloteCapteurs.EstInstalle));
             foreach (var m in mesures)
             {
                 if (!_parId.TryGetValue(m.Id, out var ligne))
@@ -72,9 +96,8 @@ public partial class DashboardPage : UserControl, IDisposable
             }
             var ventilos = mesures.Count(m => m.Type == SensorType.Fan);
             Statut.Text = $"{mesures.Count} capteurs, dont {ventilos} ventilateur(s). Mise à jour toutes les 2 secondes." +
-                          (ventilos == 0 ? " Aucun ventilateur détecté : fréquent sur les portables, où le constructeur verrouille l'accès." : "") +
-                          "";
-            PanneauPilote.Visibility = PiloteCapteurs.EstInstalle ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+                          (ventilos == 0 ? " Aucun ventilateur détecté : fréquent sur les portables, où le constructeur verrouille l'accès." : "");
+            PanneauPilote.Visibility = pilote ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
         }
         finally { _lectureEnCours = false; }
     }
@@ -98,7 +121,7 @@ public partial class DashboardPage : UserControl, IDisposable
         finally
         {
             BoutonPilote.IsEnabled = true;
-            _minuterie.Start();
+            DemarrerMinuterie();
         }
     }
 

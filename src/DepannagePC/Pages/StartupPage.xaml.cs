@@ -9,12 +9,12 @@ public partial class StartupPage : UserControl
     public StartupPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => Actualiser();
+        Loaded += async (_, _) => await ActualiserAsync();
     }
 
-    private void Actualiser()
+    private async Task ActualiserAsync()
     {
-        try { Grille.ItemsSource = Demarrage.Lister(); }
+        try { Grille.ItemsSource = await Task.Run(Demarrage.Lister); }
         catch (Exception ex) { MessageBox.Show("Lecture impossible : " + ex.Message); }
     }
 
@@ -30,18 +30,17 @@ public partial class StartupPage : UserControl
             selection = selection.Except(proteges).ToList();
         }
         var erreurs = new List<string>();
-        var lance = await Operations.EssayerAsync(() =>
+        var lance = await Operations.EssayerAsync(() => Task.Run(() =>
         {
             foreach (var entree in selection)
             {
                 try { Demarrage.DefinirEtat(entree, activer); }
                 catch (Exception ex) { erreurs.Add($"« {entree.Nom} » : {ex.Message}"); }
             }
-            return Task.CompletedTask;
-        });
+        }));
         if (!lance) MessageBox.Show(Operations.MessageOccupe);
         if (erreurs.Count > 0) MessageBox.Show(string.Join("\n", erreurs), "Certains changements ont échoué");
-        Actualiser();
+        await ActualiserAsync();
     }
 
     private async void DesactiverRecommandes_Click(object s, RoutedEventArgs e)
@@ -57,5 +56,5 @@ public partial class StartupPage : UserControl
 
     private void Desactiver_Click(object s, RoutedEventArgs e) => Changer(false);
     private void Activer_Click(object s, RoutedEventArgs e) => Changer(true);
-    private void Actualiser_Click(object s, RoutedEventArgs e) => Actualiser();
+    private async void Actualiser_Click(object s, RoutedEventArgs e) => await ActualiserAsync();
 }

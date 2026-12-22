@@ -28,7 +28,7 @@
       <Button x:Name="BoutonAnnuler" Content="Annuler" Background="#B91C1C" IsEnabled="False" ToolTip="Arrête une vérification en cours. Les étapes qui réparent (réparer l'image, SFC, nettoyage) ne peuvent pas être interrompues sans risque : le bouton est alors grisé." Click="Annuler_Click"/>
       <TextBlock x:Name="Statut" VerticalAlignment="Center" Margin="8,0,0,8" Foreground="{StaticResource TexteDiscret}"/>
     </StackPanel>
-    <TextBox x:Name="Sortie" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
+    <TextBox x:Name="Sortie" IsUndoEnabled="False" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
              Background="#111116" Foreground="#D1FAE5" BorderThickness="0" Padding="8"/>
   </DockPanel>

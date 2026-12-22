@@ -132,6 +132,9 @@
       <Setter Property="HeadersVisibility" Value="Column"/>
       <Setter Property="AutoGenerateColumns" Value="False"/>
       <Setter Property="CanUserAddRows" Value="False"/>
+      <!-- Défilement au pixel (les lignes n'ont pas toutes la même hauteur) et lignes réutilisées. -->
+      <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
     </Style>
     <Style TargetType="DataGridColumnHeader">
       <Setter Property="Background" Value="{StaticResource FondEnTete}"/>
