@@ -15,7 +15,7 @@ Les suppressions (logiciels, fichiers inutiles) sont définitives : l'applicatio
 L'application s'ouvre sur huit étapes, dans l'ordre d'une intervention de dépannage :
 
 1. **Observer** : le PC est mesuré au repos, puis le diagnostic vérifie son état général.
-2. **Retirer les programmes problématiques** : antivirus non payé, logiciels d'optimisation douteux, logiciels abandonnés.
+2. **Retirer les programmes problématiques** : antivirus non payé, logiciels abandonnés ou signalés comme indésirables.
 3. **Alléger le démarrage** : moins de programmes lancés, donc un PC disponible plus rapidement.
 4. **Alléger Windows** et supprimer les fichiers inutiles.
 5. **Redémarrer et comparer** : à sa réouverture, l'application compare le PC avant et après.
@@ -23,14 +23,15 @@ L'application s'ouvre sur huit étapes, dans l'ordre d'une intervention de dépa
 7. **Réinstaller les logiciels endommagés**, après les avoir complètement retirés.
 8. **Vérifier et conclure** : le problème de départ est contrôlé avec l'utilisateur, puis un bilan est créé.
 
-Chaque étape est facultative, et tous les outils restent accessibles directement dans la « Boîte à outils ».
+Les outils d'une même étape s'enchaînent, et la phrase à expliquer à l'utilisateur reste affichée. Chaque étape est facultative,
+et tous les outils restent accessibles directement depuis le menu.
 
 ## Les outils
 
 | Écran | Utilité | Modifie le PC ? |
 | --- | --- | --- |
 | **Diagnostic** | Vérifie le PC en une vingtaine de secondes : mises à jour de Windows, disques, batterie, pilotes, plantages récents, antivirus, pare-feu, températures, mémoire, réglages modifiés par d'autres logiciels, durée du démarrage, matériel sous ses capacités. Un rapport peut être enregistré. | Non. Si un réglage est incorrect, un bouton « Corriger » propose de le rétablir. Cette correction est annulable. |
-| **Logiciels installés** | Signale les logiciels qui posent souvent problème et explique pourquoi. La désinstallation s'effectue dans BCUninstaller, téléchargé à la demande. Un logiciel endommagé peut être retiré puis réinstallé. | Oui, en cas de désinstallation. **Cette action n'est pas annulable** : l'Historique conserve uniquement la liste. |
+| **Logiciels installés** | Signale les logiciels à retirer ou à vérifier, avec la raison et la source de chaque avis. La désinstallation s'effectue dans BCUninstaller, téléchargé à la demande. Un logiciel endommagé peut être retiré puis réinstallé. | Oui, en cas de désinstallation. **Cette action n'est pas annulable** : l'Historique conserve uniquement la liste. |
 | **Mises à jour** | Réunit les mises à jour de Windows et des logiciels. Chacune affiche son résultat. | Oui. **Cette action n'est pas annulable depuis l'Historique** : un point de restauration est créé au préalable. |
 | **Nettoyer les fichiers** | Supprime les fichiers temporaires, les anciens rapports d'erreur et, sur demande, le contenu de la corbeille. | Oui. **La suppression est définitive.** Vos documents ne sont pas concernés. |
 | **Nettoyer le registre** | Retire les traces de logiciels qui ne sont plus sur le PC. | Oui, et c'est annulable. |
@@ -43,6 +44,7 @@ Chaque étape est facultative, et tous les outils restent accessibles directemen
 | **Installer des logiciels** | Installe à la suite des logiciels courants et gratuits, choisis dans une liste. | Oui. Annuler une installation désinstalle le logiciel. |
 | **Programmes au démarrage** | Empêche les programmes non essentiels de se lancer à l'allumage, pour un démarrage plus rapide. | Oui, et c'est annulable. Aucun programme n'est désinstallé. |
 | **Alléger Windows** | Retire les publicités et les applications superflues, et optimise les réglages de Windows selon un profil au choix. | Oui, et c'est annulable. |
+| **Méthode et limites** | Présente les critères des conseils, leurs sources et ce que l'application ne peut pas garantir. | Non. |
 | **Historique** | Liste tous les changements effectués par l'application, avec la possibilité de les annuler un par un ou tous à la fois. | Il permet de revenir à l'état d'origine. |
 
 ## Les 4 profils d'optimisation
@@ -65,6 +67,8 @@ Chaque profil inclut le précédent : Recommandé applique tous les réglages de
 - **Point de restauration** : il est créé avant chaque optimisation, désinstallation, mise à jour ou installation de pilote.
 - **Aucune suppression sans accord** : une désinstallation ou un nettoyage demande toujours une confirmation. Les programmes au démarrage sont désactivés, pas désinstallés, et les applications retirées peuvent être réinstallées.
 - **Éléments essentiels protégés** : antivirus, son, pilotes, clavier et souris ne peuvent pas être désactivés.
+- **Conseils justifiés** : un logiciel n'est classé « À retirer » que si une source publique le concerne. Le propriétaire du PC décide.
+- **Limites annoncées** : l'application indique ce que le PC ne permet pas, et conseille un technicien si le matériel semble en cause.
 
 Les réparations ne sont pas annulables, car elles rétablissent l'état d'origine de Windows : fichiers système (SFC et DISM), Windows Update et Defender.
 Seuls les réglages corrigés par la réparation de Windows Update peuvent être annulés. Le nettoyage des anciennes versions de fichiers de Windows est également définitif.

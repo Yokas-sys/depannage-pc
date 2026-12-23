@@ -3,6 +3,19 @@
 Nouveautés et corrections de chaque version de DépannagePC, de la plus récente à la plus ancienne.
 L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
+## v0.9.5 — Clarté du parcours et des conseils
+- **Parcours plus lisible** : seule l'étape en cours est ouverte, avec un seul bouton principal. Les étapes faites affichent leur résultat.
+  - Les outils d'une même étape s'enchaînent : une étape n'est faite qu'après tous ses outils, ce qui évite d'oublier le nettoyage ou les pilotes.
+  - La phrase à expliquer à l'utilisateur reste visible pendant l'utilisation de l'outil.
+  - Pendant l'étape 1, le diagnostic annonce les actions prévues plus tard au lieu de les proposer tout de suite.
+  - Un second redémarrage est proposé après les mises à jour, si Windows le demande.
+- **Menu** : les outils sont rangés par thème.
+- **Configuration du PC** : l'application indique avant l'essai ce qui n'est pas disponible, et pourquoi (réglage des ventilateurs sur un ordinateur portable, test de refroidissement). Le diagnostic précise les vérifications non prévues pour le PC.
+- **Avis d'un technicien** : un avertissement apparaît quand les signes relevés dépassent ce qu'un logiciel peut réparer. Il n'empêche aucune action.
+- **Méthode et limites** : nouvel écran avec les critères des conseils, leurs sources, ce qui peut être annulé et ce qui ne le peut pas.
+- **Logiciels installés** : « Pourquoi ce conseil ? » indique la source de chaque avis. Sans source publique, un logiciel est désormais « À vérifier » et non « À retirer ».
+- **Alléger Windows** : les profils se lisent sans défilement. **Programmes au démarrage** : les détails techniques sont masqués par défaut.
+
 ## v0.9.4 — Conseils, installation en lot et rapport
 - **Installer des logiciels** : seize logiciels courants et gratuits, à cocher et à installer à la suite. Annuler une installation depuis l'Historique désinstalle le logiciel.
 - **Test de refroidissement** (écran Températures) : le processeur travaille au maximum pendant 3 minutes. L'application contrôle sa température, sa vitesse et l'exactitude de ses calculs.
