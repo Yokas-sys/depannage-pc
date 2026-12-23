@@ -14,9 +14,19 @@ on:
 permissions:
   contents: read
 
+# Trois machines en parallèle : les essais lents, les autres tests et l'exe ne dépendent pas les uns des autres.
 jobs:
-  build:
+  tests:
+    name: Tests (${{ matrix.nom }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: après redémarrage
+            filtre: FullyQualifiedName~ApresRedemarrage
+          - nom: le reste
+            filtre: FullyQualifiedName!~ApresRedemarrage
     steps:
       # Actions épinglées sur un commit précis : un tag peut être déplacé, pas un SHA.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,7 +36,17 @@ jobs:
       - name: Tests
         env:
           DPC_CAPTURES: ${{ inputs.captures }}
-        run: dotnet test tests/DepannagePC.Tests -c Release --logger "console;verbosity=detailed"
+        run: dotnet test tests/DepannagePC.Tests -c Release --filter "${{ matrix.filtre }}" --logger "console;verbosity=detailed"
+
+  exe:
+    name: Exe
+    runs-on: windows-latest
+    steps:
+      # Actions épinglées sur un commit précis : un tag peut être déplacé, pas un SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
       - name: Compiler l'exe portable
         run: >
           dotnet publish src/DepannagePC/DepannagePC.csproj -c Release -r win-x64

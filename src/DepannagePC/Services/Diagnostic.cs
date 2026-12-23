@@ -46,6 +46,7 @@ public static class Diagnostic
             ("mémoire", Un(Memoire)),
             ("pilotes", Plusieurs(Pilotes.Diagnostiquer)),
             ("plantages récents", Plusieurs(Plantages.Diagnostiquer)),
+            ("connexion réseau", Reseau.DiagnostiquerAsync),
             ("horloge de Windows", Un(ReglagesSuspects.HorlogeAsync)),
             ("entretien de Windows", Un(ReglagesSuspects.Maintenance)),
             ("entretien du SSD", Un(ReglagesSuspects.Trim)),

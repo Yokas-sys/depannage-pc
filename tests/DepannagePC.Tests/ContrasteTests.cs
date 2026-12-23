@@ -166,14 +166,20 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 };
                 break;
             case DiagnosticPage:
-                var liste = (ItemsControl)page.FindName("Liste");
-                liste.ItemsSource = new[]
+                ((CartesDiagnostic)page.FindName("Cartes")).Resultats = new[]
                 {
                     new ResultatDiagnostic(Niveau.Probleme, "Version de Windows plus suivie", "Un détail.", "Mettre à jour"),
                     new ResultatDiagnostic(Niveau.Attention, "Mises à jour en retard", "Un détail.", "Mettre à jour"),
                     new ResultatDiagnostic(Niveau.Info, "Santé du disque inconnue", "Un détail."),
                     new ResultatDiagnostic(Niveau.Ok, "Pare-feu actif", "Un détail."),
                 };
+                break;
+            case ReseauPage:
+                ((TextBlock)page.FindName("Statut")).Text = "Un point à vérifier.";
+                ((CartesDiagnostic)page.FindName("Cartes")).Resultats = new[] { ReglagesReseau.EvaluerProxy("127.0.0.1:8080", null, _ => false)!, new ResultatDiagnostic(Niveau.Ok, "Connexion à Internet fonctionnelle", "Wi-Fi, délai de réponse de 14 ms.") };
+                var mesures = ServeurDns.Options.Select((o, i) => new MesureDns(o, i == 3 ? null : 38 - 12 * i, i == 0)).ToList();
+                ((ItemsControl)page.FindName("ListeDns")).ItemsSource = mesures;
+                ((TextBlock)page.FindName("ConseilDns")).Text = ServeurDns.Conseiller(mesures);
                 break;
             case DashboardPage:
                 ((FrameworkElement)page.FindName("PanneauPilote")).Visibility = Visibility.Visible;

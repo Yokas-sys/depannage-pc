@@ -44,6 +44,10 @@ public static class Historique
     public const string TypePiloteInstalle = "PiloteInstalle";
     public const string TypeOptionDemarrage = "OptionDemarrage";
     public const string TypeModeAlimentation = "ModeAlimentation";
+    public const string TypeDns = "Dns";
+    public const string TypeFichierHosts = "FichierHosts";
+    public const string TypeReceptionReseau = "ReceptionReseau";
+    public const string TypeVeilleReseau = "VeilleReseau";
     /// <summary>Gardé pour mémoire : l'appli ne sait pas réinstaller un logiciel, elle ouvre le site de l'éditeur.</summary>
     public const string TypeLogicielRetire = "LogicielRetire";
 
@@ -300,11 +304,7 @@ public static class Historique
                 AnnulerValeurRegistre(c, forcer);
                 break;
             case TypeCleRegistreSupprimee:
-                var sauvegarde = c.Donnees["sauvegarde"] ?? "";
-                if (!EstDans(sauvegarde, DossierSauvegardes) || !sauvegarde.EndsWith(".reg", StringComparison.OrdinalIgnoreCase)
-                    || sauvegarde.Contains('"') || (ProtegerDossier && !DossierProtege.FichierDeConfiance(sauvegarde)))
-                    throw new InvalidOperationException("Sauvegarde du registre non fiable : annulation refusée.");
-                var code = await ExecuterReg($"import \"{sauvegarde}\"");
+                var code = await ExecuterReg($"import \"{SauvegardeFiable(c, ".reg")}\"");
                 if (code != 0) throw new InvalidOperationException($"Réimport du registre refusé (code {code}).");
                 break;
             case TypeAppliRetiree:
@@ -320,6 +320,18 @@ public static class Historique
             case TypeModeAlimentation:
                 await ReglagesSuspects.AnnulerModeAlimentationAsync(c, forcer);
                 break;
+            case TypeDns:
+                await ServeurDns.AnnulerAsync(c, forcer);
+                break;
+            case TypeFichierHosts:
+                await ReglagesReseau.AnnulerHostsAsync(c, forcer);
+                break;
+            case TypeReceptionReseau:
+                await ReglagesReseau.AnnulerReceptionAsync(c, forcer);
+                break;
+            case TypeVeilleReseau:
+                await Task.Run(() => ReparationReseau.AnnulerVeille(c));
+                break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");
         }
@@ -334,6 +346,16 @@ public static class Historique
         }
         Journal.Ecrire($"ANNULÉ : [{c.Module}] {c.Description}");
         Modifie?.Invoke();
+    }
+
+    /// <summary>Chemin d'une copie faite par l'appli, après avoir vérifié qu'elle vient bien de son dossier protégé.</summary>
+    internal static string SauvegardeFiable(Changement c, string extension)
+    {
+        var fichier = c.Donnees.GetValueOrDefault("sauvegarde") ?? "";
+        if (!EstDans(fichier, DossierSauvegardes) || !fichier.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+            || fichier.Contains('"') || (ProtegerDossier && !DossierProtege.FichierDeConfiance(fichier)))
+            throw new InvalidOperationException("Sauvegarde absente ou non fiable : annulation refusée.");
+        return fichier;
     }
 
     public sealed record ResultatAnnulation(List<string> Erreurs, List<Changement> Conflits);
@@ -417,7 +439,7 @@ public static class Historique
 
     /// <summary>
     /// N'accepte que des clés que l'appli sait écrire : le catalogue de débloat, les corrections du
-    /// diagnostic, la réparation de Windows Update et les interrupteurs du démarrage (StartupApproved et tâches des applis du Store). Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
+    /// diagnostic, la réparation de Windows Update, les réglages réseau et les interrupteurs du démarrage (StartupApproved et tâches des applis du Store). Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
     /// </summary>
     private static bool OperationConnue(RegistryHive ruche, string cle, string nom)
     {
@@ -427,12 +449,13 @@ public static class Historique
             if (i <= 0 || !cle.StartsWith("S-1-5-", StringComparison.OrdinalIgnoreCase)) return false;
             var reste = cle[(i + 1)..];
             if (Demarrage.EstTacheStore(cle, nom)) return true;
-            if (Demarrage.EstCleApprouve(reste) || Debloat.EstOperationConnue(RegistryHive.CurrentUser, reste, nom)) return true;
+            if (Demarrage.EstCleApprouve(reste) || Debloat.EstOperationConnue(RegistryHive.CurrentUser, reste, nom)
+                || ReglagesReseau.EstOperationConnue(RegistryHive.CurrentUser, reste, nom)) return true;
         }
         if (ruche == RegistryHive.CurrentUser && Demarrage.EstCleApprouve(cle)) return true;
         if (ruche == RegistryHive.LocalMachine && Demarrage.EstCleApprouve(cle)) return true;
         return Debloat.EstOperationConnue(ruche, cle, nom) || ReglagesSuspects.EstOperationConnue(ruche, cle, nom)
-               || ReparationWindowsUpdate.EstOperationConnue(ruche, cle, nom);
+               || ReparationWindowsUpdate.EstOperationConnue(ruche, cle, nom) || ReglagesReseau.EstOperationConnue(ruche, cle, nom);
     }
 
     internal static bool EstDans(string chemin, string dossier)

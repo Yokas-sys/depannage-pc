@@ -49,6 +49,7 @@ public partial class MainWindow : Window
                 "logiciels" => new LogicielsPage(),
                 "nettoyage" => new NettoyagePage(),
                 "pilotes" => new PilotesPage(),
+                "reseau" => new ReseauPage(),
                 "bilan" => new BilanPage(),
                 "dashboard" => new DashboardPage(),
                 "misesajour" => new MisesAJourPage(),
