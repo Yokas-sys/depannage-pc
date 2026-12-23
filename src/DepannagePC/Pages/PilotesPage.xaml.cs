@@ -50,7 +50,13 @@ public partial class PilotesPage : UserControl
     {
         // Même en cas d'échec, l'étape a été tentée : Snappy devient accessible.
         _windowsEssaye = true;
-        var pilotes = Choisir(_erreurs, await MisesAJourWindows.ChercherPilotesAsync());
+        List<MiseAJourWindows> proposes;
+        try { proposes = await MisesAJourWindows.ChercherPilotesAsync(); }
+        catch (InvalidOperationException ex) when (_erreurs.Any(p => p.Classe.Equals("Net", StringComparison.OrdinalIgnoreCase)))
+        {
+            return ex.Message + " Si c'est la carte réseau qui est en erreur, téléchargez son pilote sur le site du fabricant depuis un autre PC, puis copiez-le avec une clé USB.";
+        }
+        var pilotes = Choisir(_erreurs, proposes);
         if (pilotes.Count == 0)
             return MisesAJourWindows.PilotesBloques()
                 ? "Les pilotes de Windows Update sont bloqués par un réglage du PC. S'il vient de DépannagePC, annulez « Bloquer les pilotes via Windows Update » dans l'Historique, puis réessayez."
@@ -98,7 +104,7 @@ public partial class PilotesPage : UserControl
     private async void Snappy_Click(object s, RoutedEventArgs e)
     {
         if (MessageBox.Show("Dans Snappy Driver Installer :\n\n" +
-                            "1. Choisissez de télécharger uniquement les index, et non tous les pilotes (plusieurs dizaines de Go).\n" +
+                            "1. Choisissez « Télécharger les index uniquement ». Télécharger tous les pilotes prendrait plusieurs dizaines de Go.\n" +
                             "2. Cochez uniquement les périphériques affichés ici en erreur, puis lancez l'installation.\n" +
                             "3. Fermez Snappy : la liste se mettra à jour ici.\n\n" +
                             "Ne remplacez pas les autres pilotes, même si une version plus récente est proposée. Un point de restauration est créé au préalable." +

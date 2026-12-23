@@ -276,17 +276,7 @@ public sealed class ParcoursTests : IDisposable
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") return;
         var chrono = Stopwatch.StartNew();
-        try { await outil.PreparerAsync(); }
-        finally
-        {
-            var outils = Path.Combine(Historique.Dossier, "Outils");
-            if (Directory.Exists(outils)) foreach (var f in Directory.EnumerateFiles(outils, "*", SearchOption.AllDirectories).Take(30)) _sortie.WriteLine("  " + f);
-        }
-        // TEMPORAIRE
-        foreach (var f in Directory.EnumerateFiles(Path.Combine(Historique.Dossier, "Outils"), "french.txt", SearchOption.AllDirectories))
-            foreach (var l in File.ReadLines(f).Where(l => l.Contains("ndex") || l.Contains("élécharg") || l.Contains("restaur"))) _sortie.WriteLine("LANGUE " + l);
-        using (var client = new System.Net.Http.HttpClient())
-        using (var r = await client.SendAsync(new(System.Net.Http.HttpMethod.Head, outil.Adresse))) _sortie.WriteLine($"TAILLE {outil.Nom} {r.Content.Headers.ContentLength / 1e6:0.0} Mo");
+        await outil.PreparerAsync();
         _sortie.WriteLine($"{outil.Nom} téléchargé, vérifié et extrait en {chrono.Elapsed.TotalSeconds:0} s");
         using (var processus = outil.Ouvrir())
         {

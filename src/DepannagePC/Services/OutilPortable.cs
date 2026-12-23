@@ -23,7 +23,7 @@ public sealed record OutilPortable(string Nom, string Version, string Adresse, s
     /// <summary>Snappy Driver Installer Origin, licence GPLv3 : recherche de pilotes.</summary>
     public static readonly OutilPortable Snappy = new("Snappy Driver Installer", "2.0.10.898",
         "https://www.glenn.delahoy.com/downloads/sdio/SDIO_2.0.10.898.zip",
-        "A1B8A52C453BE538457B9D3B74DEEFC5EDA22943E8B19C62A610E60AC8CEF6B1", 10, "SDIO_x64_R*.exe",
+        "A1B8A52C453BE538457B9D3B74DEEFC5EDA22943E8B19C62A610E60AC8CEF6B1", 12, "SDIO_x64_R*.exe",
         "https://www.glenn.delahoy.com/snappy-driver-installer-origin/");
 
     private static string DossierOutils => Path.Combine(Historique.Dossier, "Outils");
