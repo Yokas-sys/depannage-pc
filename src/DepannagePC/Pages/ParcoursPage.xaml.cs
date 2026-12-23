@@ -14,7 +14,6 @@ public sealed class LigneEtape(Etape etape, SuiviParcours? suivi)
     private readonly bool redemarrage = etape.Id == Parcours.Redemarrage;
 
     public Etape Etape => etape;
-    public EtatEtape Etat => etat;
     public string Marque => etat switch { EtatEtape.Faite => "✓", EtatEtape.Passee => "–", _ => etape.Numero.ToString() };
     public string Couleur => etat == EtatEtape.Faite ? "#4ADE80" : "#C3C9D4";
     public string EtatTexte => etat switch { EtatEtape.Faite => "  ·  fait", EtatEtape.Passee => "  ·  passé", _ => "" };
@@ -45,7 +44,20 @@ public partial class ParcoursPage : UserControl
     public ParcoursPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => { if (!_mesure) Afficher(); };
+        Loaded += (_, _) =>
+        {
+            if (_mesure) return;
+            Afficher();
+            // Une fois la liste dessinée, l'étape en cours est amenée à l'écran : les étapes faites la repoussent vers le bas.
+            Dispatcher.BeginInvoke(MontrerEtapeEnCours, System.Windows.Threading.DispatcherPriority.Loaded);
+        };
+    }
+
+    private void MontrerEtapeEnCours()
+    {
+        if (Parcours.Courant is not { } c) return;
+        var i = Parcours.Etapes.ToList().FindIndex(e => c.Etat(e.Id) == EtatEtape.AFaire);
+        if (i > 0) (Liste.ItemContainerGenerator.ContainerFromIndex(i) as FrameworkElement)?.BringIntoView();
     }
 
     internal void Afficher()

@@ -186,7 +186,8 @@ public sealed class ApresRedemarrageTests : IDisposable
             Assert.Empty(Directory.GetDirectories(Path.Combine(windows, "SoftwareDistribution"), "*.dpc-ancien"));
             _sortie.WriteLine("catroot2 écarté restant : " + Directory.Exists(Path.Combine(windows, "System32", "catroot2.dpc-ancien")));
 
-            Assert.Empty((await Historique.AnnulerToutAsync()).Erreurs);
+            // Windows peut changer de lui-même le démarrage de bits : l'annulation demande alors confirmation, donnée ici.
+            Assert.Empty((await Historique.AnnulerToutAsync(forcer: true)).Erreurs);
             Assert.Equal((4, 1), ((int)Registry.GetValue(service, "Start", 0)!, (int)Registry.GetValue(strategie, "NoAutoUpdate", 0)!));
         }
         finally

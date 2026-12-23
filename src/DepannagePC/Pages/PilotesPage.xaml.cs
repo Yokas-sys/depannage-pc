@@ -51,7 +51,10 @@ public partial class PilotesPage : UserControl
         // Même en cas d'échec, l'étape a été tentée : Snappy devient accessible.
         _windowsEssaye = true;
         var pilotes = Choisir(_erreurs, await MisesAJourWindows.ChercherPilotesAsync());
-        if (pilotes.Count == 0) return "Windows Update n'a pas de pilote pour ces périphériques. Essayez Snappy Driver Installer.";
+        if (pilotes.Count == 0)
+            return MisesAJourWindows.PilotesBloques()
+                ? "Les pilotes de Windows Update sont bloqués par un réglage du PC. S'il vient de DépannagePC, annulez « Bloquer les pilotes via Windows Update » dans l'Historique, puis réessayez."
+                : "Windows Update n'a pas de pilote pour ces périphériques. Essayez Snappy Driver Installer.";
         if (MessageBox.Show("Pilotes trouvés :\n- " + string.Join("\n- ", pilotes.Select(p => p.Titre)) +
                             "\n\nLes installer ? L'écran peut clignoter ou le réseau se couper quelques secondes. Un point de restauration est créé au préalable.",
                 "Installer les pilotes", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return "Installation abandonnée. Aucun changement n'a été effectué.";

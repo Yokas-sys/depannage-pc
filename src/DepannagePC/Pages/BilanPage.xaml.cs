@@ -8,8 +8,11 @@ using Microsoft.Win32;
 
 namespace DepannagePC.Pages;
 
-public partial class BilanPage : UserControl
+public partial class BilanPage : UserControl, IDisposable
 {
+    /// <summary>Le parcours affiché : la saisie ne doit jamais être recopiée dans le suivant.</summary>
+    private SuiviParcours? _suivi;
+
     public BilanPage()
     {
         InitializeComponent();
@@ -20,7 +23,7 @@ public partial class BilanPage : UserControl
 
     internal void Afficher()
     {
-        var c = Parcours.Courant;
+        var c = _suivi = Parcours.Courant;
         Absent.Visibility = c is null ? Visibility.Visible : Visibility.Collapsed;
         Panneau.Visibility = c is null ? Visibility.Collapsed : Visibility.Visible;
         if (c is null) return;
@@ -40,11 +43,14 @@ public partial class BilanPage : UserControl
 
     private void Retenir()
     {
-        if (Parcours.Courant is not { } c || Panneau.Visibility != Visibility.Visible) return;
+        if (_suivi is not { } c || c != Parcours.Courant) return;
         (c.Resultat, c.Remarques, c.Intervenant) = (Choix, Remarques.Text.Trim(), Intervenant.Text.Trim());
         try { Parcours.Enregistrer(); }
         catch (Exception ex) { Journal.Ecrire("Bilan non enregistré : " + ex.Message); }
     }
+
+    /// <summary>Appelé à la fermeture de l'application, quand cet écran est encore ouvert.</summary>
+    public void Dispose() => Retenir();
 
     // ---------- Création ----------
 

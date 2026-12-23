@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 namespace DepannagePC.Services;
 
@@ -26,6 +27,10 @@ public static class MisesAJourWindows
     /// <summary>Pilotes proposés, y compris ceux que Windows range dans les mises à jour facultatives.</summary>
     public static Task<List<MiseAJourWindows>> ChercherPilotesAsync() => ChercherAsync(
         "(IsInstalled=0 and IsHidden=0 and Type='Driver') or (IsInstalled=0 and IsHidden=0 and Type='Driver' and DeploymentAction='OptionalInstallation')");
+
+    /// <summary>Réglage du profil Total (« Bloquer les pilotes via Windows Update ») : la recherche ne trouverait rien.</summary>
+    public static bool PilotesBloques() =>
+        Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 0) is 1;
 
     private static Task<List<MiseAJourWindows>> ChercherAsync(string criteres) => Task.Run(() =>
     {

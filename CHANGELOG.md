@@ -3,6 +3,19 @@
 Nouveautés et corrections de chaque version de DépannagePC, de la plus récente à la plus ancienne.
 L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
+## v0.9.0 — Après le redémarrage
+Le parcours passe de cinq à huit étapes : mettre à jour et réparer, réinstaller les logiciels endommagés, vérifier et conclure.
+- **Mises à jour** : celles de Windows et des logiciels installés sont réunies dans une seule liste, installées une par une et avec leur résultat.
+  - Les mises à jour facultatives et les changements de version majeure d'un logiciel ne sont pas cochés d'office.
+  - Un point de restauration est créé au préalable. L'installation peut être arrêtée entre deux mises à jour.
+- **Réparer Windows Update** : réactive les services désactivés, retire les blocages, remet à zéro les dossiers de travail, puis vérifie qu'une recherche fonctionne.
+- **Réparer Defender** : réactive l'antivirus de Windows et télécharge de nouveau ses définitions de virus. Sans effet si un autre antivirus est actif.
+- **Pilotes** : liste uniquement les périphériques en erreur. Le pilote est cherché dans Windows Update, puis avec **Snappy Driver Installer Origin**, puis sur le site du fabricant.
+- **Réinstallation propre** : un logiciel endommagé est désinstallé complètement avec BCUninstaller, puis réinstallé dans sa dernière version.
+  La liste des logiciels à réinstaller est conservée après un redémarrage.
+- **Bilan de l'intervention** : problème de départ, résultat, comparaison avant et après, actions effectuées et points à surveiller, dans une page à imprimer ou à transmettre. Rien n'est envoyé en ligne.
+- **Parcours** : une étape terminée se réduit à une ligne, et les boutons de redémarrage et de comparaison se trouvent dans leur étape.
+
 ## v0.8.0 — Parcours de remise en état
 - **Remise en état du PC** : l'application s'ouvre sur un parcours en cinq étapes, dans l'ordre d'une intervention de dépannage.
   Observer, retirer les programmes problématiques, alléger le démarrage, alléger Windows, redémarrer et comparer.
