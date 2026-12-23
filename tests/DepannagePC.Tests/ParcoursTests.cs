@@ -116,7 +116,7 @@ public sealed class ParcoursTests : IDisposable
     public void ChaqueEtapeMeneAUnEcranConnu()
     {
         Assert.Equal(Enumerable.Range(1, Parcours.Etapes.Count), Parcours.Etapes.Select(e => e.Numero));
-        Assert.All(Parcours.Etapes.SelectMany(e => e.Ecrans), e => Assert.Contains(e.Page, new[] { "diagnostic", "logiciels", "startup", "debloat", "nettoyage", "misesajour", "repair" }));
+        Assert.All(Parcours.Etapes.SelectMany(e => e.Ecrans), e => Assert.Contains(e.Page, new[] { "diagnostic", "logiciels", "startup", "debloat", "nettoyage", "misesajour", "repair", "pilotes", "bilan" }));
     }
 
     // ---------- Mesures ----------
@@ -265,29 +265,39 @@ public sealed class ParcoursTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(Historique.Dossier, "Telechargements")));
     }
 
-    /// <summary>Téléchargement et ouverture réels, seulement sur GitHub Actions (80 Mo).</summary>
+    /// <summary>Téléchargement et ouverture réels, seulement sur GitHub Actions.</summary>
     [Fact]
-    public async Task BCUninstallerSOuvrePourDeVrai()
+    public Task BCUninstallerSOuvrePourDeVrai() => OuvrirPourDeVrai(OutilPortable.BCUninstaller);
+
+    [Fact]
+    public Task SnappySOuvrePourDeVrai() => OuvrirPourDeVrai(OutilPortable.Snappy);
+
+    private async Task OuvrirPourDeVrai(OutilPortable outil)
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") return;
         var chrono = Stopwatch.StartNew();
-        await BCUninstaller.PreparerAsync();
-        _sortie.WriteLine($"Téléchargé, vérifié et extrait en {chrono.Elapsed.TotalSeconds:0} s");
-        using (var bcu = BCUninstaller.Ouvrir())
+        try { await outil.PreparerAsync(); }
+        finally
         {
-            while (bcu.MainWindowHandle == IntPtr.Zero && !bcu.HasExited && chrono.Elapsed < TimeSpan.FromMinutes(3))
+            var outils = Path.Combine(Historique.Dossier, "Outils");
+            if (Directory.Exists(outils)) foreach (var f in Directory.EnumerateFiles(outils, "*", SearchOption.AllDirectories).Take(30)) _sortie.WriteLine("  " + f);
+        }
+        _sortie.WriteLine($"{outil.Nom} téléchargé, vérifié et extrait en {chrono.Elapsed.TotalSeconds:0} s");
+        using (var processus = outil.Ouvrir())
+        {
+            while (processus.MainWindowHandle == IntPtr.Zero && !processus.HasExited && chrono.Elapsed < TimeSpan.FromMinutes(3))
             {
                 await Task.Delay(500);
-                bcu.Refresh();
+                processus.Refresh();
             }
-            Assert.False(bcu.HasExited, "BCUninstaller s'est fermé tout seul.");
-            Assert.NotEqual(IntPtr.Zero, bcu.MainWindowHandle);
-            _sortie.WriteLine("Fenêtre : " + bcu.MainWindowTitle);
-            bcu.Kill(entireProcessTree: true);
-            await bcu.WaitForExitAsync();
+            Assert.False(processus.HasExited, outil.Nom + " s'est fermé tout seul.");
+            Assert.NotEqual(IntPtr.Zero, processus.MainWindowHandle);
+            _sortie.WriteLine("Fenêtre : " + processus.MainWindowTitle);
+            processus.Kill(entireProcessTree: true);
+            await processus.WaitForExitAsync();
         }
         await Task.Delay(1000);   // Windows relâche les fichiers juste après
-        BCUninstaller.Supprimer();
-        Assert.False(BCUninstaller.EstPret);
+        OutilPortable.ToutSupprimer();
+        Assert.False(outil.EstPret);
     }
 }

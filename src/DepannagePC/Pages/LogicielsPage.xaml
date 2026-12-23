@@ -16,16 +16,39 @@
       </StackPanel>
     </Border>
 
+    <Border DockPanel.Dock="Top" x:Name="PanneauReinstaller" Background="{StaticResource FondSelection}" CornerRadius="6" Padding="14,10,14,4" Margin="0,0,0,12" Visibility="Collapsed">
+      <StackPanel>
+        <TextBlock Text="À réinstaller" FontWeight="SemiBold" Margin="0,0,0,6" Foreground="{StaticResource Texte}"/>
+        <ItemsControl x:Name="ListeReinstaller">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                  <Button Content="{Binding Texte}" Background="{StaticResource Valider}" Click="Reinstaller_Click" Visibility="{Binding Visible}"/>
+                  <Button Content="Retirer de la liste" Background="#374151" Click="Oublier_Click" ToolTip="Le logiciel ne sera pas réinstallé. Rien d'autre n'est modifié."/>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,8" Foreground="{StaticResource Texte}">
+                  <Run Text="{Binding Logiciel.Nom, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="{Binding Etat, Mode=OneWay}"/>
+                </TextBlock>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+
     <WrapPanel DockPanel.Dock="Top" x:Name="Boutons">
       <Button Content="Désinstaller avec BCUninstaller" Click="Bcu_Click"
               ToolTip="Crée un point de restauration, télécharge BCUninstaller (80 Mo, la première fois) et l'ouvre. Il n'est pas installé sur le PC et il est effacé à la fin du parcours."/>
+      <Button x:Name="BoutonReinstaller" Content="Réinstaller le logiciel sélectionné" IsEnabled="False" Click="ReinstallerSelection_Click"
+              ToolTip="Pour un logiciel qui plante ou ne s'ouvre plus : le désinstalle complètement avec BCUninstaller, puis réinstalle sa dernière version. Sélectionnez d'abord une ligne."/>
       <Button Content="Applications de Windows" Background="#4B5563" Click="Windows_Click" ToolTip="Ouvre la liste de Windows. Utile sans connexion Internet ou pour un seul logiciel."/>
       <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click" ToolTip="Relit la liste et note dans l'Historique les logiciels qui ont disparu."/>
     </WrapPanel>
     <Button DockPanel.Dock="Bottom" x:Name="BoutonAnnuler" Content="Annuler le téléchargement" Background="#B91C1C" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" Click="Annuler_Click"/>
     <TextBlock DockPanel.Dock="Top" x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{StaticResource Texte}"/>
 
-    <DataGrid x:Name="Grille" IsReadOnly="True">
+    <DataGrid x:Name="Grille" IsReadOnly="True" SelectionMode="Single" SelectionChanged="Grille_SelectionChanged">
       <DataGrid.Columns>
         <DataGridTemplateColumn Header="Logiciel" Width="*" SortMemberPath="Nom">
           <DataGridTemplateColumn.CellTemplate>

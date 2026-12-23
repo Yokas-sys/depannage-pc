@@ -7,9 +7,6 @@ namespace DepannagePC.Services;
 /// <summary>Une ligne d'un tableau de winget. <paramref name="Disponible"/> est vide quand rien de plus récent n'existe.</summary>
 public sealed record PaquetWinget(string Nom, string Id, string Version, string Disponible)
 {
-    /// <summary>winget raccourcit les longs identifiants dans ses tableaux.</summary>
-    public bool IdTronque => Id.EndsWith('…');
-
     /// <summary>
     /// Passage de la version 3 à la 4, par exemple : peut demander une nouvelle licence ou convertir des
     /// données. Au-delà de 20, le numéro change à chaque parution (navigateurs, 7-Zip) et ne dit rien.
@@ -67,13 +64,42 @@ public static class Winget
             .OrderBy(p => p.Id == "Microsoft.AppInstaller").ThenBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
 
     public static Task<int> MettreAJourAsync(PaquetWinget paquet) =>
-        ExecuterAsync($"upgrade {Viser(paquet)} {Installation}");
+        ExecuterAsync($"upgrade {Viser(paquet.Id)} {Installation}");
+
+    // ---------- Réinstallation ----------
+
+    /// <summary>Identifiant d'un logiciel installé, d'après son nom ; null s'il est absent du catalogue ou ambigu.</summary>
+    public static async Task<string?> TrouverIdAsync(string nom)
+    {
+        try { return ChoisirId(nom, await LireTableauAsync("list " + Communs)); }
+        catch (InvalidOperationException ex)
+        {
+            Journal.Ecrire($"Identifiant winget de « {nom} » : {ex.Message}");
+            return null;
+        }
+    }
+
+    internal static string? ChoisirId(string nom, IEnumerable<PaquetWinget> installes)
+    {
+        var ids = installes.Where(p => p.Nom.EndsWith('…')
+                ? nom.StartsWith(p.Nom.TrimEnd('…'), StringComparison.OrdinalIgnoreCase)
+                : nom.Equals(p.Nom, StringComparison.OrdinalIgnoreCase))
+            .Select(p => p.Id).Distinct().ToList();
+        return ids.Count == 1 ? ids[0] : null;
+    }
 
     /// <summary>
-    /// Identifiant raccourci : recherche par le début, sans « -e ». Si plusieurs logiciels correspondent,
+    /// Installe la dernière version. Si l'application tourne avec un autre compte que celui de la session,
+    /// l'installation vise tout le PC : sinon le logiciel irait dans le mauvais compte.
+    /// </summary>
+    public static Task<int> InstallerAsync(string id) =>
+        ExecuterAsync($"install {Viser(id)}{(Utilisateur.EstAutreCompte ? " --scope machine" : "")} {Installation}");
+
+    /// <summary>
+    /// Identifiant raccourci par winget dans son tableau : recherche par le début, sans « -e ». Si plusieurs logiciels correspondent,
     /// winget refuse au lieu de choisir.
     /// </summary>
-    private static string Viser(PaquetWinget p) => p.IdTronque ? $"--id \"{p.Id.TrimEnd('…')}\"" : $"--id \"{p.Id}\" -e";
+    private static string Viser(string id) => id.EndsWith('…') ? $"--id \"{id.TrimEnd('…')}\"" : $"--id \"{id}\" -e";
 
     private static async Task<List<PaquetWinget>> LireTableauAsync(string arguments)
     {

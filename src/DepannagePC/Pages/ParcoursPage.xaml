@@ -78,7 +78,7 @@
 
       <WrapPanel x:Name="PanneauFin" Visibility="Collapsed" Margin="0,4,0,0">
         <Button x:Name="BoutonTerminer" Content="Terminer ce parcours" Background="#374151" Click="Terminer_Click"
-                ToolTip="Efface l'avancement et BCUninstaller. Les changements effectués sont conservés et restent annulables depuis l'Historique."/>
+                ToolTip="Efface l'avancement et les outils téléchargés. Les changements effectués sont conservés et restent annulables depuis l'Historique."/>
       </WrapPanel>
     </StackPanel>
   </ScrollViewer>

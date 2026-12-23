@@ -56,7 +56,6 @@ public sealed class ApresRedemarrageTests : IDisposable
             new("Outil au nom assez long…", "Editeur.UnIdentifia…", "1.2.3", "1.3.0"),
             new("Notepad++ (64-bit x64)", "Notepad++.Notepad++", "< 8.7", "8.8.9"),
         }, lus);
-        Assert.True(lus[1].IdTronque);
     }
 
     [Theory]
@@ -170,16 +169,17 @@ public sealed class ApresRedemarrageTests : IDisposable
     {
         if (!SurGitHub) return;
         Historique.RetablirListeBlanche();
-        const string service = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wuauserv", strategie = @"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU";
+        // bits plutôt que wuauserv, que Windows réactive de lui-même au bout de quelques secondes.
+        const string service = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\bits", strategie = @"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU";
         _sortie.WriteLine("Blocages d'origine : " + string.Join(", ", ReparationWindowsUpdate.ListerBlocages()));
-        await ExecuteurCommande.ExecuterAsync("sc.exe", "config wuauserv start= disabled", ExecuteurCommande.EncodageOem, _ => { }, default);
-        await ExecuteurCommande.ExecuterAsync("net.exe", "stop wuauserv /y", ExecuteurCommande.EncodageOem, _ => { }, default);
+        await ExecuteurCommande.ExecuterAsync("sc.exe", "config bits start= disabled", ExecuteurCommande.EncodageOem, _ => { }, default);
+        await ExecuteurCommande.ExecuterAsync("net.exe", "stop bits /y", ExecuteurCommande.EncodageOem, _ => { }, default);
         Registry.SetValue(strategie, "NoAutoUpdate", 1);
         try
         {
-            Assert.True(ReparationWindowsUpdate.ListerBlocages().Count >= 2);
-            var refus = await Record.ExceptionAsync(MisesAJourWindows.ChercherAsync);
-            _sortie.WriteLine("Recherche avant réparation : " + refus?.Message);
+            var blocages = ReparationWindowsUpdate.ListerBlocages();
+            Assert.Contains("service désactivé : transfert en arrière-plan", blocages);
+            Assert.Contains("mises à jour automatiques désactivées", blocages);
             _sortie.WriteLine("REPARATION " + await ReparationWindowsUpdate.ReparerAsync(l => _sortie.WriteLine("  " + l)));
             Assert.Empty(ReparationWindowsUpdate.ListerBlocages());
             var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -193,7 +193,7 @@ public sealed class ApresRedemarrageTests : IDisposable
         {
             using var au = Registry.LocalMachine.OpenSubKey(strategie[19..], writable: true);
             au?.DeleteValue("NoAutoUpdate", throwOnMissingValue: false);
-            await ExecuteurCommande.ExecuterAsync("sc.exe", "config wuauserv start= demand", ExecuteurCommande.EncodageOem, _ => { }, default);
+            await ExecuteurCommande.ExecuterAsync("sc.exe", "config bits start= demand", ExecuteurCommande.EncodageOem, _ => { }, default);
         }
     }
 
@@ -222,5 +222,133 @@ public sealed class ApresRedemarrageTests : IDisposable
         try { _sortie.WriteLine("DEFENDER " + await ReparationDefender.ReparerAsync(l => _sortie.WriteLine("  " + l))); }
         catch (InvalidOperationException ex) { _sortie.WriteLine("DEFENDER refus expliqué : " + ex.Message); }
         _sortie.WriteLine("Après : " + ReparationDefender.LireEtat());
+    }
+
+    // ---------- Pilotes ----------
+
+    private static PeripheriqueEnErreur Peripherique(string id, params string[] materiels) => new("Périphérique " + id, 28) { Id = id, Materiels = materiels };
+
+    [Fact]
+    public void SeulsLesPilotesDesPeripheriquesEnErreurSontChoisis()
+    {
+        static MiseAJourWindows Pilote(string titre, string materiel) => new(titre, 10, false, false, new object()) { Materiel = materiel };
+        var choix = PilotesPage.Choisir(new[] { Peripherique("A", @"PCI\VEN_8086&DEV_15F3"), Peripherique("B") },
+            new[] { Pilote("Réseau", @"pci\ven_8086&dev_15f3"), Pilote("Carte graphique qui fonctionne", @"PCI\VEN_10DE&DEV_2684"), Pilote("Sans identifiant", "") });
+        Assert.Equal("Réseau", Assert.Single(choix).Titre);
+    }
+
+    [Fact]
+    public void LesPeripheriquesReparesSontReconnus()
+    {
+        var repares = PilotesPage.Comparer(new[] { Peripherique("A"), Peripherique("B") }, new[] { Peripherique("B") });
+        Assert.Equal(new[] { "Périphérique A" }, repares);
+        Assert.Contains("Un périphérique est en erreur", PilotesPage.Resumer(repares, 1));
+        Assert.Contains("aucun pilote à installer", PilotesPage.Resumer(Array.Empty<string>(), 0));
+    }
+
+    [Fact]
+    public async Task RechercheReelleDePilotes()
+    {
+        foreach (var p in Pilotes.Lister()) _sortie.WriteLine($"EN ERREUR {p.Nom} : {p.Cause} | {string.Join(", ", p.Materiels.Take(2))}");
+        _sortie.WriteLine("Fabricant : " + Pilotes.Fabricant());
+        if (!SurGitHub) return;
+        var pilotes = await MisesAJourWindows.ChercherPilotesAsync();
+        _sortie.WriteLine($"PILOTES proposés : {pilotes.Count}");
+        foreach (var m in pilotes) _sortie.WriteLine($"  {m.Titre} | {m.Materiel}");
+    }
+
+    // ---------- Réinstallation propre ----------
+
+    [Fact]
+    public void LIdentifiantEstRetrouveSansSeTromper()
+    {
+        var installes = new PaquetWinget[] { new("VLC media player", "VideoLAN.VLC", "3", ""), new("Logiciel au nom vraiment…", "E.Long", "1", ""), new("Double", "A.A", "1", ""), new("Double", "B.B", "1", "") };
+        Assert.Equal("VideoLAN.VLC", Winget.ChoisirId("vlc media player", installes));
+        Assert.Equal("E.Long", Winget.ChoisirId("Logiciel au nom vraiment très long", installes));
+        Assert.Null(Winget.ChoisirId("Double", installes));   // ambigu : mieux vaut le site de l'éditeur
+        Assert.Null(Winget.ChoisirId("VLC", installes));
+    }
+
+    [Fact]
+    public void LaListeAReinstallerSurvitAuRedemarrage()
+    {
+        static ProgrammeInstalle P(string nom) => new() { Nom = nom };
+        Parcours.Commencer("", new Mesure(), new[] { P("VLC 3.0.21") });
+        Reinstallation.Ajouter(new() { Nom = "VLC 3.0.21", IdWinget = "VideoLAN.VLC" });
+        Reinstallation.Suivre(new[] { P("VLC 3.0.21") });
+        Assert.False(Reinstallation.EnAttente.Single().Retire);
+        Reinstallation.Suivre(Array.Empty<ProgrammeInstalle>());
+
+        // Changer de dossier force une vraie relecture du fichier, comme après un redémarrage.
+        var dossier = Historique.Dossier;
+        Historique.Dossier = Path.Combine(_dossier, "autre");
+        Assert.Null(Parcours.Courant);
+        Historique.Dossier = dossier;
+        Assert.True(Reinstallation.EnAttente.Single() is { Retire: true, IdWinget: "VideoLAN.VLC" });
+
+        Reinstallation.Suivre(new[] { P("VLC 3.0.23") });   // réinstallé dans une version plus récente
+        Assert.Empty(Reinstallation.EnAttente);
+        Assert.Contains("VLC", Parcours.Courant!.Actions.Single());
+        Parcours.Terminer();
+    }
+
+    /// <summary>Installe 7-Zip, retrouve son identifiant, le désinstalle, puis le remet avec le service de l'application.</summary>
+    [Fact]
+    public async Task ReinstallationReelle()
+    {
+        if (!SurGitHub) return;
+        const string communs = "--silent --accept-source-agreements --disable-interactivity";
+        var lignes = ProgrammesInstalles.Lister();
+        if (!lignes.Any(p => p.Nom.StartsWith("7-Zip"))) Assert.True(Winget.Reussi(await Winget.InstallerAsync("7zip.7zip")));
+        var programme = ProgrammesInstalles.Lister().First(p => p.Nom.StartsWith("7-Zip"));
+        var logiciel = await Reinstallation.PreparerAsync(programme);
+        _sortie.WriteLine($"REINSTALLATION {programme.Nom} -> {logiciel.IdWinget}");
+        Assert.Equal("7zip.7zip", logiciel.IdWinget);
+        Reinstallation.Ajouter(logiciel);
+        await Winget.ExecuterAsync($"uninstall --id 7zip.7zip -e {communs}", l => _sortie.WriteLine("  " + l));
+        Reinstallation.Suivre(ProgrammesInstalles.Lister());
+        Assert.True(logiciel.Retire);
+        await Reinstallation.ReinstallerAsync(logiciel);
+        Assert.Contains(ProgrammesInstalles.Lister(), p => p.Nom.StartsWith("7-Zip"));
+        Assert.Empty(Reinstallation.EnAttente);
+    }
+
+    // ---------- Bilan ----------
+
+    [Fact]
+    public void LeBilanNOublieRienEtNInventeRien()
+    {
+        var suivi = new SuiviParcours
+        {
+            Debut = DateTime.Now.AddHours(-2), Probleme = "Lent <script>alert(1)</script>", Resultat = Resultat.Partiel, Remarques = "Prévoir un SSD & plus de mémoire", Intervenant = "Yokas",
+            Avant = new() { Processus = 214 }, Apres = new() { Processus = 158 },
+            Actions = { "Mise à jour installée : KB5072033", Reinstallation.Note("VLC") }, AReinstaller = { new() { Nom = "Compta" } },
+        };
+        Changement C(string description, string type = "", int heures = -1, bool annule = false) => new() { Description = description, Type = type, Date = DateTime.Now.AddHours(heures), Annule = annule };
+        var historique = new[]
+        {
+            C("Logiciel retiré : Avast", Historique.TypeLogicielRetire), C("Logiciel retiré : VLC", Historique.TypeLogicielRetire),
+            C("Publicités désactivées"), C("Publicités désactivées"), C("Réglage annulé", annule: true), C("Ancienne intervention", heures: -30),
+        };
+        var contenu = Bilan.Rassembler(suivi, historique, new ResultatDiagnostic[] { new(Niveau.Ok, "Bon", ""), new(Niveau.Attention, "Disque presque plein", ""), new(Niveau.Probleme, "Pare-feu inactif", "") });
+        Assert.Equal(new[] { "Avast" }, contenu.Retires);   // VLC a été réinstallé
+        Assert.Equal(new[] { "Publicités désactivées" }, contenu.Reglages);
+        Assert.Equal(new[] { "Pare-feu inactif", "Disque presque plein", "Logiciel à réinstaller : Compta" }, contenu.ASurveiller);
+
+        var html = Bilan.EnHtml(contenu);
+        Assert.DoesNotContain("<script", html);
+        Assert.Contains("&lt;script&gt;", html);
+        Assert.Contains("SSD &amp; plus", html);
+        Assert.All(new[] { "Problème partiellement résolu", "KB5072033", "214", "158", "par Yokas" }, t => Assert.Contains(t, html));
+        if (Environment.GetEnvironmentVariable("DPC_CAPTURES") == "true") _sortie.WriteLine("BILANHTML " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(html)));
+    }
+
+    [Fact]
+    public void UneVerificationManqueeEstDite()
+    {
+        var html = Bilan.EnHtml(Bilan.Rassembler(new SuiviParcours(), Array.Empty<Changement>(), null));
+        Assert.Contains("n&#39;a pas pu", html.Replace("'", "&#39;"));
+        Assert.Contains("Résultat non vérifié", html);
+        Assert.DoesNotContain("Actions effectuées", html);
     }
 }

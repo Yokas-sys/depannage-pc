@@ -4,7 +4,11 @@ using System.Runtime.InteropServices;
 namespace DepannagePC.Services;
 
 /// <summary>Une mise à jour proposée par Windows Update. <paramref name="Objet"/> : l'objet de Windows, nécessaire pour l'installer.</summary>
-public sealed record MiseAJourWindows(string Titre, double TailleMo, bool Facultative, bool NouvelleVersion, object Objet);
+public sealed record MiseAJourWindows(string Titre, double TailleMo, bool Facultative, bool NouvelleVersion, object Objet)
+{
+    /// <summary>Pour un pilote : identifiant du matériel auquel il est destiné.</summary>
+    public string Materiel { get; init; } = "";
+}
 
 /// <summary>
 /// Windows Update, par l'interface officielle de Windows (Windows Update Agent). Les appels bloquent :
@@ -14,16 +18,24 @@ public static class MisesAJourWindows
 {
     /// <summary>Catégorie « Upgrades » : passage à une nouvelle version de Windows.</summary>
     private const string CategorieNouvelleVersion = "3689bdc8-b205-4af4-8d4a-a63924c5e9d5";
+    private const int TypePilote = 2;
     private const int Reussie = 2, ReussieAvecReserves = 3;
 
-    public static Task<List<MiseAJourWindows>> ChercherAsync() => Task.Run(() =>
+    public static Task<List<MiseAJourWindows>> ChercherAsync() => ChercherAsync("IsInstalled=0 and IsHidden=0 and Type='Software'");
+
+    /// <summary>Pilotes proposés, y compris ceux que Windows range dans les mises à jour facultatives.</summary>
+    public static Task<List<MiseAJourWindows>> ChercherPilotesAsync() => ChercherAsync(
+        "(IsInstalled=0 and IsHidden=0 and Type='Driver') or (IsInstalled=0 and IsHidden=0 and Type='Driver' and DeploymentAction='OptionalInstallation')");
+
+    private static Task<List<MiseAJourWindows>> ChercherAsync(string criteres) => Task.Run(() =>
     {
         try
         {
             var trouvees = new List<MiseAJourWindows>();
-            dynamic resultat = Ouvrir().CreateUpdateSearcher().Search("IsInstalled=0 and IsHidden=0 and Type='Software'");
+            dynamic resultat = Ouvrir().CreateUpdateSearcher().Search(criteres);
             foreach (dynamic m in (IEnumerable)resultat.Updates)
-                trouvees.Add(new((string)m.Title, (double)m.MaxDownloadSize / 1e6, (bool)m.BrowseOnly, EstNouvelleVersion(m), m));
+                trouvees.Add(new((string)m.Title, (double)m.MaxDownloadSize / 1e6, (bool)m.BrowseOnly, EstNouvelleVersion(m), m)
+                    { Materiel = (int)m.Type == TypePilote ? (string)m.DriverHardwareID : "" });
             return trouvees;
         }
         catch (COMException ex) { throw Traduire(ex.HResult, ex); }

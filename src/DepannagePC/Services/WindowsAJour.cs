@@ -29,6 +29,13 @@ public static class WindowsAJour
 
     public static List<ResultatDiagnostic> Diagnostiquer() => Evaluer(Lire(), DateTime.Today);
 
+    /// <summary>« Windows 11 25H2 », pour l'afficher.</summary>
+    public static string NomComplet()
+    {
+        var build = Environment.OSVersion.Version.Build;
+        return Versions.FirstOrDefault(v => v.Build == build).Nom ?? $"Windows {(build >= 22000 ? 11 : 10)} (version interne {build})";
+    }
+
     private static EtatWindows Lire()
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
@@ -102,7 +109,7 @@ public static class WindowsAJour
             return new(Niveau.Info, "Date de la dernière mise à jour inconnue", "C'est normal si Windows vient d'être installé. Vérifiez dans Windows Update qu'aucune mise à jour n'est en attente.", "Vérifier") { Lien = PageMisesAJour };
         // Une mise à jour de sécurité sort chaque mois : au-delà de deux mois, il en manque au moins une.
         return (jour - date).TotalDays > 60
-            ? new(Niveau.Attention, "Mises à jour en retard", $"La dernière mise à jour de sécurité date du {date:dd/MM/yyyy}, alors qu'une nouvelle est publiée chaque mois.", "Mettre à jour") { Lien = PageMisesAJour }
+            ? new(Niveau.Attention, "Mises à jour en retard", $"La dernière mise à jour de sécurité date du {date:dd/MM/yyyy}, alors qu'une nouvelle est publiée chaque mois.", "Mettre à jour", "misesajour")
             : new(Niveau.Ok, "Windows à jour", $"Dernière mise à jour de sécurité installée le {date:dd/MM/yyyy}.");
     }
 }

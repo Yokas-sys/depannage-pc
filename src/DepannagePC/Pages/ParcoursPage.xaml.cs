@@ -162,10 +162,10 @@ public partial class ParcoursPage : UserControl
 
     private void Terminer_Click(object s, RoutedEventArgs e)
     {
-        if (MessageBox.Show("Terminer ce parcours ? L'avancement et la comparaison seront effacés.\n\nLes changements effectués sur le PC sont conservés et restent annulables depuis l'Historique.",
+        if (MessageBox.Show("Terminer ce parcours ? L'avancement, la comparaison et le contenu du bilan seront effacés. Un bilan déjà enregistré est conservé.\n\nLes changements effectués sur le PC sont conservés et restent annulables depuis l'Historique.",
                 "Terminer", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         Parcours.Terminer();
-        BCUninstaller.Supprimer();
+        OutilPortable.ToutSupprimer();
         Dire("");
         Afficher();
     }

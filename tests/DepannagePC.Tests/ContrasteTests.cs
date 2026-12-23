@@ -78,7 +78,16 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 Remplir((UserControl)contenu.Content);
                 Disposer(hote);
                 Controler("bandeau", hote, defauts);
+                fenetre.Naviguer("bilan");
+                ((BilanPage)contenu.Content).Afficher();
+                ((RadioButton)((UserControl)contenu.Content).FindName("Persiste")).IsChecked = true;
+                Disposer(hote);
+                Controler("bilan-en-cours", hote, defauts);
+                foreach (var etape in Parcours.Etapes.Take(5)) Parcours.Marquer(etape.Id, EtatEtape.Faite);
                 fenetre.Naviguer("parcours");
+                ((ParcoursPage)page).Afficher();
+                Disposer(hote);
+                Controler("parcours-suite", hote, defauts);
                 Parcours.Terminer();
             }
             if (page is DebloatPage)
@@ -122,6 +131,9 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 ((FrameworkElement)page.FindName("PanneauAntivirus")).Visibility = Visibility.Visible;
                 ((TextBlock)page.FindName("TexteAntivirus")).Text = "Antivirus installé : Avast. L'abonnement est-il payé ?";
                 ((TextBlock)page.FindName("Statut")).Text = "4 logiciels installés, 3 à vérifier.";
+                ((FrameworkElement)page.FindName("PanneauReinstaller")).Visibility = Visibility.Visible;
+                ((ItemsControl)page.FindName("ListeReinstaller")).ItemsSource = new LigneReinstallation[]
+                    { new(new() { Nom = "VLC media player", IdWinget = "VideoLAN.VLC", Retire = true }), new(new() { Nom = "Logiciel de comptabilité", Site = "https://exemple.fr" }) };
                 Selectionner(page, "Grille", new[] { "Driver Booster 11", "Avast Free Antivirus", "CCleaner", "VLC media player" }.Select(n =>
                 {
                     var (avis, raison) = ProgrammesInstalles.Evaluer(n);
@@ -136,6 +148,14 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 echec.InstallerAsync().Wait();
                 reussie.InstallerAsync().Wait();
                 ((ItemsControl)page.FindName("Liste")).ItemsSource = new[] { reussie, echec, new LigneMiseAJour("7-Zip", "Logiciel  ·  version 24.09 vers 25.01", _ => Task.FromResult(false)) };
+                break;
+            case PilotesPage:
+                ((TextBlock)page.FindName("Statut")).Text = "2 périphériques sont en erreur.";
+                foreach (var nom in new[] { "BoutonWindows", "BoutonSite" }) ((UIElement)page.FindName(nom)).IsEnabled = true;
+                ((ItemsControl)page.FindName("Liste")).ItemsSource = new PeripheriqueEnErreur[] { new("Contrôleur réseau", 28, "Net"), new("Lecteur d'empreintes", 43) };
+                break;
+            case BilanPage bilan:
+                bilan.Afficher();
                 break;
             case NettoyagePage:
                 ((TextBlock)page.FindName("Statut")).Text = "6,2 Go trouvés, dont 4,1 Go sélectionnés.";
