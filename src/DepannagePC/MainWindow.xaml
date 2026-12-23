@@ -3,6 +3,17 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DépannagePC" Height="720" Width="1140" MinWidth="940" MinHeight="560"
         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" WindowStartupLocation="CenterScreen">
+  <Window.Resources>
+    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="16,3"/></Style>
+    <!-- Titre d'un groupe d'outils : il ne se sélectionne pas. -->
+    <Style x:Key="Rubrique" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+      <Setter Property="IsEnabled" Value="False"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Padding" Value="16,8,16,1"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{StaticResource TexteDiscret}"/>
+    </Style>
+  </Window.Resources>
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="250"/>
@@ -10,29 +21,33 @@
     </Grid.ColumnDefinitions>
 
     <DockPanel Background="{StaticResource FondPanneau}">
-      <StackPanel DockPanel.Dock="Top" Margin="16,18,16,18">
+      <StackPanel DockPanel.Dock="Top" Margin="16,14,16,10">
         <TextBlock Text="DépannagePC" FontSize="20" FontWeight="Bold"/>
         <TextBlock x:Name="InfoMachine" Foreground="{StaticResource TexteDiscret}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
       </StackPanel>
       <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click" ToolTip="Enregistre l'état actuel de Windows (réglages, pilotes, programmes) pour pouvoir y revenir depuis « Restauration du système ». Vos documents ne sont pas concernés."/>
       <ListBox x:Name="Menu" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Texte}"
-               FontSize="14" SelectionChanged="Menu_SelectionChanged">
-        <ListBoxItem Tag="parcours">Remise en état du PC</ListBoxItem>
-        <ListBoxItem IsEnabled="False" Focusable="False" Padding="16,12,16,4" FontSize="11" Foreground="{StaticResource TexteDiscret}">BOÎTE À OUTILS</ListBoxItem>
+               FontSize="13" SelectionChanged="Menu_SelectionChanged">
+        <ListBoxItem Padding="16,8" FontSize="14" Tag="parcours">Remise en état du PC</ListBoxItem>
+        <ListBoxItem Style="{StaticResource Rubrique}">ANALYSER</ListBoxItem>
         <ListBoxItem Tag="diagnostic">Diagnostic</ListBoxItem>
+        <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
+        <ListBoxItem Style="{StaticResource Rubrique}">ALLÉGER</ListBoxItem>
         <ListBoxItem Tag="logiciels">Logiciels installés</ListBoxItem>
-        <ListBoxItem Tag="installer">Installer des logiciels</ListBoxItem>
         <ListBoxItem Tag="startup">Programmes au démarrage</ListBoxItem>
         <ListBoxItem Tag="debloat">Alléger Windows</ListBoxItem>
         <ListBoxItem Tag="nettoyage">Nettoyer les fichiers</ListBoxItem>
         <ListBoxItem Tag="registre">Nettoyer le registre</ListBoxItem>
+        <ListBoxItem Style="{StaticResource Rubrique}">RÉPARER</ListBoxItem>
         <ListBoxItem Tag="misesajour">Mises à jour</ListBoxItem>
         <ListBoxItem Tag="repair">Réparer Windows</ListBoxItem>
         <ListBoxItem Tag="pilotes">Pilotes</ListBoxItem>
         <ListBoxItem Tag="reseau">Réseau et Internet</ListBoxItem>
-        <ListBoxItem Tag="bilan">Bilan de l'intervention</ListBoxItem>
-        <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
+        <ListBoxItem Style="{StaticResource Rubrique}">COMPLÉTER</ListBoxItem>
+        <ListBoxItem Tag="installer">Installer des logiciels</ListBoxItem>
         <ListBoxItem Tag="ventilateurs">Ventilateurs</ListBoxItem>
+        <ListBoxItem Tag="bilan">Bilan de l'intervention</ListBoxItem>
+        <ListBoxItem Style="{StaticResource Rubrique}">SUIVI</ListBoxItem>
         <ListBoxItem Tag="history">Historique (annuler)</ListBoxItem>
         <ListBoxItem Tag="log">Journal détaillé</ListBoxItem>
       </ListBox>
@@ -40,13 +55,22 @@
 
     <DockPanel Grid.Column="1">
       <!-- Rappel de l'étape quand on travaille dans un outil ouvert depuis le parcours. -->
-      <Border x:Name="Bandeau" DockPanel.Dock="Top" Background="{StaticResource FondSelection}" Padding="24,10,16,2" Visibility="Collapsed">
+      <Border x:Name="Bandeau" DockPanel.Dock="Top" Background="{StaticResource FondSelection}" Padding="24,10,16,8" Visibility="Collapsed">
         <DockPanel>
-          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-            <Button Content="Étape terminée" Background="{StaticResource Valider}" Click="EtapeTerminee_Click" ToolTip="Marque cette étape comme terminée et revient au parcours."/>
-            <Button Content="Retour au parcours" Background="#374151" Click="RetourParcours_Click"/>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+            <Button Content="Retour au parcours" Background="#374151" Margin="0,0,8,0" Click="RetourParcours_Click" ToolTip="Revient au parcours sans valider cet outil."/>
+            <Button x:Name="BoutonSuivant" Background="{StaticResource Valider}" Margin="0,0,8,0" Click="Suivant_Click"/>
           </StackPanel>
-          <TextBlock x:Name="TexteBandeau" VerticalAlignment="Center" Margin="0,0,12,8" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource Texte}"/>
+          <StackPanel Margin="0,0,12,0">
+            <TextBlock x:Name="TexteBandeau" Margin="0,7,0,4" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource Texte}"/>
+            <ItemsControl x:Name="OutilsBandeau" Focusable="False" Margin="0,2,0,2">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><Button Content="{Binding Texte}" Background="{Binding Fond}" Foreground="{Binding Encre}" FontSize="12" Padding="10,4" Margin="0,0,6,4" Click="OutilBandeau_Click"/></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="ADireBandeau" TextWrapping="Wrap" Foreground="{StaticResource Texte}" Margin="0,0,0,2"/>
+          </StackPanel>
         </DockPanel>
       </Border>
       <ContentControl x:Name="Contenu" Margin="24"/>

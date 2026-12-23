@@ -33,7 +33,7 @@
         <Border x:Name="Pistes" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10,14,4" Margin="0,4,0,12" Visibility="Collapsed">
           <StackPanel>
             <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
-                       Text="Windows et les logiciels ont été remis en état : la cause est peut-être matérielle. Relancez le diagnostic pour contrôler les disques et les températures, puis testez la mémoire. En dernier recours, sauvegardez les données et réinstallez Windows."/>
+                       Text="Windows et les logiciels ont été remis en état : la cause est peut-être matérielle. Relancez le diagnostic pour contrôler les disques et les températures, puis testez la mémoire. Si rien n'est trouvé, sauvegardez les données et confiez le PC à un informaticien de proximité : certaines pannes ne se voient qu'en ouvrant le PC."/>
             <WrapPanel>
               <Button Content="Relancer le diagnostic" Click="Diagnostic_Click"/>
               <Button Content="Tester la mémoire" Click="Memoire_Click" ToolTip="Ouvre l'outil officiel de Windows. Le test se fait au prochain redémarrage et dure environ 20 minutes."/>

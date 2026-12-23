@@ -25,6 +25,8 @@ public sealed class CategorieNettoyage : LigneCochable
 public static class Nettoyage
 {
     public const string Corbeille = "corbeille";
+    /// <summary>Début de la phrase du bilan, relu pour résumer l'étape.</summary>
+    internal const string Note = "Fichiers inutiles supprimés : ";
     private static readonly TimeSpan AgeMinimum = TimeSpan.FromDays(2);
 
     /// <summary>Les catégories présentes sur ce PC, avec la place qu'elles libéreraient.</summary>

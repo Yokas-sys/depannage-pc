@@ -56,7 +56,7 @@ public partial class NettoyagePage : UserControl
                 }
             }
         }));
-        if (libere > 0) Parcours.Noter($"Fichiers inutiles supprimés : {Nettoyage.Taille(libere)} libérés");
+        if (libere > 0) Parcours.Noter($"{Nettoyage.Note}{Nettoyage.Taille(libere)} libérés");
         await MesurerAsync(!lance ? Operations.MessageOccupe
             : $"{Nettoyage.Taille(libere)} libérés. Les fichiers encore utilisés par un programme ont été conservés." +
               (erreurs.Count > 0 ? "\nÀ relancer : " + string.Join(" ; ", erreurs) : ""));

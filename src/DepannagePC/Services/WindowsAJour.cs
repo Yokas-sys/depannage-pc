@@ -7,7 +7,7 @@ public sealed record EtatWindows(int Build, string Edition, bool Serveur, DateTi
 /// <summary>Version de Windows encore suivie par Microsoft ou non, et date de la dernière mise à jour mensuelle.</summary>
 public static class WindowsAJour
 {
-    private const string PageMisesAJour = "ms-settings:windowsupdate";
+    internal const string PageMisesAJour = "ms-settings:windowsupdate";
 
     /// <summary>
     /// Fin des correctifs (dernier jour couvert). Source : learn.microsoft.com, « Windows 11 release

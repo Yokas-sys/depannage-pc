@@ -71,16 +71,25 @@ public static class TestCharge
         return debut <= 0 ? 0 : Math.Clamp(100 * (1 - final / debut), 0, 100);
     }
 
+    /// <summary>Pourquoi le test ne peut pas commencer, ou null s'il peut. Affiché avant le clic.</summary>
+    internal static string? Empechement(bool pilote, bool temperatureLisible, bool secteur) =>
+        !temperatureLisible ? pilote
+            ? "Non disponible sur ce PC : la température du processeur n'est pas lisible, et le test ne peut pas se faire sans la surveiller."
+            : "Installez d'abord le pilote proposé ci-dessus : sans lui, la température du processeur ne peut pas être surveillée pendant le test."
+        : !secteur ? "Branchez l'ordinateur sur le secteur : sur batterie, le processeur est ralenti et le test ne prouverait rien."
+        : null;
+
     public static ResultatDiagnostic Evaluer(ResultatTest r)
     {
         var mesures = $"{r.Depart:0} °C au départ, {r.Maximum:0} °C au maximum, en {r.Secondes:0} secondes.";
         if (r.Erreurs > 0)
-            return new(Niveau.Probleme, "Processeur ou mémoire instable", $"{r.Erreurs} calcul(s) faux pendant le test. {mesures} Désactivez tout overclocking et tout profil XMP ou EXPO dans le BIOS, puis recommencez.");
+            return new(Niveau.Probleme, "Processeur ou mémoire instable", $"{r.Erreurs} calcul(s) faux pendant le test. {mesures} Désactivez tout overclocking et tout profil XMP ou EXPO dans le BIOS, puis recommencez.")
+                { Technicien = "Le processeur ou la mémoire a fait des erreurs de calcul pendant le test." };
         switch (r.Fin)
         {
             case FinTest.TropChaud:
                 return new(Niveau.Probleme, "Refroidissement insuffisant", $"Test arrêté automatiquement. {mesures} Dépoussiérez le PC, vérifiez que le ventilateur du processeur tourne, puis remplacez la pâte thermique. " +
-                    "Quelques processeurs récents atteignent 95 °C par conception : dans ce cas, consultez la fiche du fabricant.");
+                    "Quelques processeurs récents atteignent 95 °C par conception : dans ce cas, consultez la fiche du fabricant.") { Technicien = "Le refroidissement du processeur est insuffisant." };
             case FinTest.TemperaturePerdue:
                 return new(Niveau.Info, "Test interrompu", "La température du processeur n'était plus lisible. Relancez le test.");
             case FinTest.Arrete:

@@ -90,7 +90,7 @@ public partial class VentilateursPage : UserControl, IDisposable
 
     /// <summary>Tout ce que l'écran affiche, lu hors du fil d'affichage.</summary>
     internal sealed record Situation(LectureVentilateurs Lecture, IReadOnlyList<ReglageVentilateur> Reglages,
-        ServiceControllerStatus? Service, string? AlerteService, bool PiloteInstalle);
+        ServiceControllerStatus? Service, string? AlerteService, bool PiloteInstalle, bool Portable = false);
 
     public VentilateursPage()
     {
@@ -113,7 +113,7 @@ public partial class VentilateursPage : UserControl, IDisposable
         try
         {
             Afficher(await Task.Run(() => new Situation(Capteurs.Partage.LireVentilateurs(), ReglagesVentilateurs.Lire(),
-                InstallationVentilateurs.Etat, ReglagesVentilateurs.LireEtat()?.Alerte, PiloteCapteurs.EstInstalle)));
+                InstallationVentilateurs.Etat, ReglagesVentilateurs.LireEtat()?.Alerte, PiloteCapteurs.EstInstalle, ConfigurationPc.EstPortable)));
         }
         catch (Exception ex)
         {
@@ -143,18 +143,25 @@ public partial class VentilateursPage : UserControl, IDisposable
         BoutonOrigine.Visibility = s.Service is null ? Visibility.Collapsed : Visibility.Visible;
         Statut.Text = Resumer(s, _lignes.Count);
 
-        var alerte = !s.PiloteInstalle ? "Un pilote gratuit et signé, PawnIO, est nécessaire pour accéder aux ventilateurs. Il peut être désinstallé à tout moment depuis l'Historique."
+        // Sur un portable, prévenir avant d'installer un pilote qui ne servira probablement à rien ici.
+        var alerte = !s.PiloteInstalle && s.Portable
+            ? "Probablement non disponible sur ce PC : sur la plupart des ordinateurs portables, le constructeur bloque le réglage des ventilateurs. " +
+              "Pour le vérifier, il faut installer un pilote gratuit et signé, PawnIO, qui peut être désinstallé depuis l'Historique."
+            : !s.PiloteInstalle ? "Un pilote gratuit et signé, PawnIO, est nécessaire pour accéder aux ventilateurs. Il peut être désinstallé à tout moment depuis l'Historique."
             : s.Service is null ? null
             : InstallationVentilateurs.Evaluer(s.Service == ServiceControllerStatus.Running, s.AlerteService)?.Detail;
         Alerte.Text = alerte ?? "";
         PanneauAlerte.Visibility = alerte is null ? Visibility.Collapsed : Visibility.Visible;
+        BoutonPilote.Content = s.Portable ? "Vérifier quand même" : "Installer le pilote";
         BoutonPilote.Visibility = s.PiloteInstalle ? Visibility.Collapsed : Visibility.Visible;
     }
 
     internal static string Resumer(Situation s, int nombre)
     {
         if (nombre == 0)
-            return s.PiloteInstalle ? "Aucun ventilateur réglable sur ce PC. C'est le cas de la plupart des ordinateurs portables, dont le constructeur réserve l'accès." : "";
+            return s.PiloteInstalle ? "Non disponible sur ce PC : aucun ventilateur réglable n'a été trouvé. " + (s.Portable
+                ? "Sur la plupart des ordinateurs portables, le constructeur bloque ce réglage."
+                : "La carte mère n'est pas reconnue, ou ses ventilateurs ne se règlent que dans le BIOS.") : "";
         var temperatures = (s.Lecture.Processeur is { } c ? $"Processeur : {c:0} °C. " : "") + (s.Lecture.CarteGraphique is { } g ? $"Carte graphique : {g:0} °C. " : "");
         return temperatures + (s.Service switch
         {

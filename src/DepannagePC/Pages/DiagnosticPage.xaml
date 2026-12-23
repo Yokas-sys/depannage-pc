@@ -7,6 +7,13 @@
     <TextBlock DockPanel.Dock="Top" x:Name="Resume" FontSize="16" TextWrapping="Wrap" Margin="0,0,0,6" Text="Analyse en cours..."/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
                Text="Le diagnostic dure une vingtaine de secondes et ne modifie rien. Chaque correction demande votre accord et peut être annulée depuis l'Historique."/>
+    <!-- Signes d'une panne qu'un logiciel ne peut pas réparer. -->
+    <Border DockPanel.Dock="Top" x:Name="PanneauTechnicien" Background="#3B2F12" CornerRadius="6" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+      <StackPanel>
+        <TextBlock x:Name="TitreTechnicien" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource Texte}"/>
+        <TextBlock x:Name="TexteTechnicien" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Texte}"/>
+      </StackPanel>
+    </Border>
     <WrapPanel DockPanel.Dock="Top">
       <Button x:Name="BoutonRelancer" Content="Relancer le diagnostic" Click="Relancer_Click"/>
       <Button x:Name="BoutonRapport" Content="Enregistrer le rapport" Background="#4B5563" IsEnabled="False" Click="Rapport_Click"

@@ -121,7 +121,8 @@ public static class Plantages
                 bleus.Count == 1 ? "Un écran bleu ce mois-ci" : $"{bleus.Count} écrans bleus en {Jours} jours",
                 $"Le dernier date du {bleus.Max(b => b.Date):dd/MM/yyyy}." +
                 (codes.Count > 0 ? " Causes possibles : " + string.Join(" ; ", codes) + "." : "") +
-                " Réparez d'abord les fichiers de Windows, puis mettez à jour les pilotes.", "Réparer", "repair"));
+                " Réparez d'abord les fichiers de Windows, puis mettez à jour les pilotes.", "Réparer", "repair")
+                { Technicien = bleus.Count >= 3 ? $"Windows a planté {bleus.Count} fois en {Jours} jours. Si les réparations ne suffisent pas, la cause est peut-être matérielle." : null });
         }
 
         var graves = De(GenrePlantage.MaterielGrave);
@@ -129,7 +130,7 @@ public static class Plantages
         if (graves.Count > 0)
             resultats.Add(new(Niveau.Probleme, "Erreurs matérielles graves",
                 $"Windows en a enregistré {graves.Count} en {Jours} jours, la dernière le {graves.Max(g => g.Date):dd/MM/yyyy}. " +
-                "Causes fréquentes : overclocking, surchauffe, mémoire vive ou alimentation. Sauvegardez vos données et faites vérifier le PC."));
+                "Causes fréquentes : overclocking, surchauffe, mémoire vive ou alimentation. Sauvegardez vos données et faites vérifier le PC.") { Technicien = "Windows a enregistré des erreurs matérielles graves." });
         else if (corrigees.Count >= 50)
             resultats.Add(new(Niveau.Attention, "Erreurs matérielles mineures répétées",
                 $"{corrigees.Count} erreurs corrigées automatiquement en {Jours} jours. Elles sont souvent sans gravité. Si le PC est instable, désactivez tout overclocking et mettez à jour les pilotes."));

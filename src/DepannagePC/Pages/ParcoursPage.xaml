@@ -5,7 +5,7 @@
     <StackPanel>
       <TextBlock Style="{StaticResource Titre}" Text="Remise en état du PC"/>
       <TextBlock x:Name="Intro" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-                 Text="Des étapes successives pour retrouver un PC sain. Chaque étape est facultative, et rien n'est modifié sans votre accord."/>
+                 Text="Huit étapes pour retrouver un PC sain. Chacune est facultative, et rien n'est modifié sans votre accord."/>
 
       <!-- Avant de commencer -->
       <StackPanel x:Name="PanneauDebut">
@@ -17,6 +17,14 @@
       </StackPanel>
       <TextBlock x:Name="ProblemeRappel" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
       <TextBlock x:Name="Statut" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+
+      <!-- Signes d'une panne qu'un logiciel ne peut pas réparer. -->
+      <Border x:Name="PanneauTechnicien" Background="#3B2F12" CornerRadius="6" Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock x:Name="TitreTechnicien" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{StaticResource Texte}"/>
+          <TextBlock x:Name="TexteTechnicien" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Texte}"/>
+        </StackPanel>
+      </Border>
 
       <!-- Constat après le redémarrage -->
       <Border x:Name="PanneauBilan" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12" Margin="0,0,0,14" Visibility="Collapsed">
@@ -41,37 +49,75 @@
         </StackPanel>
       </Border>
 
-      <!-- Étapes -->
-      <ItemsControl x:Name="Liste">
+      <!-- Windows demande un second redémarrage après les mises à jour. -->
+      <Border x:Name="PanneauRedemarrer" Background="{StaticResource FondSelection}" CornerRadius="6" Padding="14,10,14,2" Margin="0,0,0,10" Visibility="Collapsed">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Redémarrer le PC" Click="Redemarrer_Click"/>
+          <TextBlock Text="Windows demande un redémarrage pour terminer les mises à jour. Effectuez-le avant de conclure." TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,8" Foreground="{StaticResource Texte}"/>
+        </DockPanel>
+      </Border>
+
+      <!-- Avancement : un trait par étape -->
+      <ItemsControl x:Name="Avancement" Margin="0,0,0,6" Focusable="False">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate><Border Height="6" CornerRadius="3" Margin="0,0,5,0" Background="{Binding CouleurAvancement}"/></DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Étapes : seule celle en cours est ouverte -->
+      <ItemsControl x:Name="Liste" Focusable="False">
         <ItemsControl.ItemTemplate>
           <DataTemplate>
-            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12,16,6" Margin="0,0,0,10">
-              <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Reprendre l'étape" Background="#374151" Margin="12,0,0,6" VerticalAlignment="Center" Click="Reprendre_Click" Visibility="{Binding ReprendreVisible}"/>
-                <TextBlock DockPanel.Dock="Left" Text="{Binding Marque}" FontSize="22" FontWeight="Bold" Width="36" Foreground="{Binding Couleur}"/>
-                <StackPanel VerticalAlignment="Center">
-                  <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4">
-                    <Run Text="{Binding Etape.Titre, Mode=OneWay}"/>
-                    <Run Text="{Binding EtatTexte, Mode=OneWay}" Foreground="{StaticResource TexteDiscret}" FontWeight="Normal" FontSize="13"/>
-                  </TextBlock>
-                  <TextBlock Text="{Binding Etape.Quoi}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding DetailVisible}"/>
-                  <TextBlock Text="{Binding ADire}" TextWrapping="Wrap" Margin="0,0,0,8" FontStyle="Italic" Foreground="{StaticResource TexteDiscret}" Visibility="{Binding ADireVisible}"/>
-                  <WrapPanel Visibility="{Binding ActionsVisibles}">
-                    <ItemsControl ItemsSource="{Binding Boutons}">
-                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                      <ItemsControl.ItemTemplate>
-                        <DataTemplate><Button Content="{Binding Texte}" Click="Ouvrir_Click"/></DataTemplate>
-                      </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+            <StackPanel>
+              <TextBlock Text="{Binding Entete}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TexteDiscret}" Margin="0,8,0,5" Visibility="{Binding EnteteVisible}"/>
+
+              <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,7" Margin="0,0,0,6" Visibility="{Binding Repliee}">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Lien}" Content="{Binding TexteOuvrir}" Tag="{Binding Etape.Id}" AutomationProperties.Name="{Binding NomOuvrir}"
+                          Margin="16,0,0,0" Click="Deplier_Click" Visibility="{Binding OuvrirVisible}"/>
+                  <TextBlock DockPanel.Dock="Left" Text="{Binding Marque}" FontSize="15" FontWeight="Bold" Width="34" Foreground="{Binding Couleur}" VerticalAlignment="Center"/>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Resultat}" FontSize="12" Foreground="{StaticResource TexteDiscret}" MaxWidth="330" TextTrimming="CharacterEllipsis" ToolTip="{Binding Resultat}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Etape.Titre}" FontSize="14" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Etape.Quoi}" FontSize="12" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding ApercuVisible}"/>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+
+              <Border Background="{StaticResource FondPanneau}" BorderBrush="#60A5FA" BorderThickness="2" CornerRadius="6" Padding="16,12,16,8" Margin="0,0,0,6" Visibility="{Binding Depliee}">
+                <StackPanel>
+                  <TextBlock Text="{Binding TitreNumerote}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                  <TextBlock Text="{Binding Etape.Quoi}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <Border Background="{StaticResource FondInfoBulle}" CornerRadius="4" Padding="12,8" Margin="0,0,0,8" Visibility="{Binding ADireVisible}">
+                    <TextBlock TextWrapping="Wrap"><Run Text="À expliquer : " FontWeight="SemiBold"/><Run Text="{Binding ADire, Mode=OneWay}"/></TextBlock>
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding Outils}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border BorderBrush="{StaticResource FondSurvol}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="{Binding Bouton}" Background="{Binding Fond}" AutomationProperties.Name="{Binding NomBouton}" Margin="12,0,0,8" Click="Ouvrir_Click"/>
+                            <TextBlock DockPanel.Dock="Left" Text="{Binding Marque}" FontWeight="Bold" Width="26" Foreground="{Binding Couleur}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,0,8">
+                              <Run Text="{Binding Outil.Texte, Mode=OneWay}" FontWeight="SemiBold"/>
+                              <Run Text="{Binding Outil.Detail, Mode=OneWay, StringFormat='·  {0}'}" Foreground="{StaticResource TexteDiscret}"/>
+                            </TextBlock>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <DockPanel LastChildFill="False">
                     <Button Content="Redémarrer le PC" Click="Redemarrer_Click" Visibility="{Binding RedemarrerVisible}"/>
                     <Button Content="{Binding TexteComparer}" Click="Comparer_Click" Visibility="{Binding ComparerVisible}"
                             ToolTip="Mesure le PC au repos et compare avec la mesure prise au début du parcours."/>
-                    <Button Content="Étape terminée" Background="#374151" Click="Terminee_Click" Visibility="{Binding MarquerVisible}"/>
-                    <Button Content="Passer" Background="#374151" Click="Passer_Click" Visibility="{Binding PasserVisible}"/>
-                  </WrapPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Lien}" Content="Passer cette étape" Margin="16,2,0,4" Click="Passer_Click" Visibility="{Binding PasserVisible}"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Lien}" Content="Marquer comme faite" Margin="16,2,0,4" Click="Terminee_Click" Visibility="{Binding MarquerVisible}"/>
+                  </DockPanel>
                 </StackPanel>
-              </DockPanel>
-            </Border>
+              </Border>
+            </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

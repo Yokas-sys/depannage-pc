@@ -81,7 +81,11 @@ public partial class DashboardPage : UserControl, IDisposable
         _lectureEnCours = true;
         try
         {
-            var (mesures, pilote) = await Task.Run(() => (_capteurs.Lire(), PiloteCapteurs.EstInstalle));
+            var (mesures, pilote, temperature) = await Task.Run(() =>
+            {
+                var installe = PiloteCapteurs.EstInstalle;
+                return (_capteurs.Lire(), installe, TemperatureLisible(installe));
+            });
             foreach (var m in mesures)
             {
                 if (!_parId.TryGetValue(m.Id, out var ligne))
@@ -97,6 +101,7 @@ public partial class DashboardPage : UserControl, IDisposable
             var ventilos = mesures.Count(m => m.Type == SensorType.Fan);
             Statut.Text = $"{mesures.Count} capteurs, dont {ventilos} ventilateur(s). Mise à jour toutes les 2 secondes." +
                           (ventilos == 0 ? " Aucun ventilateur détecté : situation fréquente sur les ordinateurs portables, dont le constructeur verrouille l'accès." : "");
+            AfficherEmpechement(TestCharge.Empechement(pilote, temperature, !SurBatterie));
             PanneauPilote.Visibility = pilote ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
         }
         finally { _lectureEnCours = false; }
@@ -128,16 +133,34 @@ public partial class DashboardPage : UserControl, IDisposable
     // ---------- Test de charge ----------
 
     private CancellationTokenSource? _test;
+    private (bool Pilote, bool Lisible)? _temperature;
+
+    private static bool SurBatterie => System.Windows.SystemParameters.PowerLineStatus == System.Windows.PowerLineStatus.Offline;
+
+    /// <summary>Le test a besoin de cette température. Lue avec la même méthode que lui, et une seule fois tant que le pilote ne change pas.</summary>
+    private bool TemperatureLisible(bool pilote)
+    {
+        if (_temperature is { } t && t.Pilote == pilote) return t.Lisible;
+        var lisible = false;
+        try { lisible = _capteurs.LireVentilateurs().Processeur is not null; }
+        catch (Exception ex) { Journal.Ecrire("Température du processeur : " + ex.Message); }
+        _temperature = (pilote, lisible);
+        return lisible;
+    }
+
+    /// <summary>Dit avant le clic pourquoi le test n'est pas possible sur ce PC.</summary>
+    internal void AfficherEmpechement(string? raison)
+    {
+        if (_test is not null) return;   // pendant le test, le bouton sert à l'arrêter
+        BoutonTest.IsEnabled = raison is null;
+        EmpechementTest.Text = raison ?? "";
+        EmpechementTest.Visibility = raison is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+    }
 
     private async void Test_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         if (_test is not null) { _test.Cancel(); return; }
-        // Sur batterie, le processeur est bridé : le test ne prouverait rien et viderait la batterie.
-        if (System.Windows.SystemParameters.PowerLineStatus == System.Windows.PowerLineStatus.Offline)
-        {
-            TexteTest.Text = "Branchez l'ordinateur sur le secteur avant de lancer le test.";
-            return;
-        }
+        if (SurBatterie) { AfficherEmpechement(TestCharge.Empechement(true, true, secteur: false)); return; }   // débranché depuis la dernière lecture
         using var arret = _test = new CancellationTokenSource();
         TitreTest.Text = "Test en cours";
         TitreTest.ClearValue(ForegroundProperty);
@@ -172,7 +195,7 @@ public partial class DashboardPage : UserControl, IDisposable
 
     internal void AfficherTest(ResultatDiagnostic r)
     {
-        (TitreTest.Text, TexteTest.Text) = (r.Titre, r.Detail);
+        (TitreTest.Text, TexteTest.Text) = (r.Titre, r.Technicien is null ? r.Detail : $"{r.Detail}\n{AvisTechnicien.Titre}. {AvisTechnicien.Conseil}");
         TitreTest.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(r.Niveau is Niveau.Probleme ? "#FCA5A5" : r.Niveau is Niveau.Attention ? "#FBBF24" : "#F3F4F6")!;
         Journal.Ecrire($"Test de charge : {r.Titre}. {r.Detail}");
         Parcours.Noter($"Test de refroidissement : {r.Titre.ToLowerInvariant()}");

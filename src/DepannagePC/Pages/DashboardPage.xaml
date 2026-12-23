@@ -21,11 +21,12 @@
     </Border>
     <Border DockPanel.Dock="Top" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10,14,10" Margin="0,0,0,10">
       <DockPanel>
-        <Button DockPanel.Dock="Right" x:Name="BoutonTest" Content="Lancer le test" VerticalAlignment="Center" Margin="12,0,0,0" Click="Test_Click"/>
+        <Button DockPanel.Dock="Right" x:Name="BoutonTest" Content="Lancer le test" VerticalAlignment="Center" Margin="12,0,0,0" IsEnabled="False" Click="Test_Click"/>
         <StackPanel>
           <TextBlock x:Name="TitreTest" FontWeight="SemiBold" TextWrapping="Wrap" Text="Tester le refroidissement"/>
           <TextBlock x:Name="TexteTest" TextWrapping="Wrap" Foreground="{StaticResource TexteDiscret}" Margin="0,3,0,0"
                      Text="Fait travailler le processeur au maximum pendant 3 minutes pour vérifier son refroidissement et sa stabilité. Le test s'arrête automatiquement si la température est trop élevée. Enregistrez vos documents au préalable."/>
+          <TextBlock x:Name="EmpechementTest" TextWrapping="Wrap" Margin="0,4,0,0" FontWeight="SemiBold" Visibility="Collapsed"/>
           <ProgressBar x:Name="ProgressionTest" Height="4" Margin="0,8,0,0" Visibility="Collapsed" Background="{StaticResource FondEnTete}"
                        Foreground="{StaticResource Accent}" BorderThickness="0" AutomationProperties.Name="Avancement du test"/>
         </StackPanel>

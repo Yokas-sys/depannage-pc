@@ -43,6 +43,8 @@ public static class Rapport
     {
         var page = new PageHtml($"Diagnostic de {pc}");
         page.Titre("Rapport de diagnostic").Discret($"PC {pc}, {date:dd/MM/yyyy à HH:mm}.");
+        var technicien = AvisTechnicien.Raisons(resultats);
+        if (technicien.Count > 0) page.Section(AvisTechnicien.Titre).Liste(technicien).Paragraphe(AvisTechnicien.Conseil);
         page.Section("Matériel").Tableau(["Élément", "Description"], materiel.Select(m => new[] { m.Nom, m.Valeur }));
         foreach (var groupe in resultats.GroupBy(r => r.Niveau).OrderByDescending(g => g.Key))
             page.Section($"{groupe.First().Etiquette} ({groupe.Count()})").Tableau(["Point vérifié", "Détail"], groupe.Select(r => new[] { r.Titre, r.Detail }));

@@ -15,6 +15,8 @@ public sealed record ResultatDiagnostic(Niveau Niveau, string Titre, string Deta
     public string? Lien { get; init; }
     /// <summary>Correction proposée, annulable depuis l'Historique. Renvoie le message à afficher.</summary>
     public Func<Task<string>>? Corriger { get; init; }
+    /// <summary>Ce que l'utilisateur doit savoir si ce résultat dépasse ce qu'un logiciel peut réparer ; voir <see cref="AvisTechnicien"/>.</summary>
+    public string? Technicien { get; init; }
     /// <summary>Question posée avant de corriger.</summary>
     public string? Confirmation { get; init; }
     public string Etiquette => Niveau switch { Niveau.Ok => "Bon", Niveau.Info => "Non vérifié", Niveau.Conseil => "Conseil", Niveau.Attention => "À surveiller", _ => "À corriger" };
@@ -54,6 +56,7 @@ public static class Diagnostic
             ("entretien de Windows", Un(ReglagesSuspects.Maintenance)),
             ("entretien du SSD", Un(ReglagesSuspects.Trim)),
             ("mode d'alimentation", Un(ReglagesSuspects.AlimentationAsync)),
+            ("type de PC", Un(ConfigurationPc.Diagnostiquer)),
         };
         // En dernier et une par une : ces mesures seraient faussées par les autres vérifications.
         var mesures = new (string Nom, Func<Task<List<ResultatDiagnostic>>> Lancer)[]
@@ -153,7 +156,7 @@ public static class Diagnostic
     }
 
     /// <summary>Page « Stockage » des Paramètres de Windows, qui propose le nettoyage officiel.</summary>
-    private const string PageStockage = "ms-settings:storagesense";
+    internal const string PageStockage = "ms-settings:storagesense";
 
     /// <summary>
     /// productState : 0xF000 = état (0x1000 actif, 0x2000 en pause, 0x3000 licence expirée, 0 arrêté) ;
@@ -170,7 +173,7 @@ public static class Diagnostic
         var noms = string.Join(", ", actifs.Select(p => p.Nom));
         if (actifs.All(p => (p.Etat & 0x00F0) != 0))
             return new(Niveau.Attention, "Antivirus non mis à jour", noms + " : lancez sa mise à jour pour qu'il reconnaisse les menaces récentes.", "Ouvrir") { Lien = "windowsdefender:" };
-        // Avis de la méthode : sans abonnement payé, l'antivirus de Windows suffit et consomme moins de ressources.
+        // Avis de la méthode : sans abonnement payé, mieux vaut l'antivirus de Windows, qui reste à jour.
         return actifs.All(p => p.Nom.Contains("Defender", StringComparison.OrdinalIgnoreCase))
             ? new(Niveau.Ok, "Protection antivirus active", noms)
             : new(Niveau.Ok, "Protection antivirus active", noms + ". Si son abonnement n'est pas payé, son retrait est conseillé : l'antivirus de Windows prend le relais.", "Voir", "logiciels");
@@ -245,7 +248,7 @@ public static class Diagnostic
     {
         var cpu = lectures.Order().ElementAt(lectures.Count / 2);
         if (cpu >= 90)
-            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C sans tâche importante en cours. Dépoussiérez le PC et vérifiez que le ventilateur fonctionne. Si le problème persiste, la pâte thermique est à remplacer.", "Voir", "dashboard");
+            return new(Niveau.Probleme, "Processeur très chaud", $"{cpu:0} °C sans tâche importante en cours. Dépoussiérez le PC et vérifiez que le ventilateur fonctionne. Si le problème persiste, la pâte thermique est à remplacer.", "Voir", "dashboard") { Technicien = "Le processeur est très chaud alors qu'il travaille peu." };
         if (cpu >= 75)
             return new(Niveau.Attention, "Processeur chaud au repos", $"{cpu:0} °C. Vérifiez que les aérations ne sont pas obstruées. Si un programme exigeant est ouvert, fermez-le et relancez le diagnostic.", "Voir", "dashboard");
         return new(Niveau.Ok, "Température normale", $"Processeur à {cpu:0} °C.", "Voir", "dashboard");
