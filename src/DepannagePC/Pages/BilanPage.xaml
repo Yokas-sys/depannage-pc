@@ -1,0 +1,55 @@
+<UserControl x:Class="DepannagePC.Pages.BilanPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="GroupName" Value="Resultat"/>
+      <Setter Property="Margin" Value="0,0,0,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="{StaticResource FondInfoBulle}"/>
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Bordure}"/>
+      <Setter Property="CaretBrush" Value="White"/>
+      <Setter Property="Padding" Value="8"/>
+      <Setter Property="Margin" Value="0,0,0,14"/>
+    </Style>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <TextBlock Style="{StaticResource Titre}" Text="Bilan de l'intervention"/>
+      <TextBlock x:Name="Absent" TextWrapping="Wrap" Visibility="Collapsed"
+                 Text="Le bilan résume une remise en état. Commencez-en une depuis « Remise en état du PC » : les actions effectuées y seront ajoutées automatiquement."/>
+      <StackPanel x:Name="Panneau">
+        <TextBlock Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="Vérifiez avec l'utilisateur que le problème de départ est résolu, puis créez le bilan à lui remettre. Il est enregistré sur ce PC et n'est jamais envoyé en ligne."/>
+
+        <TextBlock x:Name="Probleme" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8"/>
+        <RadioButton x:Name="Resolu" Content="Oui, le problème est résolu" Checked="Resultat_Checked"/>
+        <RadioButton x:Name="Partiel" Content="En partie" Checked="Resultat_Checked"/>
+        <RadioButton x:Name="Persiste" Content="Non, le problème persiste" Checked="Resultat_Checked"/>
+        <Border x:Name="Pistes" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10,14,4" Margin="0,4,0,12" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Windows et les logiciels ont été remis en état : la cause est peut-être matérielle. Relancez le diagnostic pour contrôler les disques et les températures, puis testez la mémoire. En dernier recours, sauvegardez les données et réinstallez Windows."/>
+            <WrapPanel>
+              <Button Content="Relancer le diagnostic" Click="Diagnostic_Click"/>
+              <Button Content="Tester la mémoire" Click="Memoire_Click" ToolTip="Ouvre l'outil officiel de Windows. Le test se fait au prochain redémarrage et dure environ 20 minutes."/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="Remarques et conseils pour l'utilisateur (facultatif)" Margin="0,6,0,6"/>
+        <TextBox x:Name="Remarques" MinHeight="70" MaxLength="2000" TextWrapping="Wrap" AcceptsReturn="True" AutomationProperties.Name="Remarques et conseils"/>
+        <TextBlock Text="Intervention réalisée par (facultatif)" Margin="0,0,0,6"/>
+        <TextBox x:Name="Intervenant" MaxLength="100" MaxWidth="360" HorizontalAlignment="Left" Width="360" AutomationProperties.Name="Intervention réalisée par"/>
+
+        <Button x:Name="BoutonCreer" Content="Créer le bilan" Background="{StaticResource Valider}" HorizontalAlignment="Left" Click="Creer_Click"
+                ToolTip="Vérifie l'état actuel du PC (une vingtaine de secondes), puis enregistre une page que vous pouvez imprimer ou transmettre."/>
+        <TextBlock x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,0"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

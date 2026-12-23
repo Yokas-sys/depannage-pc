@@ -10,7 +10,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>DepannagePC</AssemblyName>
     <RootNamespace>DepannagePC</RootNamespace>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <DebugType>embedded</DebugType>
   </PropertyGroup>

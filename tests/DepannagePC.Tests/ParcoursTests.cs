@@ -116,7 +116,7 @@ public sealed class ParcoursTests : IDisposable
     public void ChaqueEtapeMeneAUnEcranConnu()
     {
         Assert.Equal(Enumerable.Range(1, Parcours.Etapes.Count), Parcours.Etapes.Select(e => e.Numero));
-        Assert.All(Parcours.Etapes.SelectMany(e => e.Ecrans), e => Assert.Contains(e.Page, new[] { "diagnostic", "logiciels", "startup", "debloat", "nettoyage" }));
+        Assert.All(Parcours.Etapes.SelectMany(e => e.Ecrans), e => Assert.Contains(e.Page, new[] { "diagnostic", "logiciels", "startup", "debloat", "nettoyage", "misesajour", "repair", "pilotes", "bilan" }));
     }
 
     // ---------- Mesures ----------
@@ -265,29 +265,46 @@ public sealed class ParcoursTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(Historique.Dossier, "Telechargements")));
     }
 
-    /// <summary>Téléchargement et ouverture réels, seulement sur GitHub Actions (80 Mo).</summary>
+    /// <summary>Téléchargement et ouverture réels, seulement sur GitHub Actions.</summary>
     [Fact]
-    public async Task BCUninstallerSOuvrePourDeVrai()
+    public Task BCUninstallerSOuvrePourDeVrai() => OuvrirPourDeVrai(OutilPortable.BCUninstaller);
+
+    /// <summary>
+    /// Lancement manuel seulement, pour ne pas solliciter le site de l'auteur à chaque compilation. Il refuse
+    /// parfois les téléchargements automatiques : l'essai le note, et l'application propose alors sa page officielle.
+    /// </summary>
+    [Fact]
+    public async Task SnappySOuvrePourDeVrai()
+    {
+        if (Environment.GetEnvironmentVariable("DPC_CAPTURES") != "true") return;
+        try { await OuvrirPourDeVrai(OutilPortable.Snappy); }
+        catch (TelechargementRefuseException ex) { _sortie.WriteLine("SNAPPY NON ESSAYÉ : " + ex.Message); }
+        using var client = new System.Net.Http.HttpClient();
+        using var page = await client.GetAsync(OutilPortable.Snappy.Site);
+        _sortie.WriteLine($"PAGE SNAPPY {(int)page.StatusCode} {page.RequestMessage?.RequestUri}");
+    }
+
+    private async Task OuvrirPourDeVrai(OutilPortable outil)
     {
         if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true") return;
         var chrono = Stopwatch.StartNew();
-        await BCUninstaller.PreparerAsync();
-        _sortie.WriteLine($"Téléchargé, vérifié et extrait en {chrono.Elapsed.TotalSeconds:0} s");
-        using (var bcu = BCUninstaller.Ouvrir())
+        await outil.PreparerAsync();
+        _sortie.WriteLine($"{outil.Nom} téléchargé, vérifié et extrait en {chrono.Elapsed.TotalSeconds:0} s");
+        using (var processus = outil.Ouvrir())
         {
-            while (bcu.MainWindowHandle == IntPtr.Zero && !bcu.HasExited && chrono.Elapsed < TimeSpan.FromMinutes(3))
+            while (processus.MainWindowHandle == IntPtr.Zero && !processus.HasExited && chrono.Elapsed < TimeSpan.FromMinutes(3))
             {
                 await Task.Delay(500);
-                bcu.Refresh();
+                processus.Refresh();
             }
-            Assert.False(bcu.HasExited, "BCUninstaller s'est fermé tout seul.");
-            Assert.NotEqual(IntPtr.Zero, bcu.MainWindowHandle);
-            _sortie.WriteLine("Fenêtre : " + bcu.MainWindowTitle);
-            bcu.Kill(entireProcessTree: true);
-            await bcu.WaitForExitAsync();
+            Assert.False(processus.HasExited, outil.Nom + " s'est fermé tout seul.");
+            Assert.NotEqual(IntPtr.Zero, processus.MainWindowHandle);
+            _sortie.WriteLine("Fenêtre : " + processus.MainWindowTitle);
+            processus.Kill(entireProcessTree: true);
+            await processus.WaitForExitAsync();
         }
         await Task.Delay(1000);   // Windows relâche les fichiers juste après
-        BCUninstaller.Supprimer();
-        Assert.False(BCUninstaller.EstPret);
+        OutilPortable.ToutSupprimer();
+        Assert.False(outil.EstPret);
     }
 }

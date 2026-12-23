@@ -51,16 +51,17 @@ public class DiagnosticTests
 
     [Fact]
     public void LesPeripheriquesDesactivesOuDebranchesNeSontPasDesErreurs() =>
-        Assert.Equal(Niveau.Ok, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("A", 22), new("B", 45) }, null, null).Niveau);
+        Assert.Equal(Niveau.Ok, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("A", 22), new("B", 45) }, null).Niveau);
 
     [Fact]
-    public void UnPiloteManquantRenvoieVersLeFabricant()
+    public void UnPiloteManquantRenvoieVersLEcranPilotes()
     {
         var (nom, adresse) = Pilotes.ChercherFabricant("To Be Filled By O.E.M.", "Micro-Star International Co., Ltd.");
-        var r = Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Wi-Fi", 28, "Net") }, nom, adresse);
+        var r = Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Wi-Fi", 28, "Net") }, nom);
         Assert.Equal(Niveau.Probleme, r.Niveau);
-        Assert.Equal("Site MSI", r.Action);
-        Assert.StartsWith("https://www.msi.com/", r.Lien);
+        Assert.Equal("pilotes", r.Page);
+        Assert.Contains("site MSI", r.Detail);
+        Assert.StartsWith("https://www.msi.com/", adresse);
     }
 
     [Theory]
@@ -198,8 +199,8 @@ public class DiagnosticTests
     [Fact]
     public void UnPeripheriqueSecondaireNEstPasUneUrgence()
     {
-        Assert.Equal(Niveau.Attention, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Périphérique PCI", 28) }, null, null).Niveau);
-        Assert.Equal(Niveau.Attention, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("VPN", 10, "Net", Logiciel: true) }, null, null).Niveau);
+        Assert.Equal(Niveau.Attention, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("Périphérique PCI", 28) }, null).Niveau);
+        Assert.Equal(Niveau.Attention, Pilotes.Evaluer(new PeripheriqueEnErreur[] { new("VPN", 10, "Net", Logiciel: true) }, null).Niveau);
     }
 
     [Fact]

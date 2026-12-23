@@ -23,13 +23,20 @@ public sealed class SuiviParcours
     /// <summary>Programmes présents au dernier contrôle, pour repérer ceux qui ont été retirés.</summary>
     public List<LogicielNote> Logiciels { get; set; } = new();
     public bool AntivirusPaye { get; set; }
+    /// <summary>Ce qui a été fait pendant le parcours, en clair, pour le bilan.</summary>
+    public List<string> Actions { get; set; } = new();
+    public List<LogicielAReinstaller> AReinstaller { get; set; } = new();
+    // Saisis dans l'écran Bilan.
+    public Resultat Resultat { get; set; }
+    public string Remarques { get; set; } = "";
+    public string Intervenant { get; set; } = "";
 
     public EtatEtape Etat(string id) => Etats.GetValueOrDefault(id);
 }
 
 /// <summary>
-/// Le parcours de remise d'équerre, dans l'ordre de la méthode de Yokas : observer, retirer, alléger,
-/// redémarrer, constater. Il ne fait rien lui-même : il guide vers les écrans et retient l'avancement.
+/// Le parcours de remise en état, dans l'ordre de la méthode de Yokas : observer, retirer, alléger,
+/// redémarrer, mettre à jour, réparer, vérifier. Il ne fait rien lui-même : il guide vers les écrans et retient l'avancement.
 /// </summary>
 public static class Parcours
 {
@@ -55,6 +62,17 @@ public static class Parcours
         new(Redemarrage, 5, "Redémarrer et comparer",
             "Après le redémarrage, ouvrez de nouveau DépannagePC pour comparer le PC avant et après.",
             null),
+        new("reparer", 6, "Mettre à jour et réparer",
+            "Installez les mises à jour de Windows et des logiciels. Si des problèmes persistent, réparez Windows. Vérifiez enfin qu'aucun pilote ne manque.",
+            "Les mises à jour corrigent des failles de sécurité et des défauts. Elles sont installées maintenant, sur un PC allégé, pour partir d'une base saine.",
+            new EcranEtape("Mettre à jour", "misesajour"), new EcranEtape("Réparer Windows", "repair"), new EcranEtape("Vérifier les pilotes", "pilotes")),
+        new("reinstaller", 7, "Réinstaller les logiciels endommagés",
+            "Si un logiciel plante ou refuse de s'ouvrir, désinstallez-le complètement, puis réinstallez-le. Passez cette étape si tous fonctionnent.",
+            "Une réinstallation classique conserve souvent les fichiers endommagés. Le logiciel est donc retiré entièrement avant d'être réinstallé.",
+            new EcranEtape("Voir les logiciels", "logiciels")),
+        new("verifier", 8, "Vérifier et conclure",
+            "Contrôlez avec l'utilisateur que le problème de départ est résolu, puis créez le bilan à lui remettre.",
+            null, new EcranEtape("Faire le bilan", "bilan")),
     };
 
     private static readonly object Verrou = new();
@@ -113,6 +131,14 @@ public static class Parcours
         c.Etats[id] = etat;
         Enregistrer();
         Journal.Ecrire($"Parcours, étape « {id} » : {etat}");
+    }
+
+    /// <summary>Note une action pour le bilan. Sans effet hors parcours.</summary>
+    public static void Noter(string action)
+    {
+        if (Courant is not { } c || c.Actions.Contains(action)) return;
+        c.Actions.Add(action);
+        Enregistrer();
     }
 
     public static void Enregistrer()

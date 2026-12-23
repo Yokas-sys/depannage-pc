@@ -12,13 +12,16 @@ Les suppressions (logiciels, fichiers inutiles) sont définitives : l'applicatio
 
 ## Le parcours de remise en état
 
-L'application s'ouvre sur cinq étapes, dans l'ordre d'une intervention de dépannage :
+L'application s'ouvre sur huit étapes, dans l'ordre d'une intervention de dépannage :
 
 1. **Observer** : le PC est mesuré au repos, puis le diagnostic vérifie son état général.
 2. **Retirer les programmes problématiques** : antivirus non payé, logiciels d'optimisation douteux, logiciels abandonnés.
 3. **Alléger le démarrage** : moins de programmes lancés, donc un PC disponible plus rapidement.
 4. **Alléger Windows** et supprimer les fichiers inutiles.
 5. **Redémarrer et comparer** : à sa réouverture, l'application compare le PC avant et après.
+6. **Mettre à jour et réparer** : Windows, les logiciels et les pilotes manquants.
+7. **Réinstaller les logiciels endommagés**, après les avoir complètement retirés.
+8. **Vérifier et conclure** : le problème de départ est contrôlé avec l'utilisateur, puis un bilan est créé.
 
 Chaque étape est facultative, et tous les outils restent accessibles directement dans la « Boîte à outils ».
 
@@ -27,10 +30,13 @@ Chaque étape est facultative, et tous les outils restent accessibles directemen
 | Écran | Utilité | Modifie le PC ? |
 | --- | --- | --- |
 | **Diagnostic** | Vérifie le PC en une vingtaine de secondes : mises à jour de Windows, disques, batterie, pilotes, plantages récents, antivirus, pare-feu, températures, mémoire, réglages modifiés par d'autres logiciels. | Non. Si un réglage est incorrect, un bouton « Corriger » propose de le rétablir. Cette correction est annulable. |
-| **Logiciels installés** | Signale les logiciels qui posent souvent problème et explique pourquoi. La désinstallation s'effectue dans BCUninstaller, téléchargé à la demande. | Oui, en cas de désinstallation. **Cette action n'est pas annulable** : l'Historique conserve uniquement la liste. |
+| **Logiciels installés** | Signale les logiciels qui posent souvent problème et explique pourquoi. La désinstallation s'effectue dans BCUninstaller, téléchargé à la demande. Un logiciel endommagé peut être retiré puis réinstallé. | Oui, en cas de désinstallation. **Cette action n'est pas annulable** : l'Historique conserve uniquement la liste. |
+| **Mises à jour** | Réunit les mises à jour de Windows et des logiciels. Chacune affiche son résultat. | Oui. **Cette action n'est pas annulable depuis l'Historique** : un point de restauration est créé au préalable. |
 | **Nettoyer les fichiers** | Supprime les fichiers temporaires, les anciens rapports d'erreur et, sur demande, le contenu de la corbeille. | Oui. **La suppression est définitive.** Vos documents ne sont pas concernés. |
 | **Températures et capteurs** | Affiche la température du processeur, de la carte graphique et des disques, ainsi que la vitesse des ventilateurs. | Non. Si nécessaire, un bouton propose d'installer le pilote de lecture des capteurs. |
-| **Réparer Windows** | Répare les fichiers endommagés de Windows avec les outils officiels de Microsoft (DISM et SFC). Le bouton « Tout réparer » effectue les étapes dans le bon ordre. | Oui, uniquement pour rétablir les fichiers d'origine. Vos documents et vos programmes ne sont pas modifiés. |
+| **Réparer Windows** | Répare les fichiers endommagés de Windows avec les outils officiels de Microsoft (DISM et SFC). Le bouton « Tout réparer » effectue les étapes dans le bon ordre. Deux autres boutons réparent Windows Update et l'antivirus Defender. | Oui, uniquement pour rétablir l'état d'origine. Vos documents et vos programmes ne sont pas modifiés. |
+| **Pilotes** | Liste les périphériques en erreur et cherche leur pilote dans Windows Update, puis avec Snappy Driver Installer, puis sur le site du fabricant. | Oui, après votre accord et un point de restauration. Un pilote qui fonctionne n'est jamais remplacé d'office. |
+| **Bilan de l'intervention** | Résume le problème, le résultat, les actions et les points à surveiller dans une page à imprimer ou à transmettre. | Non. Le fichier est enregistré à l'emplacement choisi et n'est jamais envoyé en ligne. |
 | **Programmes au démarrage** | Empêche les programmes non essentiels de se lancer à l'allumage, pour un démarrage plus rapide. | Oui, et c'est annulable. Aucun programme n'est désinstallé. |
 | **Alléger Windows** | Retire les publicités et les applications superflues, et optimise les réglages de Windows selon un profil au choix. | Oui, et c'est annulable. |
 | **Historique** | Liste tous les changements effectués par l'application, avec la possibilité de les annuler un par un ou tous à la fois. | Il permet de revenir à l'état d'origine. |
@@ -52,12 +58,12 @@ Chaque profil inclut le précédent : Recommandé applique tous les réglages de
 
 - **Transparence** : la fonction et les conséquences de chaque réglage sont affichées.
 - **Réglages annulables** : chaque changement est enregistré dans l'Historique, conservé après un redémarrage.
-- **Point de restauration** : il est créé avant chaque optimisation et chaque désinstallation.
+- **Point de restauration** : il est créé avant chaque optimisation, désinstallation, mise à jour ou installation de pilote.
 - **Aucune suppression sans accord** : une désinstallation ou un nettoyage demande toujours une confirmation. Les programmes au démarrage sont désactivés, pas désinstallés, et les applications retirées peuvent être réinstallées.
 - **Éléments essentiels protégés** : antivirus, son, pilotes, clavier et souris ne peuvent pas être désactivés.
 
-Deux opérations sans danger ne sont pas annulables : les réparations SFC et DISM, qui rétablissent les fichiers d'origine de Microsoft,
-et le nettoyage des anciennes versions de fichiers de Windows.
+Les réparations ne sont pas annulables, car elles rétablissent l'état d'origine de Windows : fichiers système (SFC et DISM), Windows Update et Defender.
+Seuls les réglages corrigés par la réparation de Windows Update peuvent être annulés. Le nettoyage des anciennes versions de fichiers de Windows est également définitif.
 
 ## Télécharger et lancer
 
@@ -73,7 +79,7 @@ Windows peut afficher « Windows a protégé votre ordinateur ». Dans ce cas, c
 
 Le contenu de chaque version est détaillé dans le **[journal des versions](CHANGELOG.md)**.
 
-À venir : mises à jour, réparations et réinstallation propre après le redémarrage, puis ventilateurs, réseau et registre.
+À venir : ventilateurs, réseau et registre.
 
 ---
 
@@ -85,9 +91,11 @@ Application WPF .NET 10, exe unique autonome, droits administrateur (`app.manife
   L'annulation n'exécute que des opérations connues de l'application, vérifie qu'une valeur n'a pas changé depuis,
   et supprime les clés qu'un réglage a créées. Les réglages utilisateur visent la session ouverte.
 - **Parcours** : `Services/Parcours.cs` décrit les étapes ; l'avancement est dans `parcours.json`, même dossier.
-  Conception : `docs/superpowers/specs/2026-12-22-parcours-design.md`.
-- **BCUninstaller** : version portable épinglée par empreinte SHA-256 dans `Services/BCUninstaller.cs`
-  ([projet](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller), licence Apache 2.0).
+  Conception : `docs/superpowers/specs/`, un document pour les étapes 1 à 5 et un pour les étapes 6 à 8.
+- **Outils externes** : versions portables épinglées par empreinte SHA-256 dans `Services/OutilPortable.cs`, effacées à la fin du parcours.
+  [BCUninstaller](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller) (Apache 2.0) et
+  [Snappy Driver Installer Origin](https://www.glenn.delahoy.com/snappy-driver-installer-origin/) (GPLv3).
+- **Mises à jour** : Windows Update Agent (COM) dans `Services/MisesAJourWindows.cs`, winget dans `Services/Winget.cs`.
 - **Nettoyage** : `Services/FichiersProteges.cs` contrôle l'emplacement réel de chaque fichier avant de le supprimer.
 - **Capteurs** : [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), pilote
   [PawnIO](https://github.com/namazso/PawnIO) installé par winget ou par l'installeur officiel vérifié par empreinte.

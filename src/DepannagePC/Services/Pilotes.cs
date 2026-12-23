@@ -4,6 +4,11 @@ namespace DepannagePC.Services;
 
 public sealed record PeripheriqueEnErreur(string Nom, int Code, string Classe = "", bool Logiciel = false)
 {
+    /// <summary>Identifiant unique, pour suivre un même périphérique avant et après une installation.</summary>
+    public string Id { get; init; } = "";
+    /// <summary>Identifiants du matériel : ils disent quel pilote convient.</summary>
+    public IReadOnlyList<string> Materiels { get; init; } = [];
+    public string Cause => Pilotes.Expliquer(Code);
     /// <summary>Écran, réseau, son ou disque : son absence se remarque. Les périphériques virtuels (VPN...) ne comptent pas.</summary>
     public bool Important => !Logiciel && Classe.ToLowerInvariant() is "display" or "net" or "media" or "diskdrive" or "hdc" or "scsiadapter";
 }
@@ -34,24 +39,39 @@ public static class Pilotes
 
     public static List<ResultatDiagnostic> Diagnostiquer()
     {
+        var (nom, _) = Fabricant();
+        return new() { Evaluer(Lister(), nom) };
+    }
+
+    /// <summary>Site officiel du fabricant du PC, ou (null, null) s'il n'est pas connu.</summary>
+    public static (string? Nom, string? Adresse) Fabricant() => ChercherFabricant(MarqueDuPc(), Lire("Win32_BaseBoard"));
+
+    /// <summary>Périphériques que Windows signale en erreur, sans ceux qui sont désactivés ou débranchés.</summary>
+    public static List<PeripheriqueEnErreur> Lister()
+    {
         var liste = new List<PeripheriqueEnErreur>();
         using (var recherche = new ManagementObjectSearcher(
-                   "SELECT Name, DeviceID, PNPClass, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0"))
+                   "SELECT Name, DeviceID, PNPClass, HardwareID, CompatibleID, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0"))
         using (var trouves = recherche.Get())
             foreach (var p in trouves.Cast<ManagementObject>())
                 using (p)
                     liste.Add(new(p["Name"]?.ToString() ?? "Périphérique inconnu", Convert.ToInt32(p["ConfigManagerErrorCode"] ?? 0),
-                        p["PNPClass"]?.ToString() ?? "", Virtuel(p["DeviceID"]?.ToString() ?? "")));
+                        p["PNPClass"]?.ToString() ?? "", Virtuel(p["DeviceID"]?.ToString() ?? "")) { Id = p["DeviceID"]?.ToString() ?? "", Materiels = LireMateriels(p) });
 
         // Carte graphique qui tourne avec le pilote de secours de Windows : aucun code d'erreur, mais tout est lent.
         using (var recherche = new ManagementObjectSearcher(
-                   "SELECT DeviceID FROM Win32_PnPEntity WHERE Service = 'BasicDisplay' AND DeviceID LIKE 'PCI%'"))
+                   "SELECT DeviceID, HardwareID, CompatibleID FROM Win32_PnPEntity WHERE Service = 'BasicDisplay' AND DeviceID LIKE 'PCI%'"))
         using (var trouves = recherche.Get())
-            if (trouves.Count > 0) liste.Add(new("Carte graphique", 28, "Display"));
-
-        var (nom, adresse) = ChercherFabricant(MarqueDuPc(), Lire("Win32_BaseBoard"));
-        return new() { Evaluer(liste, nom, adresse) };
+            foreach (var p in trouves.Cast<ManagementObject>())
+                using (p)
+                    liste.Add(new("Carte graphique", 28, "Display") { Id = p["DeviceID"]?.ToString() ?? "", Materiels = LireMateriels(p) });
+        return Utiles(liste.DistinctBy(p => p.Id));
     }
+
+    private static List<PeripheriqueEnErreur> Utiles(IEnumerable<PeripheriqueEnErreur> liste) => liste.Where(p => !CodesIgnores.Contains(p.Code)).ToList();
+
+    private static string[] LireMateriels(ManagementObject p) =>
+        ((p["HardwareID"] as string[]) ?? []).Concat((p["CompatibleID"] as string[]) ?? []).ToArray();
 
     private static bool Virtuel(string id) =>
         id.StartsWith("ROOT\\", StringComparison.OrdinalIgnoreCase) || id.StartsWith("SWD\\", StringComparison.OrdinalIgnoreCase);
@@ -99,9 +119,9 @@ public static class Pilotes
         _ => "ne fonctionne pas correctement",
     };
 
-    internal static ResultatDiagnostic Evaluer(IEnumerable<PeripheriqueEnErreur> peripheriques, string? fabricant, string? adresse)
+    internal static ResultatDiagnostic Evaluer(IEnumerable<PeripheriqueEnErreur> peripheriques, string? fabricant)
     {
-        var erreurs = peripheriques.Where(p => !CodesIgnores.Contains(p.Code)).ToList();
+        var erreurs = Utiles(peripheriques);
         if (erreurs.Count == 0)
             return new(Niveau.Ok, "Pilotes opérationnels", "Windows ne signale aucun périphérique en erreur.");
 
@@ -113,9 +133,7 @@ public static class Pilotes
         return new(important ? Niveau.Probleme : Niveau.Attention,
             erreurs.Count == 1 ? "Un périphérique ne fonctionne pas correctement" : $"{erreurs.Count} périphériques ne fonctionnent pas correctement",
             detail + (important ? "" : " Si aucun dysfonctionnement n'est constaté, ce n'est pas urgent.") +
-            " Essayez d'abord Windows Update (Options avancées, Mises à jour facultatives), puis " +
-            (adresse is null ? "le site du fabricant du PC ou de la carte mère." : $"le site officiel {fabricant}.") +
-            " Évitez les logiciels d'installation automatique de pilotes.",
-            adresse is null ? null : "Site " + fabricant) { Lien = adresse };
+            $" L'écran Pilotes cherche le pilote dans Windows Update, puis propose d'autres solutions, dont le site {fabricant ?? "du fabricant"}.",
+            "Voir", "pilotes");
     }
 }

@@ -1,0 +1,38 @@
+<UserControl x:Class="DepannagePC.Pages.PilotesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Pilotes"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Un pilote permet à Windows d'utiliser un composant du PC. Seuls les périphériques que Windows signale en erreur sont listés : remplacer un pilote qui fonctionne peut créer des pannes. Utilisez les solutions dans l'ordre des boutons."/>
+    <WrapPanel DockPanel.Dock="Top" x:Name="Boutons">
+      <Button x:Name="BoutonWindows" Content="1. Chercher dans Windows Update" IsEnabled="False" Click="Windows_Click"
+              ToolTip="Solution la plus sûre : ces pilotes sont vérifiés par Microsoft. Rien n'est installé sans votre accord."/>
+      <Button x:Name="BoutonSnappy" Content="2. Ouvrir Snappy Driver Installer" IsEnabled="False" Click="Snappy_Click"
+              ToolTip="Outil gratuit et reconnu, à utiliser si Windows Update n'a pas trouvé le pilote."/>
+      <Button x:Name="BoutonSite" Content="3. Site du fabricant" IsEnabled="False" Click="Site_Click" ToolTip="Page d'aide officielle du fabricant du PC ou de la carte mère."/>
+      <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click"/>
+      <Button x:Name="BoutonRedemarrer" Content="Redémarrer le PC" Visibility="Collapsed" Click="Redemarrer_Click"/>
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,8" Foreground="{StaticResource Texte}"/>
+    <ProgressBar DockPanel.Dock="Top" x:Name="Progression" Height="4" Margin="0,0,0,10" IsIndeterminate="True" Visibility="Collapsed"
+                 Background="{StaticResource FondPanneau}" Foreground="{StaticResource Accent}" BorderThickness="0" AutomationProperties.Name="Opération en cours"/>
+    <Button DockPanel.Dock="Bottom" x:Name="BoutonAnnuler" Content="Annuler le téléchargement" Background="#B91C1C" HorizontalAlignment="Left" Margin="0,8,0,0" Visibility="Collapsed" Click="Annuler_Click"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="Liste">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+              <StackPanel>
+                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,2,0,0">
+                  <Run Text="Cause : "/><Run Text="{Binding Cause, Mode=OneWay}"/><Run Text=" (code "/><Run Text="{Binding Code, Mode=OneWay}"/><Run Text=")"/>
+                </TextBlock>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
