@@ -4,7 +4,6 @@
         Title="DépannagePC" Height="720" Width="1140" MinWidth="940" MinHeight="560"
         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" WindowStartupLocation="CenterScreen">
   <Window.Resources>
-    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="16,1"/></Style>
     <!-- Titre d'un groupe d'outils : il ne se sélectionne pas. -->
     <Style x:Key="Rubrique" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
       <Setter Property="IsEnabled" Value="False"/>
@@ -28,6 +27,10 @@
       <Button DockPanel.Dock="Bottom" Content="Créer un point de restauration" Margin="12" Click="PointRestauration_Click" ToolTip="Enregistre l'état actuel de Windows (réglages, pilotes, programmes) pour pouvoir y revenir depuis « Restauration du système ». Vos documents ne sont pas concernés."/>
       <ListBox x:Name="Menu" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Texte}"
                FontSize="13" SelectionChanged="Menu_SelectionChanged">
+        <!-- Lignes serrées : tout le menu tient sans défilement sur un écran de 768 pixels de haut. -->
+        <ListBox.Resources>
+          <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="16,3"/></Style>
+        </ListBox.Resources>
         <ListBoxItem Padding="16,8" FontSize="14" Tag="parcours">Remise en état du PC</ListBoxItem>
         <ListBoxItem Style="{StaticResource Rubrique}">ANALYSER</ListBoxItem>
         <ListBoxItem Tag="diagnostic">Diagnostic</ListBoxItem>
