@@ -131,9 +131,7 @@ public partial class LogicielsPage : UserControl
         var lance = await Operations.EssayerAsync(async () =>
         {
             Statut.Text = "Création du point de restauration...";
-            var (ok, message) = await Securite.CreerPointRestaurationAsync("DépannagePC - avant désinstallation");
-            continuer = ok || MessageBox.Show(message + "\n\nContinuer malgré tout ?", "Point de restauration",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+            continuer = await Dialogues.PointRestaurationAsync("désinstallation");
         });
         if (!lance) Statut.Text = Operations.MessageOccupe;
         else if (!continuer) Statut.Text = "Désinstallation abandonnée. Aucun changement n'a été effectué.";

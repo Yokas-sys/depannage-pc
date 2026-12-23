@@ -49,6 +49,7 @@ public partial class MainWindow : Window
                 "logiciels" => new LogicielsPage(),
                 "nettoyage" => new NettoyagePage(),
                 "dashboard" => new DashboardPage(),
+                "misesajour" => new MisesAJourPage(),
                 "repair" => new RepairPage(),
                 "startup" => new StartupPage(),
                 "debloat" => new DebloatPage(),

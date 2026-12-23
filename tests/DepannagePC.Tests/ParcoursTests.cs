@@ -116,7 +116,7 @@ public sealed class ParcoursTests : IDisposable
     public void ChaqueEtapeMeneAUnEcranConnu()
     {
         Assert.Equal(Enumerable.Range(1, Parcours.Etapes.Count), Parcours.Etapes.Select(e => e.Numero));
-        Assert.All(Parcours.Etapes.SelectMany(e => e.Ecrans), e => Assert.Contains(e.Page, new[] { "diagnostic", "logiciels", "startup", "debloat", "nettoyage" }));
+        Assert.All(Parcours.Etapes.SelectMany(e => e.Ecrans), e => Assert.Contains(e.Page, new[] { "diagnostic", "logiciels", "startup", "debloat", "nettoyage", "misesajour", "repair" }));
     }
 
     // ---------- Mesures ----------

@@ -64,7 +64,7 @@ public class ContrasteTests(ITestOutputHelper sortie)
             if (page is ParcoursPage)
             {
                 // Avant de commencer, puis en plein parcours, puis avec la comparaison.
-                Parcours.Commencer("Il rame depuis un mois", MesureDExemple(9.1, 214, 11, 42), Array.Empty<ProgrammeInstalle>());
+                Parcours.Commencer("Le PC est lent depuis un mois", MesureDExemple(9.1, 214, 11, 42), Array.Empty<ProgrammeInstalle>());
                 Parcours.Marquer("observer", EtatEtape.Faite);
                 Parcours.Marquer("retirer", EtatEtape.Passee);
                 ((ParcoursPage)page).Afficher();
@@ -120,16 +120,25 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 break;
             case LogicielsPage:
                 ((FrameworkElement)page.FindName("PanneauAntivirus")).Visibility = Visibility.Visible;
-                ((TextBlock)page.FindName("TexteAntivirus")).Text = "Antivirus installé : Avast. La personne paye-t-elle son abonnement ?";
-                ((TextBlock)page.FindName("Statut")).Text = "4 logiciels installés, 3 à regarder.";
+                ((TextBlock)page.FindName("TexteAntivirus")).Text = "Antivirus installé : Avast. L'abonnement est-il payé ?";
+                ((TextBlock)page.FindName("Statut")).Text = "4 logiciels installés, 3 à vérifier.";
                 Selectionner(page, "Grille", new[] { "Driver Booster 11", "Avast Free Antivirus", "CCleaner", "VLC media player" }.Select(n =>
                 {
                     var (avis, raison) = ProgrammesInstalles.Evaluer(n);
                     return new ProgrammeInstalle { Nom = n, Editeur = "Un éditeur", TailleMo = 1240, InstalleLe = new(2025, 3, 2), Avis = avis, Raison = raison };
                 }).ToList());
                 break;
+            case MisesAJourPage:
+                ((TextBlock)page.FindName("Statut")).Text = "3 mises à jour disponibles.";
+                ((UIElement)page.FindName("BoutonInstaller")).IsEnabled = true;
+                var echec = new LigneMiseAJour("Mozilla Firefox (x64 fr)", "Logiciel  ·  version 145.0 vers 146.0.1", _ => throw new InvalidOperationException("Le logiciel est ouvert : fermez-le, puis réessayez."));
+                var reussie = new LigneMiseAJour("Mise à jour cumulative pour Windows 11 (KB5072033)", "Windows  ·  820 Mo au maximum", _ => Task.FromResult(true));
+                echec.InstallerAsync().Wait();
+                reussie.InstallerAsync().Wait();
+                ((ItemsControl)page.FindName("Liste")).ItemsSource = new[] { reussie, echec, new LigneMiseAJour("7-Zip", "Logiciel  ·  version 24.09 vers 25.01", _ => Task.FromResult(false)) };
+                break;
             case NettoyagePage:
-                ((TextBlock)page.FindName("Statut")).Text = "6,2 Go trouvés, dont 4,1 Go cochés d'office car sans risque.";
+                ((TextBlock)page.FindName("Statut")).Text = "6,2 Go trouvés, dont 4,1 Go sélectionnés.";
                 ((ItemsControl)page.FindName("Liste")).ItemsSource = new[]
                 {
                     new CategorieNettoyage { Id = "a", Nom = "Fichiers temporaires", CeQueCest = "Des restes d'installations.", CeQueCaChange = "Rien de visible.", Octets = 4_100_000_000, Selectionne = true },

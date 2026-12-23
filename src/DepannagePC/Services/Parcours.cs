@@ -23,13 +23,15 @@ public sealed class SuiviParcours
     /// <summary>Programmes présents au dernier contrôle, pour repérer ceux qui ont été retirés.</summary>
     public List<LogicielNote> Logiciels { get; set; } = new();
     public bool AntivirusPaye { get; set; }
+    /// <summary>Ce qui a été fait pendant le parcours, en clair, pour le bilan.</summary>
+    public List<string> Actions { get; set; } = new();
 
     public EtatEtape Etat(string id) => Etats.GetValueOrDefault(id);
 }
 
 /// <summary>
-/// Le parcours de remise d'équerre, dans l'ordre de la méthode de Yokas : observer, retirer, alléger,
-/// redémarrer, constater. Il ne fait rien lui-même : il guide vers les écrans et retient l'avancement.
+/// Le parcours de remise en état, dans l'ordre de la méthode de Yokas : observer, retirer, alléger,
+/// redémarrer, mettre à jour et réparer. Il ne fait rien lui-même : il guide vers les écrans et retient l'avancement.
 /// </summary>
 public static class Parcours
 {
@@ -55,6 +57,10 @@ public static class Parcours
         new(Redemarrage, 5, "Redémarrer et comparer",
             "Après le redémarrage, ouvrez de nouveau DépannagePC pour comparer le PC avant et après.",
             null),
+        new("reparer", 6, "Mettre à jour et réparer",
+            "Installez les mises à jour de Windows et des logiciels, puis réparez Windows si nécessaire.",
+            "Les mises à jour corrigent des failles de sécurité et des défauts. Elles sont installées maintenant, sur un PC allégé, pour partir d'une base saine.",
+            new EcranEtape("Mettre à jour", "misesajour"), new EcranEtape("Réparer Windows", "repair")),
     };
 
     private static readonly object Verrou = new();
@@ -113,6 +119,14 @@ public static class Parcours
         c.Etats[id] = etat;
         Enregistrer();
         Journal.Ecrire($"Parcours, étape « {id} » : {etat}");
+    }
+
+    /// <summary>Note une action pour le bilan. Sans effet hors parcours.</summary>
+    public static void Noter(string action)
+    {
+        if (Courant is not { } c || c.Actions.Contains(action)) return;
+        c.Actions.Add(action);
+        Enregistrer();
     }
 
     public static void Enregistrer()

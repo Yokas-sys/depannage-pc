@@ -1,0 +1,38 @@
+<UserControl x:Class="DepannagePC.Pages.MisesAJourPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Mises à jour"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Mises à jour de Windows et des logiciels installés. Elles ne peuvent pas être annulées depuis l'Historique : un point de restauration est créé avant l'installation. Fermez les logiciels ouverts au préalable."/>
+    <WrapPanel DockPanel.Dock="Top">
+      <Button x:Name="BoutonInstaller" Content="Installer la sélection" Background="{StaticResource Valider}" IsEnabled="False" Click="Installer_Click"/>
+      <Button x:Name="BoutonChercher" Content="Rechercher de nouveau" Background="#4B5563" Click="Chercher_Click"/>
+      <Button Content="Ouvrir Windows Update" Background="#4B5563" Click="WindowsUpdate_Click" ToolTip="Ouvre la page officielle de Windows. C'est là que s'installe une nouvelle version de Windows."/>
+      <Button x:Name="BoutonArreter" Content="Arrêter après celle en cours" Background="#B91C1C" Visibility="Collapsed" Click="Arreter_Click"
+              ToolTip="Termine la mise à jour en cours, puis n'installe pas les suivantes. Interrompre une installation pourrait l'endommager."/>
+      <Button x:Name="BoutonRedemarrer" Content="Redémarrer le PC" Visibility="Collapsed" Click="Redemarrer_Click"/>
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,8" Foreground="{StaticResource Texte}"/>
+    <ProgressBar DockPanel.Dock="Top" x:Name="Progression" Height="4" Margin="0,0,0,10" IsIndeterminate="True" Visibility="Collapsed"
+                 Background="{StaticResource FondPanneau}" Foreground="{StaticResource Accent}" BorderThickness="0" AutomationProperties.Name="Opération en cours"/>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="Liste">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+              <DockPanel>
+                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selectionne}" IsEnabled="{Binding Modifiable}" AutomationProperties.Name="{Binding Nom}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" Foreground="{Binding Couleur}" MaxWidth="260" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel>
+                  <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
