@@ -70,7 +70,7 @@ public partial class LogicielsPage : UserControl
         var garde = _antivirusGarde || Parcours.Courant is { AntivirusPaye: true };
         PanneauAntivirus.Visibility = tiers.Count > 0 && !garde ? Visibility.Visible : Visibility.Collapsed;
         TexteAntivirus.Text = $"Antivirus installé : {string.Join(", ", tiers)}. L'abonnement est-il payé ? " +
-                              "Dans le cas contraire, son retrait est conseillé : l'antivirus de Windows est gratuit, plus léger, et prend le relais automatiquement.";
+                              "Dans le cas contraire, son retrait est conseillé : l'antivirus de Windows, gratuit, prend le relais.";
     }
 
     private void AntivirusPaye_Click(object s, RoutedEventArgs e)
@@ -199,6 +199,15 @@ public partial class LogicielsPage : UserControl
     }
 
     // ---------- Autres boutons ----------
+
+    private void Pourquoi_Click(object s, RoutedEventArgs e)
+    {
+        if (s is not Button { DataContext: ProgrammeInstalle p }) return;
+        var texte = Sources.Expliquer(p);
+        if (p.Source.Adresse is not { } adresse) MessageBox.Show(texte, "Pourquoi ce conseil ?", MessageBoxButton.OK, MessageBoxImage.Information);
+        else if (MessageBox.Show(texte + "\n\nOuvrir la page de la source (en anglais) ?", "Pourquoi ce conseil ?", MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) == MessageBoxResult.Yes)
+            Liens.Ouvrir(adresse);
+    }
 
     private void Annuler_Click(object s, RoutedEventArgs e) => _lanceur.Annuler();
     private void Windows_Click(object s, RoutedEventArgs e)

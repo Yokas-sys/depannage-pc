@@ -74,6 +74,10 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 ((ParcoursPage)page).Afficher();
                 Disposer(hote);
                 Controler("parcours-bilan", hote, defauts);
+                fenetre.OuvrirEtape(Parcours.Etapes[3], "nettoyage");
+                Remplir((UserControl)contenu.Content);
+                Disposer(hote);
+                Controler("bandeau-outils", hote, defauts);
                 fenetre.OuvrirEtape(Parcours.Etapes[2], "startup");
                 Remplir((UserControl)contenu.Content);
                 Disposer(hote);
@@ -84,14 +88,37 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 Disposer(hote);
                 Controler("bilan-en-cours", hote, defauts);
                 foreach (var etape in Parcours.Etapes.Take(5)) Parcours.Marquer(etape.Id, EtatEtape.Faite);
+                Parcours.Courant!.Apres = null;
+                Parcours.Courant.Technicien = ["Un disque montre des signes de faiblesse."];
+                Parcours.Courant.Diagnostic = "2 point(s) à corriger";
                 fenetre.Naviguer("parcours");
                 ((ParcoursPage)page).Afficher();
+                ((FrameworkElement)page.FindName("PanneauRedemarrer")).Visibility = Visibility.Visible;
                 Disposer(hote);
                 Controler("parcours-suite", hote, defauts);
+                ((FrameworkElement)page.FindName("PanneauRedemarrer")).Visibility = Visibility.Collapsed;
                 Parcours.Terminer();
+                VerifierEnchainement(fenetre, menu);
+            }
+            if (page is VentilateursPage ventilateurs)
+            {
+                // Portable sans pilote : prévenu avant toute installation.
+                ventilateurs.Afficher(new(new(null, null, []), [], null, null, PiloteInstalle: false, Portable: true));
+                Disposer(hote);
+                Controler("ventilateurs-portable", hote, defauts);
+            }
+            if (page is MethodePage)
+            {
+                ((ScrollViewer)page.Content).ScrollToEnd();
+                Disposer(hote);
+                Controler("methode-sources", hote, defauts);
             }
             if (page is DebloatPage)
             {
+                foreach (var carte in ((System.Windows.Controls.Primitives.UniformGrid)page.FindName("CartesProfils")).Children.OfType<Border>().Skip(1).Take(1))
+                    carte.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left) { RoutedEvent = UIElement.MouseLeftButtonUpEvent });
+                Disposer(hote);
+                Controler("debloat-profil", hote, defauts);
                 ((TabControl)page.FindName("Onglets")).SelectedIndex = 1;
                 Disposer(hote);
                 Controler("debloat-applis", hote, defauts);
@@ -112,6 +139,32 @@ public class ContrasteTests(ITestOutputHelper sortie)
         Controler("info-bulle", bulle, defauts);
 
         Assert.True(defauts.Count == 0, "Textes peu lisibles :\n" + string.Join("\n", defauts.Distinct()));
+    }
+
+    /// <summary>Le bouton vert du bandeau, dans la vraie fenêtre : chaque écran ouvert, dans l'ordre, jusqu'à la fin du parcours.</summary>
+    private static void VerifierEnchainement(MainWindow fenetre, ListBox menu)
+    {
+        string Ecran() => (string)((ListBoxItem)menu.SelectedItem).Tag;
+        Parcours.Commencer("", MesureDExemple(9, 200, 9, 40), Array.Empty<ProgrammeInstalle>());
+        var vus = new List<string>();
+        void Suivre(string etape)
+        {
+            var e = Parcours.Etapes.Single(x => x.Id == etape);
+            fenetre.OuvrirEtape(e, e.Ecrans[0].Page);
+            for (var i = 0; i < 20 && Ecran() != "parcours"; i++) { vus.Add(Ecran()); fenetre.Avancer(); }
+        }
+        Suivre("observer");
+        Assert.Equal(["diagnostic", "logiciels", "startup", "debloat", "nettoyage"], vus);   // arrêt : redémarrage
+        Assert.Equal(Parcours.Redemarrage, Parcours.EtapeEnCours(Parcours.Courant!)!.Id);
+        Parcours.Marquer(Parcours.Redemarrage, EtatEtape.Faite);
+        vus.Clear();
+        Suivre(Parcours.Reparation);
+        Assert.Equal(["misesajour", "repair", "pilotes"], vus);   // arrêt : second redémarrage possible
+        vus.Clear();
+        Suivre("reinstaller");
+        Assert.Equal(["logiciels", "bilan"], vus);
+        Assert.Null(Parcours.EtapeEnCours(Parcours.Courant!));
+        Parcours.Terminer();
     }
 
     private static Mesure MesureDExemple(double memoire, int processus, int demarrage, double libre) => new()
@@ -136,8 +189,8 @@ public class ContrasteTests(ITestOutputHelper sortie)
                     { new(new() { Nom = "VLC media player", IdWinget = "VideoLAN.VLC", Retire = true }), new(new() { Nom = "Logiciel de comptabilité", Site = "https://exemple.fr" }) };
                 Selectionner(page, "Grille", new[] { "Driver Booster 11", "Avast Free Antivirus", "CCleaner", "VLC media player" }.Select(n =>
                 {
-                    var (avis, raison) = ProgrammesInstalles.Evaluer(n);
-                    return new ProgrammeInstalle { Nom = n, Editeur = "Un éditeur", TailleMo = 1240, InstalleLe = new(2025, 3, 2), Avis = avis, Raison = raison };
+                    var (avis, raison, source) = ProgrammesInstalles.Evaluer(n);
+                    return new ProgrammeInstalle { Nom = n, Editeur = "Un éditeur", TailleMo = 1240, InstalleLe = new(2025, 3, 2), Avis = avis, Raison = raison, Source = source };
                 }).ToList());
                 break;
             case MisesAJourPage:
@@ -166,6 +219,8 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 };
                 break;
             case DiagnosticPage:
+                Dialogues.AvertirTechnicien((Border)page.FindName("PanneauTechnicien"), (TextBlock)page.FindName("TitreTechnicien"), (TextBlock)page.FindName("TexteTechnicien"),
+                    ["Un disque est défaillant : son contenu peut être perdu."]);
                 ((CartesDiagnostic)page.FindName("Cartes")).Resultats = new[]
                 {
                     new ResultatDiagnostic(Niveau.Probleme, "Version de Windows plus suivie", "Un détail.", "Mettre à jour"),
@@ -204,6 +259,7 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 Assert.Equal(2, ((ItemsControl)page.FindName("Liste")).Items.Count);   // la prise vide n'est pas affichée
                 break;
             case DashboardPage dashboard:
+                dashboard.AfficherEmpechement(TestCharge.Empechement(pilote: false, temperatureLisible: false, secteur: true));
                 dashboard.AfficherTest(TestCharge.Evaluer(new(FinTest.Complet, 180, 42, 91, 8, 0)));
                 ((FrameworkElement)page.FindName("PanneauPilote")).Visibility = Visibility.Visible;
                 Selectionner(page, "Grille", Enumerable.Range(1, 4).Select(i => new LigneCapteur

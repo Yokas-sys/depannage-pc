@@ -61,6 +61,7 @@ public partial class MainWindow : Window
                 "debloat" => new DebloatPage(),
                 "history" => new HistoriquePage(),
                 "log" => new LogPage(),
+                "methode" => new MethodePage(),
                 _ => throw new InvalidOperationException(tag)
             };
             _pages[tag] = page;

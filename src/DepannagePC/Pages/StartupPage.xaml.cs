@@ -54,6 +54,9 @@ public partial class StartupPage : UserControl
         if (ok == MessageBoxResult.OK) await AppliquerAsync(cibles, false);
     }
 
+    private void Details_Click(object s, RoutedEventArgs e) =>
+        ColonneEmplacement.Visibility = ColonneCommande.Visibility = Details.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+
     private void Desactiver_Click(object s, RoutedEventArgs e) => Changer(false);
     private void Activer_Click(object s, RoutedEventArgs e) => Changer(true);
     private async void Actualiser_Click(object s, RoutedEventArgs e) => await ActualiserAsync();

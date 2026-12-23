@@ -1,0 +1,66 @@
+<UserControl x:Class="DepannagePC.Pages.MethodePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <TextBlock Style="{StaticResource Titre}" Text="Méthode et limites"/>
+      <TextBlock Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Text="Sur quoi DépannagePC s'appuie pour conseiller, et ce qu'il ne peut pas garantir. DépannagePC propose, le propriétaire du PC décide."/>
+      <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
+        <StackPanel>
+          <TextBlock Text="Avis sur les logiciels" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="À retirer : " FontWeight="SemiBold"/><Run Text="une source publique vise ce logiciel : il est abandonné par son éditeur, ou signalé comme indésirable par un organisme ou un éditeur d'antivirus."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="À vérifier : " FontWeight="SemiBold"/><Run Text="l'avis vient de l'expérience de dépannage : outil souvent inutile ou installé avec un autre logiciel."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Abonnement à vérifier : " FontWeight="SemiBold"/><Run Text="antivirus autre que celui de Windows. Son retrait n'est conseillé que si l'abonnement n'est pas payé."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="À conserver : " FontWeight="SemiBold"/><Run Text="composant dont le matériel ou d'autres logiciels peuvent avoir besoin."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Limite : " FontWeight="SemiBold"/><Run Text="le logiciel est reconnu à son nom, son fonctionnement n'est pas analysé. Un logiciel sans avis n'est pas forcément sûr : en cas de doute, lancez une analyse antivirus."/></TextBlock>
+        </StackPanel>
+      </Border>
+      <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
+        <StackPanel>
+          <TextBlock Text="Autres conseils" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Diagnostic : " FontWeight="SemiBold"/><Run Text="il lit les informations de Windows et du matériel. Un matériel peut tomber en panne sans signe préalable."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Démarrage : " FontWeight="SemiBold"/><Run Text="les programmes sont classés d'après leur nom. Ceux de la sécurité, du son, des pilotes, du clavier et de la souris sont protégés."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Alléger Windows : " FontWeight="SemiBold"/><Run Text="les réglages sont adaptés du projet libre Win11Debloat. La fonction, les conséquences et le risque de chacun sont affichés."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Technicien : " FontWeight="SemiBold"/><Run Text="un avertissement apparaît si le diagnostic relève un disque affaibli, des erreurs matérielles, au moins trois écrans bleus en 30 jours ou un processeur très chaud au repos. Il ne bloque rien, et son absence ne prouve pas que le matériel est sain."/></TextBlock>
+        </StackPanel>
+      </Border>
+      <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
+        <StackPanel>
+          <TextBlock Text="Ce qui peut être annulé" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Depuis l'Historique : " FontWeight="SemiBold"/><Run Text="les réglages, le démarrage, le registre, le DNS, les ventilateurs et le retrait des applications fournies avec Windows."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Non annulable : " FontWeight="SemiBold"/><Run Text="les désinstallations de logiciels, les fichiers supprimés, les mises à jour, les pilotes et les réparations de Windows ou du réseau."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Point de restauration : " FontWeight="SemiBold"/><Run Text="il est créé avant l'allègement de Windows, une désinstallation, des mises à jour, l'installation d'un pilote ou la réparation complète du réseau. Il ne remplace pas une sauvegarde des documents."/></TextBlock>
+        </StackPanel>
+      </Border>
+      <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
+        <StackPanel>
+          <TextBlock Text="Avant une intervention" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Sauvegardez les documents importants et demandez l'accord du propriétaire du PC, surtout avant une désinstallation ou une suppression."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Certaines pannes demandent un technicien : bruit anormal, PC qui ne s'allume plus, choc, liquide renversé, données à récupérer. Dans ces cas, n'insistez pas avec un logiciel et consultez un informaticien de proximité."/></TextBlock>
+          <TextBlock TextWrapping="Wrap" Margin="0,2"><Run Text="Ces informations ne constituent pas un avis juridique ni une garantie de résultat."/></TextBlock>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="Sources" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,8"/>
+      <ItemsControl x:Name="Liste" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <DockPanel Margin="0,0,0,10">
+              <Button DockPanel.Dock="Right" Content="Ouvrir" Margin="12,0,0,0" AutomationProperties.Name="{Binding Nom}" Click="Ouvrir_Click">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource Lien}">
+                    <Style.Triggers><DataTrigger Binding="{Binding Adresse}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                  </Style>
+                </Button.Style>
+              </Button>
+              <StackPanel>
+                <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding Apport}" TextWrapping="Wrap" Foreground="{StaticResource TexteDiscret}"/>
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -18,6 +18,8 @@ public sealed class ProgrammeInstalle
     public string? Site { get; init; }
     public Avis Avis { get; init; }
     public string Raison { get; init; } = "";
+    /// <summary>Ce qui justifie l'avis. Sans objet quand il n'y en a pas.</summary>
+    public Source Source { get; init; } = Sources.Experience;
 
     public string AvisTexte => Avis switch
     {
@@ -73,7 +75,7 @@ public static class ProgrammesInstalles
         string Texte(string nom) => (valeur(nom) as string)?.Trim() ?? "";
         var nom = Texte("DisplayName");
         if (nom.Length == 0 || valeur("SystemComponent") is 1 || Texte("ParentKeyName").Length > 0 || Texte("UninstallString").Length == 0) return null;
-        var (avis, raison) = Evaluer(nom);
+        var (avis, raison, source) = Evaluer(nom);
         return new()
         {
             Nom = nom,
@@ -84,50 +86,64 @@ public static class ProgrammesInstalles
             Site = Liens.AdresseWeb(Texte("URLInfoAbout")) ?? Liens.AdresseWeb(Texte("HelpLink")),
             Avis = avis,
             Raison = raison,
+            Source = source,
         };
     }
 
     // ---------- Avis ----------
     // Le premier groupe qui correspond l'emporte. Les noms sont cherchés en mots entiers.
 
-    private static readonly (Avis Avis, string Raison, string[] Noms)[] Groupes =
+    // « Retirer » exige une source publique qui vise ce logiciel ; sans elle, « Verifier ».
+
+    private const string Indesirable = "Classé « potentiellement indésirable » par Malwarebytes, un éditeur d'antivirus.";
+    private const string Abandonne = "Abandonné par son éditeur : il ne reçoit plus de correctifs de sécurité.";
+
+    private static readonly (Avis Avis, string Raison, Source Source, string[] Noms)[] Groupes =
     {
-        (Avis.Garder, "D'autres programmes ou le matériel en ont besoin.", new[]
+        (Avis.Garder, "D'autres programmes ou le matériel peuvent en avoir besoin.", Sources.Experience, new[]
         {
             "microsoft visual c++", "microsoft .net", "microsoft windows desktop runtime", "webview2", "microsoft edge", "directx",
             "nvidia", "amd software", "amd chipset", "intel", "realtek", "synaptics", "pawnio", "microsoft update health tools", "skype for business",
         }),
-        (Avis.Retirer, "Souvent installé avec un autre logiciel, à l'insu de l'utilisateur.", new[]
+        (Avis.Retirer, Indesirable, Sources.AdvancedSystemCare, new[] { "advanced systemcare" }),
+        (Avis.Retirer, Indesirable, Sources.DriverBooster, new[] { "driver booster" }),
+        (Avis.Retirer, Indesirable, Sources.Wave, new[] { "wave browser" }),
+        (Avis.Retirer, Indesirable, Sources.OneLaunch, new[] { "onelaunch" }),
+        (Avis.Retirer, "Son éditeur a payé pour clore des accusations de fausses alertes, aux États-Unis.", Sources.Ftc, new[] { "reimage", "restoro" }),
+        (Avis.Retirer, Abandonne, Sources.Flash, new[] { "adobe flash player" }),
+        (Avis.Retirer, Abandonne, Sources.Silverlight, new[] { "microsoft silverlight" }),
+        (Avis.Retirer, Abandonne, Sources.QuickTime, new[] { "quicktime" }),
+        (Avis.Retirer, "Version ancienne de Java, qui n'est plus prise en charge.", Sources.Java, new[] { "java 6", "java(tm) 6", "java 7" }),
+        (Avis.Retirer, "Service arrêté par Microsoft en mai 2025.", Sources.Skype, new[] { "skype" }),
+        (Avis.Verifier, "Souvent installé en même temps qu'un autre logiciel. À retirer si l'utilisateur ne l'a pas choisi.", Sources.Experience, new[]
         {
-            "web companion", "webdiscover", "onelaunch", "wave browser", "pc app store", "ask toolbar", "babylon toolbar", "segurazo", "santivirus",
+            "web companion", "webdiscover", "pc app store", "ask toolbar", "babylon toolbar", "segurazo", "santivirus",
             "bytefence", "mcafee security scan", "mcafee webadvisor", "opera browser assistant",
         }),
-        (Avis.Retirer, "Ces logiciels qui promettent d'accélérer le PC ou de mettre à jour ses pilotes causent souvent plus de problèmes qu'ils n'en résolvent.", new[]
+        (Avis.Verifier, "Outil d'optimisation ou de mise à jour des pilotes, que Windows Update fournit déjà en grande partie. À retirer s'il n'est pas utile.", Sources.Experience, new[]
         {
-            "driver booster", "driver easy", "driverupdate", "slimdrivers", "driver updater", "advanced systemcare", "mycleanpc", "pc accelerate",
-            "reimage", "restoro", "outbyte", "pc helpsoft",
+            "driver easy", "driverupdate", "slimdrivers", "driver updater", "mycleanpc", "pc accelerate", "outbyte", "pc helpsoft",
         }),
-        (Avis.Retirer, "Abandonné par son éditeur : plus aucun correctif de sécurité.", new[]
-        {
-            "adobe flash player", "adobe shockwave player", "microsoft silverlight", "quicktime", "java 6", "java(tm) 6", "java 7", "skype",
-        }),
-        (Avis.Antivirus, "À retirer si l'abonnement n'est pas payé : l'antivirus de Windows suffit et consomme moins de ressources.", new[]
+        (Avis.Antivirus, "Si l'abonnement n'est pas payé, son retrait est conseillé : l'antivirus de Windows, gratuit, prend le relais.", Sources.Defender, new[]
         {
             "avast", "avg", "avira", "mcafee", "norton", "kaspersky", "bitdefender", "eset", "panda dome", "trend micro", "f-secure", "g data",
             "sophos", "totalav", "360 total security", "webroot", "bullguard", "zonealarm",
         }),
-        (Avis.Verifier, "Peut contenir d'anciens e-mails ou des photos : à sauvegarder avant tout retrait.", new[] { "windows live", "windows essentials" }),
-        (Avis.Verifier, "Outil de nettoyage : à retirer s'il n'est pas utilisé.", new[]
+        (Avis.Verifier, "Peut contenir d'anciens e-mails ou des photos : à sauvegarder avant tout retrait.", Sources.Experience, new[] { "windows live", "windows essentials" }),
+        (Avis.Verifier, "Ancien lecteur de contenus web. À retirer si aucun logiciel ne l'utilise.", Sources.Experience, new[] { "adobe shockwave player" }),
+        (Avis.Verifier, "Outil de nettoyage : à retirer s'il n'est pas utilisé.", Sources.Experience, new[]
         {
             "ccleaner", "iobit", "wise care 365", "glary utilities", "auslogics", "tuneup", "ashampoo winoptimizer",
         }),
     };
 
-    internal static (Avis Avis, string Raison) Evaluer(string nom)
+    internal static IEnumerable<(Avis Avis, Source Source)> AvisEtSources => Groupes.Select(g => (g.Avis, g.Source));
+
+    internal static (Avis Avis, string Raison, Source Source) Evaluer(string nom)
     {
-        foreach (var (avis, raison, noms) in Groupes)
-            if (noms.Any(n => ContientMot(nom, n))) return (avis, raison);
-        return (Avis.Aucun, "");
+        foreach (var (avis, raison, source, noms) in Groupes)
+            if (noms.Any(n => ContientMot(nom, n))) return (avis, raison, source);
+        return (Avis.Aucun, "", Sources.Experience);
     }
 
     /// <summary>« eset » ne doit pas être trouvé dans « Preset », ni « java 7 » dans « Java 71 ».</summary>
@@ -151,6 +167,7 @@ public static class ProgrammesInstalles
         return aRetirer.Count > 0
             ? new(Niveau.Attention, aRetirer.Count == 1 ? "Un logiciel à retirer" : $"{aRetirer.Count} logiciels à retirer",
                 string.Join(", ", aRetirer.Take(5)) + (aRetirer.Count > 5 ? "…" : ".") + " L'écran Logiciels installés explique pourquoi.", "Voir", "logiciels")
-            : new(Niveau.Ok, "Aucun logiciel problématique connu", $"{liste.Count} programmes installés. Retirez ceux qui ne sont plus utilisés.", "Voir", "logiciels");
+            : new(Niveau.Ok, "Aucun logiciel signalé comme à retirer", $"{liste.Count} programmes installés" +
+                (liste.Count(p => p.Avis == Avis.Verifier) is > 0 and var n ? $", dont {n} à vérifier" : "") + ". Retirez ceux qui ne sont plus utilisés.", "Voir", "logiciels");
     }
 }

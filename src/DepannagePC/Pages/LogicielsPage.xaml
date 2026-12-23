@@ -4,7 +4,7 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Logiciels installés"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-               Text="La liste signale les logiciels qui posent souvent problème. Pour les autres, vérifiez avec l'utilisateur lesquels lui sont utiles. La désinstallation s'effectue dans BCUninstaller, un outil gratuit et reconnu qui supprime aussi les fichiers résiduels."/>
+               Text="Vérifiez avec l'utilisateur les logiciels signalés et ceux qui ne lui servent plus. La désinstallation s'effectue dans BCUninstaller, un outil gratuit qui supprime aussi les fichiers résiduels."/>
 
     <Border DockPanel.Dock="Top" x:Name="PanneauAntivirus" Background="{StaticResource FondSelection}" CornerRadius="6" Padding="14,10,14,4" Margin="0,0,0,12" Visibility="Collapsed">
       <StackPanel>
@@ -62,6 +62,13 @@
                     </Style>
                   </TextBlock.Style>
                 </TextBlock>
+                <Button Content="Pourquoi ce conseil ?" HorizontalAlignment="Left" Margin="-4,0,0,0" Click="Pourquoi_Click">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource Lien}">
+                      <Style.Triggers><DataTrigger Binding="{Binding Raison}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
               </StackPanel>
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>

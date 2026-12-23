@@ -50,6 +50,7 @@
         <ListBoxItem Style="{StaticResource Rubrique}">SUIVI</ListBoxItem>
         <ListBoxItem Tag="history">Historique (annuler)</ListBoxItem>
         <ListBoxItem Tag="log">Journal détaillé</ListBoxItem>
+        <ListBoxItem Tag="methode">Méthode et limites</ListBoxItem>
       </ListBox>
     </DockPanel>
 

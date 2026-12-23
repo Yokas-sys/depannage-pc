@@ -4,7 +4,7 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Alléger et optimiser Windows"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,10"
-               Text="Sélectionnez un profil. Chaque réglage et chaque application sont expliqués ci-dessous. Un point de restauration est créé avant l'application des changements, qui restent annulables depuis l'Historique."/>
+               Text="Chaque élément est expliqué ci-dessous. Un point de restauration est créé avant les changements, qui restent annulables depuis l'Historique."/>
 
     <UniformGrid DockPanel.Dock="Top" Rows="1" x:Name="CartesProfils" Margin="0,0,0,8"/>
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
@@ -13,7 +13,7 @@
               ToolTip="Crée un point de restauration, puis applique les réglages cochés et retire les applications cochées. Tout reste annulable."/>
       <Button DockPanel.Dock="Right" Content="Tout décocher" Background="#374151" VerticalAlignment="Center" Click="Decocher_Click"/>
       <TextBlock x:Name="DescriptionProfil" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource TexteDiscret}"
-                 Text="Sélectionnez un profil pour cocher ses réglages et ses applications. Vous pouvez ensuite décocher les éléments à conserver."/>
+                 Text="Cliquez sur un profil pour voir son contenu et cocher ses éléments. Rien n'est modifié avant « Appliquer la sélection »."/>
     </DockPanel>
 
     <TextBlock DockPanel.Dock="Bottom" x:Name="Statut" Foreground="{StaticResource TexteDiscret}" Margin="0,8,0,0" TextWrapping="Wrap"/>
