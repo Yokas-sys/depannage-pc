@@ -138,7 +138,7 @@ public sealed class ParcoursTests : IDisposable
 
     [Fact]
     public void LaDureeDuDemarrageEstLueDansLEvenement() =>
-        Assert.Equal(48.25, Mesures.LireDuree("<Event xmlns='x'><EventData><Data Name='MainPathBootTime'>20000</Data><Data Name='BootTime'>48250</Data></EventData></Event>"));
+        Assert.Equal(48.25, DureeDemarrage.LireDuree("<Event xmlns='x'><EventData><Data Name='MainPathBootTime'>20000</Data><Data Name='BootTime'>48250</Data></EventData></Event>"));
 
     [Fact]
     public async Task MesureReelle()

@@ -72,6 +72,9 @@ public static class PiloteCapteurs
     public static async Task DesinstallerAsync()
     {
         if (!EstInstalle) return;
+        // Sans le pilote, le service ne pourrait plus rendre les ventilateurs au BIOS.
+        if (InstallationVentilateurs.Etat is not null)
+            throw new InvalidOperationException("Ce pilote sert au réglage des ventilateurs. Rétablissez d'abord la gestion d'origine depuis l'écran Ventilateurs.");
         await Winget.ExecuterAsync($"uninstall --id {IdWinget} -e --silent --accept-source-agreements --disable-interactivity");
         if (!EstInstalle)
         {

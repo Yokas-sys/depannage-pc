@@ -17,22 +17,7 @@
     <ProgressBar DockPanel.Dock="Top" x:Name="Progression" Height="4" Margin="0,0,0,10" IsIndeterminate="True" Visibility="Collapsed"
                  Background="{StaticResource FondPanneau}" Foreground="{StaticResource Accent}" BorderThickness="0" AutomationProperties.Name="Opération en cours"/>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-      <ItemsControl x:Name="Liste">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate>
-            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
-              <DockPanel>
-                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selectionne}" IsEnabled="{Binding Modifiable}" AutomationProperties.Name="{Binding Nom}" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" Foreground="{Binding Couleur}" MaxWidth="260" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                <StackPanel>
-                  <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                  <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                </StackPanel>
-              </DockPanel>
-            </Border>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <ItemsControl x:Name="Liste" ItemTemplate="{StaticResource ModeleInstallation}"/>
     </ScrollViewer>
   </DockPanel>
 </UserControl>

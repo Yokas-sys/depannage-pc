@@ -1,0 +1,60 @@
+<UserControl x:Class="DepannagePC.Pages.ReseauPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="clr-namespace:DepannagePC.Pages">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel>
+      <TextBlock Style="{StaticResource Titre}" Text="Réseau et Internet"/>
+      <TextBlock Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Text="La vérification indique où la connexion est coupée et signale les réglages anormaux. Elle ne modifie rien."/>
+      <WrapPanel>
+        <Button x:Name="BoutonVerifier" Content="Vérifier de nouveau" Background="#4B5563" Click="Verifier_Click"/>
+      </WrapPanel>
+      <TextBlock x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,10"/>
+      <pages:CartesDiagnostic x:Name="Cartes" Corrige="Cartes_Corrige"/>
+
+      <TextBlock Text="En cas de problème" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,4"/>
+      <TextBlock Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,8"
+                 Text="Commencez par la réparation simple. La réparation complète est réservée aux pannes qui persistent."/>
+      <WrapPanel x:Name="Reparations">
+        <Button Content="Réparation simple" Background="{StaticResource Valider}" Click="Simple_Click"
+                ToolTip="Efface les adresses de sites mémorisées et redemande une adresse à la box. Moins d'une minute. Aucun réglage n'est modifié."/>
+        <Button Content="Réparation complète" Click="Complete_Click"
+                ToolTip="Remet à neuf les composants réseau de Windows. Un redémarrage est nécessaire. Un point de restauration est créé au préalable."/>
+        <Button x:Name="BoutonVeille" Content="Éviter les coupures du Wi-Fi" Click="Veille_Click"
+                ToolTip="Empêche Windows d'éteindre la carte réseau pour économiser l'énergie, une cause fréquente de coupures. Annulable depuis l'Historique."/>
+      </WrapPanel>
+
+      <TextBlock Text="Choisir le service DNS" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,4"/>
+      <TextBlock Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,8"
+                 Text="Le DNS traduit le nom d'un site en adresse. Un service plus rapide fait commencer l'affichage des pages un peu plus tôt ; il n'augmente pas le débit. Le changement est immédiat et annulable depuis l'Historique."/>
+      <TextBlock x:Name="ConseilDns" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8"/>
+      <ItemsControl x:Name="ListeDns">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Utiliser" Click="Dns_Click" Margin="12,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{Binding Option.Nom, StringFormat=Utiliser {0}}">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Setter Property="IsEnabled" Value="{Binding Disponible}"/>
+                      <Style.Triggers>
+                        <!-- Masqué sans perdre sa place : les délais restent alignés. -->
+                        <DataTrigger Binding="{Binding Utilise}" Value="True"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding DelaiTexte}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <StackPanel>
+                  <TextBlock Text="{Binding Nom}" FontSize="15" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Option.Description}" TextWrapping="Wrap" Foreground="{StaticResource TexteDiscret}" Margin="0,2,0,0"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

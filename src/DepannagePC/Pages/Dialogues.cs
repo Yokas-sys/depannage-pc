@@ -1,5 +1,8 @@
+using System.IO;
+using System.Text;
 using System.Windows;
 using DepannagePC.Services;
+using Microsoft.Win32;
 
 namespace DepannagePC.Pages;
 
@@ -15,6 +18,20 @@ internal static class Dialogues
                 "Redémarrer le PC", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
         try { Redemarrage.Lancer(); }
         catch (Exception ex) { MessageBox.Show("Redémarrez le PC depuis le menu Démarrer.\n\n" + ex.Message, "Redémarrage"); }
+    }
+
+    /// <summary>Enregistre une page web à l'endroit choisi, puis l'ouvre. Renvoie la phrase à afficher.</summary>
+    public static async Task<string> EnregistrerPageAsync(string titre, string nom, string html)
+    {
+        var dialogue = new SaveFileDialog
+        {
+            Title = titre, Filter = "Page web (*.html)|*.html", FileName = $"{nom} {Environment.MachineName} {DateTime.Now:yyyy-MM-dd}.html",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+        };
+        if (dialogue.ShowDialog() != true) return $"{nom} non enregistré.";
+        await File.WriteAllTextAsync(dialogue.FileName, html, Encoding.UTF8);
+        Liens.Ouvrir(dialogue.FileName);
+        return $"{nom} enregistré : {dialogue.FileName}\nPour l'imprimer ou créer un PDF, utilisez Ctrl + P dans la page ouverte.";
     }
 
     /// <summary>

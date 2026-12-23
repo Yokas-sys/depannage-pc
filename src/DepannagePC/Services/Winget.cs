@@ -95,6 +95,16 @@ public static class Winget
     public static Task<int> InstallerAsync(string id) =>
         ExecuterAsync($"install {Viser(id)}{(Utilisateur.EstAutreCompte ? " --scope machine" : "")} {Installation}");
 
+    /// <summary>« --source » ne s'applique pas à une désinstallation : le programme est cherché sur le PC.</summary>
+    public static Task<int> DesinstallerAsync(string id) =>
+        ExecuterAsync($"uninstall {Viser(id)} --silent --accept-source-agreements --disable-interactivity");
+
+    /// <summary>Identifiants des logiciels présents que winget reconnaît.</summary>
+    public static async Task<List<string>> ListerIdsInstallesAsync() => (await LireTableauAsync("list " + Communs)).Select(p => p.Id).ToList();
+
+    internal static bool Contient(IEnumerable<string> ids, string id) =>
+        ids.Any(i => i.EndsWith('…') ? id.StartsWith(i.TrimEnd('…'), StringComparison.OrdinalIgnoreCase) : id.Equals(i, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// Identifiant raccourci par winget dans son tableau : recherche par le début, sans « -e ». Si plusieurs logiciels correspondent,
     /// winget refuse au lieu de choisir.
@@ -139,6 +149,7 @@ public static class Winget
     // ---------- Résultats ----------
 
     public static bool Reussi(int code) => code == 0 || DemandeRedemarrage(code);
+    public static bool EstAbsent(int code) => code == AucunPaquet;
     public static bool DemandeRedemarrage(int code) => FinAuRedemarrage.Contains(code);
 
     /// <summary>Cause d'un échec, en clair, avec ce qu'il faut faire.</summary>

@@ -45,8 +45,20 @@ if (-not $SansDiagnostic) {
         $texte += " | diagnostic {0:0} s | mémoire {1:0} Mo" -f $secondes, ($o.Processus.PrivateMemorySize64 / 1e6)
         $o.Processus.Kill(); $o.Processus.WaitForExit()
     }
+    if (-not $fini) { $lignes | Select-Object -First 200; throw "Le diagnostic ne s'est pas terminé." }
+
+    # Chaque écran, dans l'exe allégé : une bibliothèque retirée à tort ne se remarque qu'ici.
+    $menu = Join-Path $PSScriptRoot '../src/DepannagePC/MainWindow.xaml'
+    $ecrans = [regex]::Matches((Get-Content $menu -Raw), 'Tag="(\w+)"') | ForEach-Object { $_.Groups[1].Value }
+    foreach ($ecran in $ecrans) {
+        $o = Ouvrir @('--ecran', $ecran)
+        Start-Sleep -Milliseconds 1500
+        if ($o.Processus.HasExited) { throw "L'écran $ecran ferme l'application." }
+        $o.Processus.Kill(); $o.Processus.WaitForExit()
+        $lignes = Get-Content "$journaux/*.log" -Encoding utf8
+        if ($lignes -match 'ERREUR') { $lignes | Select-Object -Last 60; throw "Une erreur est notée au journal, écran $ecran." }
+    }
     $lignes | ForEach-Object { "    $_" }
-    if (-not $fini) { throw "Le diagnostic ne s'est pas terminé." }
-    if ($lignes -match 'ERREUR') { throw 'Une erreur est notée au journal.' }
+    $texte += " | $($ecrans.Count) écrans ouverts sans erreur"
 }
 "MESURE $texte"

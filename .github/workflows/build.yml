@@ -10,13 +10,27 @@ on:
         description: Écrire des captures des écrans dans le journal des tests
         type: boolean
         default: false
+      filtre:
+        description: Ne lancer que certains tests, sans l'exe (exemple FullyQualifiedName~ReseauTests)
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
+# Trois machines en parallèle : les essais lents, les autres tests et l'exe ne dépendent pas les uns des autres.
 jobs:
-  build:
+  tests:
+    name: Tests (${{ matrix.nom }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: après redémarrage
+            filtre: FullyQualifiedName~ApresRedemarrage
+          - nom: le reste
+            filtre: FullyQualifiedName!~ApresRedemarrage
     steps:
       # Actions épinglées sur un commit précis : un tag peut être déplacé, pas un SHA.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,7 +40,19 @@ jobs:
       - name: Tests
         env:
           DPC_CAPTURES: ${{ inputs.captures }}
-        run: dotnet test tests/DepannagePC.Tests -c Release --logger "console;verbosity=detailed"
+          FILTRE: ${{ inputs.filtre || 'FullyQualifiedName~DepannagePC' }}
+        run: dotnet test tests/DepannagePC.Tests -c Release --filter "(${{ matrix.filtre }})&($env:FILTRE)" --logger "console;verbosity=detailed"
+
+  exe:
+    name: Exe
+    if: ${{ !inputs.filtre }}
+    runs-on: windows-latest
+    steps:
+      # Actions épinglées sur un commit précis : un tag peut être déplacé, pas un SHA.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
       - name: Compiler l'exe portable
         run: >
           dotnet publish src/DepannagePC/DepannagePC.csproj -c Release -r win-x64
@@ -35,6 +61,10 @@ jobs:
       - name: Ouvrir l'exe et mesurer
         shell: pwsh
         run: ./outils/mesurer.ps1 publish/DepannagePC.exe
+      - name: Installer, relancer et retirer le service des ventilateurs
+        env:
+          DPC_EXE: ${{ github.workspace }}\publish\DepannagePC.exe
+        run: dotnet test tests/DepannagePC.Tests -c Release --filter "FullyQualifiedName~ServiceVentilateursReel" --logger "console;verbosity=detailed"
       - name: Empreinte SHA-256
         shell: pwsh
         run: (Get-FileHash publish/DepannagePC.exe -Algorithm SHA256).Hash | Out-File publish/DepannagePC.exe.sha256 -Encoding ascii
