@@ -39,6 +39,7 @@ Refusé si un autre antivirus est actif. Stratégies de blocage retirées, `MpCm
 ## Pilotes
 Seuls les périphériques que Windows signale en erreur sont traités. Ordre : Windows Update, Snappy Driver Installer Origin s'il en
 reste, site du fabricant. Un pilote qui fonctionne n'est jamais remplacé d'office : c'est la première cause de panne de ces outils.
+Le site de Snappy refuse parfois les téléchargements automatiques : l'application n'insiste pas et propose d'ouvrir la page officielle.
 
 ## Réinstaller proprement
 Identifiant winget trouvé d'abord, désinstallation avec BCUninstaller, puis réinstallation. La liste « à réinstaller » est

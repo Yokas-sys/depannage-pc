@@ -269,8 +269,20 @@ public sealed class ParcoursTests : IDisposable
     [Fact]
     public Task BCUninstallerSOuvrePourDeVrai() => OuvrirPourDeVrai(OutilPortable.BCUninstaller);
 
+    /// <summary>
+    /// Lancement manuel seulement, pour ne pas solliciter le site de l'auteur à chaque compilation. Il refuse
+    /// parfois les téléchargements automatiques : l'essai le note, et l'application propose alors sa page officielle.
+    /// </summary>
     [Fact]
-    public Task SnappySOuvrePourDeVrai() => OuvrirPourDeVrai(OutilPortable.Snappy);
+    public async Task SnappySOuvrePourDeVrai()
+    {
+        if (Environment.GetEnvironmentVariable("DPC_CAPTURES") != "true") return;
+        try { await OuvrirPourDeVrai(OutilPortable.Snappy); }
+        catch (TelechargementRefuseException ex) { _sortie.WriteLine("SNAPPY NON ESSAYÉ : " + ex.Message); }
+        using var client = new System.Net.Http.HttpClient();
+        using var page = await client.GetAsync(OutilPortable.Snappy.Site);
+        _sortie.WriteLine($"PAGE SNAPPY {(int)page.StatusCode} {page.RequestMessage?.RequestUri}");
+    }
 
     private async Task OuvrirPourDeVrai(OutilPortable outil)
     {

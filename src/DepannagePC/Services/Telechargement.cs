@@ -4,6 +4,9 @@ using System.Security.Cryptography;
 
 namespace DepannagePC.Services;
 
+/// <summary>Le site répond, mais ne donne pas le fichier : version retirée, ou téléchargement automatique refusé.</summary>
+public sealed class TelechargementRefuseException(int code) : Exception($"Le site officiel n'a pas fourni le fichier (réponse {code}).");
+
 /// <summary>
 /// Télécharge un outil officiel et vérifie son empreinte SHA-256, fixée dans le code de l'appli.
 /// Un fichier modifié, tronqué ou remplacé est rejeté avant d'être ouvert.
@@ -49,7 +52,7 @@ public static class Telechargement
         // Large, pour les connexions lentes ; l'utilisateur peut annuler avant.
         using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(20) };
         using var reponse = await client.GetAsync(adresse, HttpCompletionOption.ResponseHeadersRead, annulation);
-        reponse.EnsureSuccessStatusCode();
+        if (!reponse.IsSuccessStatusCode) throw new TelechargementRefuseException((int)reponse.StatusCode);
         var total = reponse.Content.Headers.ContentLength;
         await using var flux = await reponse.Content.ReadAsStreamAsync(annulation);
         await using var sortie = new FileStream(fichier, FileMode.CreateNew, FileAccess.Write, FileShare.None);

@@ -48,6 +48,14 @@ internal sealed class LanceurOutil(TextBlock statut, Button annuler)
             return true;
         }
         catch (OperationCanceledException) { statut.Text = "Téléchargement annulé. Aucun changement n'a été effectué."; }
+        catch (TelechargementRefuseException ex)
+        {
+            // Le choix du site est respecté : c'est à l'utilisateur de télécharger l'outil lui-même.
+            Journal.Ecrire($"{outil.Nom} : {ex.Message}");
+            statut.Text = $"{ex.Message} {repli}";
+            if (MessageBox.Show($"{ex.Message}\n\nOuvrir la page officielle de {outil.Nom} pour télécharger la version portable vous-même ? Créez un point de restauration avant de l'utiliser, puis cliquez ici sur « Actualiser ».",
+                    outil.Nom, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes) Liens.Ouvrir(outil.Site);
+        }
         catch (Exception ex)
         {
             Journal.Ecrire($"{outil.Nom} : {ex}");
