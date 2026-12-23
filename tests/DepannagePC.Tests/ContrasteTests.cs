@@ -174,6 +174,15 @@ public class ContrasteTests(ITestOutputHelper sortie)
                     new ResultatDiagnostic(Niveau.Ok, "Pare-feu actif", "Un détail."),
                 };
                 break;
+            case RegistrePage:
+                ((TextBlock)page.FindName("Statut")).Text = RegistrePage.Resumer(2);
+                ((UIElement)page.FindName("BoutonRetirer")).IsEnabled = true;
+                ((ItemsControl)page.FindName("Liste")).ItemsSource = new ResteRegistre[]
+                {
+                    new("Ancien jeu", "Liste des logiciels installés", @"C:\Program Files\Ancien jeu\uninstall.exe", Microsoft.Win32.RegistryHive.LocalMachine, "x", null),
+                    new("Mise à jour d'un logiciel", "Lancement au démarrage", @"C:\Program Files\Editeur\maj.exe", Microsoft.Win32.RegistryHive.Users, "x", "y"),
+                };
+                break;
             case ReseauPage:
                 ((TextBlock)page.FindName("Statut")).Text = "Un point à vérifier.";
                 ((CartesDiagnostic)page.FindName("Cartes")).Resultats = new[] { ReglagesReseau.EvaluerProxy("127.0.0.1:8080", null, _ => false)!, new ResultatDiagnostic(Niveau.Ok, "Connexion à Internet fonctionnelle", "Wi-Fi, délai de réponse de 14 ms.") };

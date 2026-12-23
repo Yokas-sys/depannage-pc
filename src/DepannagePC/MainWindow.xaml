@@ -24,6 +24,7 @@
         <ListBoxItem Tag="startup">Programmes au démarrage</ListBoxItem>
         <ListBoxItem Tag="debloat">Alléger Windows</ListBoxItem>
         <ListBoxItem Tag="nettoyage">Nettoyer les fichiers</ListBoxItem>
+        <ListBoxItem Tag="registre">Nettoyer le registre</ListBoxItem>
         <ListBoxItem Tag="misesajour">Mises à jour</ListBoxItem>
         <ListBoxItem Tag="repair">Réparer Windows</ListBoxItem>
         <ListBoxItem Tag="pilotes">Pilotes</ListBoxItem>
