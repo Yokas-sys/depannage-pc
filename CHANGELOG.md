@@ -3,6 +3,34 @@
 Nouveautés et corrections de chaque version de DépannagePC, de la plus récente à la plus ancienne.
 L'exe se télécharge depuis l'onglet **Actions** du dépôt (voir « Télécharger et lancer » dans le [README](README.md)).
 
+## v0.9.4 — Conseils, installation en lot et rapport
+- **Installer des logiciels** : seize logiciels courants et gratuits, à cocher et à installer à la suite. Annuler une installation depuis l'Historique désinstalle le logiciel.
+- **Test de refroidissement** (écran Températures) : le processeur travaille au maximum pendant 3 minutes. L'application contrôle sa température, sa vitesse et l'exactitude de ses calculs.
+  Le test s'arrête automatiquement si la température est trop élevée, et à tout moment sur demande.
+- **Diagnostic**
+  - Signale une mémoire vive qui fonctionne sous la vitesse prévue, et un écran qui n'utilise pas sa fluidité maximale.
+  - Indique la durée du dernier démarrage et ce qui l'a ralenti.
+  - Nouveau niveau « Conseil », en bleu : rien d'anormal, mais une amélioration est possible.
+  - Bouton **Enregistrer le rapport** : résultats et liste du matériel dans une page à imprimer ou à transmettre. Rien n'est envoyé en ligne.
+- **Affichage** : barres de défilement plus discrètes et menu plus compact.
+
+## v0.9.3 — Ventilateurs
+- **Ventilateurs** : la vitesse suit la température, avec trois profils (silencieux, équilibré, performance) ou une courbe personnalisée pour chaque ventilateur.
+  - Un service Windows applique les réglages en permanence, même lorsque l'application est fermée. Il se retire depuis l'écran ou depuis l'Historique.
+  - Sécurités : pleine vitesse à partir de 90 °C, aucune courbe sous 30 %, retour à la gestion d'origine si une température devient illisible, relance d'un ventilateur arrêté.
+  - Les pompes de refroidissement liquide reconnues et le ventilateur de la carte graphique ne sont pas modifiés.
+  - La plupart des ordinateurs portables ne permettent pas ce réglage : l'application l'indique.
+
+## v0.9.2 — Registre
+- **Nettoyer le registre** : retire uniquement les traces de logiciels qui ne sont plus sur le PC. En cas de doute, l'entrée est conservée.
+  Chaque retrait est sauvegardé et annulable. Ce nettoyage supprime des erreurs au démarrage, mais n'accélère pas le PC.
+
+## v0.9.1 — Réseau et Internet
+- **Vérification de la connexion** : indique si la coupure vient du PC, de la box, d'Internet ou du DNS, et signale les réglages anormaux (proxy inactif, fichier hosts modifié, réception limitée).
+- **Réparations** : une réparation simple, sans conséquence, puis une réparation complète pour les pannes qui persistent.
+- **Éviter les coupures du Wi-Fi** : empêche Windows d'éteindre la carte réseau pour économiser l'énergie.
+- **Choix du DNS** : l'application mesure les principaux services et conseille le plus rapide seulement si l'écart est notable. Si le nouveau DNS ne répond pas, l'ancien est rétabli aussitôt.
+
 ## v0.9.0 — Après le redémarrage
 Le parcours passe de cinq à huit étapes : mettre à jour et réparer, réinstaller les logiciels endommagés, vérifier et conclure.
 - **Mises à jour** : celles de Windows et des logiciels installés sont réunies dans une seule liste, installées une par une et avec leur résultat.
@@ -110,8 +138,5 @@ Le parcours passe de cinq à huit étapes : mettre à jour et réparer, réinsta
 - Compilation automatique sur Windows par GitHub Actions.
 
 ## Prévu
-- Service ventilateurs en arrière-plan (courbes, sécurité température, retour au BIOS si arrêt).
-- v0.9, après le redémarrage : mises à jour de Windows et des logiciels, réparation de Windows Update et de Defender,
-  pilotes manquants avec Snappy Driver Installer Origin, réinstallation propre et bilan pour l'utilisateur.
-- Réparations réseau, nettoyage du registre avec sauvegarde.
+- Version 1.0 après les essais sur plusieurs PC réels.
 - Signature de l'exe.

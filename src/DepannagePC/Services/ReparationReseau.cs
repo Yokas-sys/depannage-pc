@@ -57,11 +57,16 @@ public static class ReparationReseau
     public static List<string> AdressesManuelles()
     {
         var reglages = new List<string>();
-        foreach (var c in Interroger(@"root\cimv2", "SELECT Description, IPAddress, IPSubnet, DefaultIPGateway, DNSServerSearchOrder FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled=TRUE AND DHCPEnabled=FALSE"))
+        foreach (var c in Interroger(@"root\cimv2", "SELECT Description, SettingID, DHCPEnabled, IPAddress, IPSubnet, DefaultIPGateway FROM Win32_NetworkAdapterConfiguration WHERE IPEnabled=TRUE"))
             using (c)
             {
                 string Liste(string nom) => string.Join(", ", c[nom] as string[] ?? []);
-                reglages.Add($"{c["Description"]} : adresse {Liste("IPAddress")}, masque {Liste("IPSubnet")}, passerelle {Liste("DefaultIPGateway")}, DNS {Liste("DNSServerSearchOrder")}");
+                // Le DNS peut être manuel alors que l'adresse vient de la box : c'est le cas après un choix sur l'écran Réseau.
+                var dns = ServeurDns.Manuels((string)c["SettingID"]);
+                var manuels = new List<string>();
+                if (c["DHCPEnabled"] is false) manuels.Add($"adresse {Liste("IPAddress")}, masque {Liste("IPSubnet")}, passerelle {Liste("DefaultIPGateway")}");
+                if (dns.Length > 0) manuels.Add("DNS " + dns);
+                if (manuels.Count > 0) reglages.Add($"{c["Description"]} : {string.Join(", ", manuels)}");
             }
         return reglages;
     }

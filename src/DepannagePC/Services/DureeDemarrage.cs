@@ -38,6 +38,8 @@ public static class DureeDemarrage
 
     private static (double? Duree, List<Ralentisseur> Lents) LireAllumage()
     {
+        // Certaines éditions de Windows n'ont pas ce journal : la durée est inconnue, ce n'est pas une erreur.
+        if (!EventLogSession.GlobalSession.GetLogNames().Contains(NomJournal)) return (null, new());
         double? duree = null;
         var lents = new List<Ralentisseur>();
         var allumage = DateTime.Now.AddMilliseconds(-Environment.TickCount64);

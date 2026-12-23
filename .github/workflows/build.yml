@@ -10,6 +10,10 @@ on:
         description: Écrire des captures des écrans dans le journal des tests
         type: boolean
         default: false
+      filtre:
+        description: Ne lancer que certains tests, sans l'exe (exemple FullyQualifiedName~ReseauTests)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -36,10 +40,12 @@ jobs:
       - name: Tests
         env:
           DPC_CAPTURES: ${{ inputs.captures }}
-        run: dotnet test tests/DepannagePC.Tests -c Release --filter "${{ matrix.filtre }}" --logger "console;verbosity=detailed"
+          FILTRE: ${{ inputs.filtre || 'FullyQualifiedName~DepannagePC' }}
+        run: dotnet test tests/DepannagePC.Tests -c Release --filter "(${{ matrix.filtre }})&($env:FILTRE)" --logger "console;verbosity=detailed"
 
   exe:
     name: Exe
+    if: ${{ !inputs.filtre }}
     runs-on: windows-latest
     steps:
       # Actions épinglées sur un commit précis : un tag peut être déplacé, pas un SHA.

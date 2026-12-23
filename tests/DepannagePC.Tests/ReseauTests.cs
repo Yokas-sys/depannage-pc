@@ -159,6 +159,8 @@ public sealed class ReseauTests : IDisposable
         // Windows cite les adresses IPv6 en premier quand la carte en a.
         Assert.Contains("1.1.1.1,1.0.0.1", Actuels());
         Assert.True((await ServeurDns.MesurerAsync(carte)).Single(m => m.Option.Nom == "Cloudflare").Utilise);
+        // Annoncé avant une réparation complète, même si l'adresse du PC vient de la box.
+        Assert.Contains(ReparationReseau.AdressesManuelles(), r => r.Contains("DNS 1.1.1.1, 1.0.0.1"));
         var fin = await Historique.AnnulerToutAsync();
         Assert.Empty(fin.Erreurs);
         Assert.Empty(fin.Conflits);

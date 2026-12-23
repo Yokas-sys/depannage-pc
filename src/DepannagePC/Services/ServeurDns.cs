@@ -40,6 +40,10 @@ public static class ServeurDns
     /// <summary>Adresses saisies à la main sur cette carte, séparées par des virgules ; vide en mode automatique.</summary>
     private static string LireManuel(string cle, string carte) => LireListe(cle, carte, "NameServer");
 
+    /// <summary>DNS IPv4 et IPv6 saisis à la main sur une carte ; vide en mode automatique.</summary>
+    public static string Manuels(string carte) =>
+        string.Join(", ", Adresses(LireManuel(CleV4, carte)).Concat(Adresses(LireManuel(CleV6, carte))));
+
     private static string LireListe(string cle, string carte, string nom)
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);

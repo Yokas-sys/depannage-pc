@@ -29,14 +29,18 @@ Chaque étape est facultative, et tous les outils restent accessibles directemen
 
 | Écran | Utilité | Modifie le PC ? |
 | --- | --- | --- |
-| **Diagnostic** | Vérifie le PC en une vingtaine de secondes : mises à jour de Windows, disques, batterie, pilotes, plantages récents, antivirus, pare-feu, températures, mémoire, réglages modifiés par d'autres logiciels. | Non. Si un réglage est incorrect, un bouton « Corriger » propose de le rétablir. Cette correction est annulable. |
+| **Diagnostic** | Vérifie le PC en une vingtaine de secondes : mises à jour de Windows, disques, batterie, pilotes, plantages récents, antivirus, pare-feu, températures, mémoire, réglages modifiés par d'autres logiciels, durée du démarrage, matériel sous ses capacités. Un rapport peut être enregistré. | Non. Si un réglage est incorrect, un bouton « Corriger » propose de le rétablir. Cette correction est annulable. |
 | **Logiciels installés** | Signale les logiciels qui posent souvent problème et explique pourquoi. La désinstallation s'effectue dans BCUninstaller, téléchargé à la demande. Un logiciel endommagé peut être retiré puis réinstallé. | Oui, en cas de désinstallation. **Cette action n'est pas annulable** : l'Historique conserve uniquement la liste. |
 | **Mises à jour** | Réunit les mises à jour de Windows et des logiciels. Chacune affiche son résultat. | Oui. **Cette action n'est pas annulable depuis l'Historique** : un point de restauration est créé au préalable. |
 | **Nettoyer les fichiers** | Supprime les fichiers temporaires, les anciens rapports d'erreur et, sur demande, le contenu de la corbeille. | Oui. **La suppression est définitive.** Vos documents ne sont pas concernés. |
-| **Températures et capteurs** | Affiche la température du processeur, de la carte graphique et des disques, ainsi que la vitesse des ventilateurs. | Non. Si nécessaire, un bouton propose d'installer le pilote de lecture des capteurs. |
+| **Nettoyer le registre** | Retire les traces de logiciels qui ne sont plus sur le PC. | Oui, et c'est annulable. |
+| **Réseau et Internet** | Indique d'où vient une panne de connexion, propose des réparations et compare les services DNS. | Oui, après votre accord. Les réglages sont annulables, sauf la réparation complète, précédée d'un point de restauration. |
+| **Ventilateurs** | Adapte la vitesse des ventilateurs à la température, selon un profil ou une courbe personnalisée. | Oui, et c'est annulable. Un service Windows est installé pour appliquer les réglages en permanence. |
+| **Températures et capteurs** | Affiche la température du processeur, de la carte graphique et des disques, ainsi que la vitesse des ventilateurs. Un test de 3 minutes contrôle le refroidissement. | Non. Si nécessaire, un bouton propose d'installer le pilote de lecture des capteurs. |
 | **Réparer Windows** | Répare les fichiers endommagés de Windows avec les outils officiels de Microsoft (DISM et SFC). Le bouton « Tout réparer » effectue les étapes dans le bon ordre. Deux autres boutons réparent Windows Update et l'antivirus Defender. | Oui, uniquement pour rétablir l'état d'origine. Vos documents et vos programmes ne sont pas modifiés. |
 | **Pilotes** | Liste les périphériques en erreur et cherche leur pilote dans Windows Update, puis avec Snappy Driver Installer, puis sur le site du fabricant. | Oui, après votre accord et un point de restauration. Un pilote qui fonctionne n'est jamais remplacé d'office. |
 | **Bilan de l'intervention** | Résume le problème, le résultat, les actions et les points à surveiller dans une page à imprimer ou à transmettre. | Non. Le fichier est enregistré à l'emplacement choisi et n'est jamais envoyé en ligne. |
+| **Installer des logiciels** | Installe à la suite des logiciels courants et gratuits, choisis dans une liste. | Oui. Annuler une installation désinstalle le logiciel. |
 | **Programmes au démarrage** | Empêche les programmes non essentiels de se lancer à l'allumage, pour un démarrage plus rapide. | Oui, et c'est annulable. Aucun programme n'est désinstallé. |
 | **Alléger Windows** | Retire les publicités et les applications superflues, et optimise les réglages de Windows selon un profil au choix. | Oui, et c'est annulable. |
 | **Historique** | Liste tous les changements effectués par l'application, avec la possibilité de les annuler un par un ou tous à la fois. | Il permet de revenir à l'état d'origine. |
@@ -72,14 +76,14 @@ Seuls les réglages corrigés par la réparation de Windows Update peuvent être
 3. Lancez **DepannagePC.exe**. Windows demande l'autorisation administrateur, nécessaire pour réparer et régler le système.
 4. Cliquez sur **Commencer** et suivez les étapes.
 
-L'application est portable : elle ne nécessite aucune installation et fonctionne depuis une clé USB. Elle n'est pas encore signée :
+L'application est portable : elle ne nécessite aucune installation et fonctionne depuis une clé USB. Seul le réglage des ventilateurs, s'il est utilisé, installe un service sur le PC. Elle n'est pas encore signée :
 Windows peut afficher « Windows a protégé votre ordinateur ». Dans ce cas, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
 ## Évolution du projet
 
 Le contenu de chaque version est détaillé dans le **[journal des versions](CHANGELOG.md)**.
 
-À venir : ventilateurs, réseau et registre.
+La version 1.0 suivra les essais sur plusieurs PC réels.
 
 ---
 
@@ -91,11 +95,13 @@ Application WPF .NET 10, exe unique autonome, droits administrateur (`app.manife
   L'annulation n'exécute que des opérations connues de l'application, vérifie qu'une valeur n'a pas changé depuis,
   et supprime les clés qu'un réglage a créées. Les réglages utilisateur visent la session ouverte.
 - **Parcours** : `Services/Parcours.cs` décrit les étapes ; l'avancement est dans `parcours.json`, même dossier.
-  Conception : `docs/superpowers/specs/`, un document pour les étapes 1 à 5 et un pour les étapes 6 à 8.
+  Conception : `docs/superpowers/specs/`, un document pour les étapes 1 à 5, un pour les étapes 6 à 8 et un pour les versions 0.9.1 à 0.9.4.
 - **Outils externes** : versions portables épinglées par empreinte SHA-256 dans `Services/OutilPortable.cs`, effacées à la fin du parcours.
   [BCUninstaller](https://github.com/BCUninstaller/Bulk-Crap-Uninstaller) (Apache 2.0) et
   [Snappy Driver Installer Origin](https://www.glenn.delahoy.com/snappy-driver-installer-origin/) (GPLv3).
 - **Mises à jour** : Windows Update Agent (COM) dans `Services/MisesAJourWindows.cs`, winget dans `Services/Winget.cs`.
+- **Ventilateurs** : `Services/ServiceVentilateurs.cs` (le même exe, lancé avec `--service-ventilateurs`) et `Services/Regulateur.cs`, testé sans matériel.
+  Le service, ses réglages et son journal sont dans `%ProgramFiles%\DepannagePC.Ventilateurs`. Conception et sécurités : `docs/superpowers/specs/`.
 - **Nettoyage** : `Services/FichiersProteges.cs` contrôle l'emplacement réel de chaque fichier avant de le supprimer.
 - **Capteurs** : [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), pilote
   [PawnIO](https://github.com/namazso/PawnIO) installé par winget ou par l'installeur officiel vérifié par empreinte.

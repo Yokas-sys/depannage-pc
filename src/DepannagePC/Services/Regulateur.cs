@@ -65,7 +65,12 @@ public sealed class Regulateur(IMaterielVentilateurs materiel, bool origineConnu
             // Une lecture manquée arrive : on garde la vitesse en cours quelques secondes avant de rendre la main.
             if (++_sansTemperature < CyclesSansTemperature) return;
             RendreTout();
-            Alerte = "La température du processeur est illisible : les ventilateurs sont gérés par le BIOS.";
+            // Après un arrêt brutal, un ventilateur pas encore commandé garde son ancienne vitesse, peut-être trop basse.
+            if (!origineConnue)
+                foreach (var v in lecture.Ventilateurs.Where(v => reglages.Any(r => r.Id == v.Id && r.Profil != ProfilVentilateur.Bios)))
+                    materiel.Regler(v.Id, PleineVitesse);
+            Alerte = "La température du processeur est illisible : " + (origineConnue
+                ? "les ventilateurs sont gérés par le BIOS." : "les ventilateurs sont à pleine vitesse jusqu'au redémarrage du PC.");
             return;
         }
         _sansTemperature = 0;

@@ -101,6 +101,19 @@ public class RegulateurTests
     }
 
     [Fact]
+    public void ApresUnArretBrutalUneTemperatureIllisibleDonneLaPleineVitesse()
+    {
+        var m = new FauxMateriel { Processeur = null, Commande = 30 };   // vitesse laissée par le service tué
+        var r = new Regulateur(m, origineConnue: false);
+        Tourner(r, 3);
+        Assert.Equal((100f, 0), (m.Commande, m.Retours));
+        Assert.Contains("pleine vitesse", r.Alerte);
+        m = new FauxMateriel { Processeur = null, Commande = null };
+        Tourner(new Regulateur(m, origineConnue: false), 3, []);         // laissé au BIOS : jamais commandé
+        Assert.Equal(0, m.Envois);
+    }
+
+    [Fact]
     public void VentilateurArreteEstRelancePuisRenduAuBios()
     {
         var m = new FauxMateriel();

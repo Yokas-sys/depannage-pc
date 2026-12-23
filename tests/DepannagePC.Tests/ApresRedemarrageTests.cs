@@ -340,15 +340,15 @@ public sealed class ApresRedemarrageTests : IDisposable
         Assert.DoesNotContain("<script", html);
         Assert.Contains("&lt;script&gt;", html);
         Assert.Contains("SSD &amp; plus", html);
-        Assert.All(new[] { "Problème partiellement résolu", "KB5072033", "214", "158", "par Yokas" }, t => Assert.Contains(t, html));
+        Assert.All(new[] { "Problème partiellement résolu", "KB5072033", "214", "158", "par Yokas" }, t => Assert.Contains(t, System.Net.WebUtility.HtmlDecode(html)));
         if (Environment.GetEnvironmentVariable("DPC_CAPTURES") == "true") _sortie.WriteLine("BILANHTML " + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(html)));
     }
 
     [Fact]
     public void UneVerificationManqueeEstDite()
     {
-        var html = Bilan.EnHtml(Bilan.Rassembler(new SuiviParcours(), Array.Empty<Changement>(), null));
-        Assert.Contains("n&#39;a pas pu", html.Replace("'", "&#39;"));
+        var html = System.Net.WebUtility.HtmlDecode(Bilan.EnHtml(Bilan.Rassembler(new SuiviParcours(), Array.Empty<Changement>(), null)));
+        Assert.Contains("n'a pas pu", html);
         Assert.Contains("Résultat non vérifié", html);
         Assert.DoesNotContain("Actions effectuées", html);
     }
