@@ -143,11 +143,11 @@ public class ContrasteTests(ITestOutputHelper sortie)
             case MisesAJourPage:
                 ((TextBlock)page.FindName("Statut")).Text = "3 mises à jour disponibles.";
                 ((UIElement)page.FindName("BoutonInstaller")).IsEnabled = true;
-                var echec = new LigneMiseAJour("Mozilla Firefox (x64 fr)", "Logiciel  ·  version 145.0 vers 146.0.1", _ => throw new InvalidOperationException("Le logiciel est ouvert : fermez-le, puis réessayez."));
-                var reussie = new LigneMiseAJour("Mise à jour cumulative pour Windows 11 (KB5072033)", "Windows  ·  820 Mo au maximum", _ => Task.FromResult(true));
+                var echec = new LigneInstallation("Mozilla Firefox (x64 fr)", "Logiciel  ·  version 145.0 vers 146.0.1", _ => throw new InvalidOperationException("Le logiciel est ouvert : fermez-le, puis réessayez."));
+                var reussie = new LigneInstallation("Mise à jour cumulative pour Windows 11 (KB5072033)", "Windows  ·  820 Mo au maximum", _ => Task.FromResult(true));
                 echec.InstallerAsync().Wait();
                 reussie.InstallerAsync().Wait();
-                ((ItemsControl)page.FindName("Liste")).ItemsSource = new[] { reussie, echec, new LigneMiseAJour("7-Zip", "Logiciel  ·  version 24.09 vers 25.01", _ => Task.FromResult(false)) };
+                ((ItemsControl)page.FindName("Liste")).ItemsSource = new[] { reussie, echec, new LigneInstallation("7-Zip", "Logiciel  ·  version 24.09 vers 25.01", _ => Task.FromResult(false)) };
                 break;
             case PilotesPage:
                 ((TextBlock)page.FindName("Statut")).Text = "2 périphériques sont en erreur.";
@@ -170,6 +170,8 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 {
                     new ResultatDiagnostic(Niveau.Probleme, "Version de Windows plus suivie", "Un détail.", "Mettre à jour"),
                     new ResultatDiagnostic(Niveau.Attention, "Mises à jour en retard", "Un détail.", "Mettre à jour"),
+                    ConseilsMateriel.EvaluerMemoire(new[] { new Barrette(2133, 3200, "") }, portable: false)!,
+                    ConseilsMateriel.EvaluerEcran(new("Écran", 2560, 1440, 60, 144))!,
                     new ResultatDiagnostic(Niveau.Info, "Santé du disque inconnue", "Un détail."),
                     new ResultatDiagnostic(Niveau.Ok, "Pare-feu actif", "Un détail."),
                 };
@@ -190,13 +192,19 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 ((ItemsControl)page.FindName("ListeDns")).ItemsSource = mesures;
                 ((TextBlock)page.FindName("ConseilDns")).Text = ServeurDns.Conseiller(mesures);
                 break;
+            case InstallerPage installer:
+                installer.Afficher(new[] { "Google.Chrome", "7zip.7zip" });
+                ((TextBlock)page.FindName("Statut")).Text = "Cochez les logiciels à installer.";
+                ((UIElement)page.FindName("BoutonInstaller")).IsEnabled = true;
+                break;
             case VentilateursPage ventilateurs:
                 ventilateurs.Afficher(new(new(52, 47, new EtatVentilateur[] { new("a", "CPU Fan", 1120, 45), new("b", "System Fan #1", 780, 40), new("c", "System Fan #2", 0, 40) }),
                     new ReglageVentilateur[] { new() { Id = "a", Profil = ProfilVentilateur.Personnalise }, new() { Id = "b", Profil = ProfilVentilateur.Silencieux } },
                     System.ServiceProcess.ServiceControllerStatus.Running, "Température élevée (91 °C) : ventilateurs à pleine vitesse.", true));
                 Assert.Equal(2, ((ItemsControl)page.FindName("Liste")).Items.Count);   // la prise vide n'est pas affichée
                 break;
-            case DashboardPage:
+            case DashboardPage dashboard:
+                dashboard.AfficherTest(TestCharge.Evaluer(new(FinTest.Complet, 180, 42, 91, 8, 0)));
                 ((FrameworkElement)page.FindName("PanneauPilote")).Visibility = Visibility.Visible;
                 Selectionner(page, "Grille", Enumerable.Range(1, 4).Select(i => new LigneCapteur
                     { Id = $"{i}", Composant = "Processeur", Nom = $"Cœur {i}", Type = "Température", Valeur = "45,0 °C" }).ToList());

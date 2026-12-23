@@ -21,6 +21,7 @@
         <ListBoxItem IsEnabled="False" Focusable="False" Padding="16,12,16,4" FontSize="11" Foreground="{StaticResource TexteDiscret}">BOÎTE À OUTILS</ListBoxItem>
         <ListBoxItem Tag="diagnostic">Diagnostic</ListBoxItem>
         <ListBoxItem Tag="logiciels">Logiciels installés</ListBoxItem>
+        <ListBoxItem Tag="installer">Installer des logiciels</ListBoxItem>
         <ListBoxItem Tag="startup">Programmes au démarrage</ListBoxItem>
         <ListBoxItem Tag="debloat">Alléger Windows</ListBoxItem>
         <ListBoxItem Tag="nettoyage">Nettoyer les fichiers</ListBoxItem>

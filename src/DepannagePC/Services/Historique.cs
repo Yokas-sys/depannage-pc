@@ -49,6 +49,7 @@ public static class Historique
     public const string TypeReceptionReseau = "ReceptionReseau";
     public const string TypeVeilleReseau = "VeilleReseau";
     public const string TypeServiceVentilateurs = "ServiceVentilateurs";
+    public const string TypeLogicielInstalle = "LogicielInstalle";
     /// <summary>Gardé pour mémoire : l'appli ne sait pas réinstaller un logiciel, elle ouvre le site de l'éditeur.</summary>
     public const string TypeLogicielRetire = "LogicielRetire";
 
@@ -336,6 +337,9 @@ public static class Historique
                 break;
             case TypeServiceVentilateurs:
                 await InstallationVentilateurs.RetirerAsync();
+                break;
+            case TypeLogicielInstalle:
+                await LogicielsProposes.DesinstallerAsync(c);
                 break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");

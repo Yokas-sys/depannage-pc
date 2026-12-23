@@ -6,7 +6,7 @@
     <TextBlock DockPanel.Dock="Top" x:Name="Statut" Foreground="{StaticResource TexteDiscret}" Margin="0,0,0,10"
                Text="Initialisation des capteurs..." TextWrapping="Wrap"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,10"
-               Text="Lecture seule : cet écran ne change rien. Repères : processeur normal sous 75 °C, à surveiller jusqu'à 90 °C, trop chaud au-delà. Min et Max sont les valeurs relevées depuis l'ouverture de l'application. « Commande ventilateur » est la puissance demandée au ventilateur, en %."/>
+               Text="Repères : processeur normal sous 75 °C, à surveiller jusqu'à 90 °C, trop chaud au-delà. Min et Max sont les valeurs relevées depuis l'ouverture de l'application. « Commande ventilateur » est la puissance demandée au ventilateur, en %."/>
     <Border DockPanel.Dock="Top" x:Name="PanneauPilote" Background="#3B2F12" CornerRadius="6" Padding="14,10" Margin="0,0,0,10" Visibility="Collapsed">
       <DockPanel>
         <Button DockPanel.Dock="Right" x:Name="BoutonPilote" Content="Installer le pilote" Background="{StaticResource Valider}" VerticalAlignment="Center"
@@ -15,7 +15,19 @@
         <StackPanel>
           <TextBlock FontWeight="SemiBold" Text="Températures du processeur et de la carte mère indisponibles"/>
           <TextBlock x:Name="TextePilote" TextWrapping="Wrap" Foreground="{StaticResource TexteDiscret}" Margin="0,3,0,0"
-                     Text="Pour les lire, Windows a besoin d'un pilote gratuit et signé, PawnIO, utilisé par les logiciels de surveillance les plus connus. Il ne fait que lire les capteurs : il ne modifie rien sur le PC. Il peut être désinstallé à tout moment depuis l'Historique."/>
+                     Text="Pour les lire, Windows a besoin d'un pilote gratuit et signé, PawnIO, utilisé par les logiciels de surveillance les plus connus. Il peut être désinstallé à tout moment depuis l'Historique."/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Border DockPanel.Dock="Top" Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10,14,10" Margin="0,0,0,10">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="BoutonTest" Content="Lancer le test" VerticalAlignment="Center" Margin="12,0,0,0" Click="Test_Click"/>
+        <StackPanel>
+          <TextBlock x:Name="TitreTest" FontWeight="SemiBold" TextWrapping="Wrap" Text="Tester le refroidissement"/>
+          <TextBlock x:Name="TexteTest" TextWrapping="Wrap" Foreground="{StaticResource TexteDiscret}" Margin="0,3,0,0"
+                     Text="Fait travailler le processeur au maximum pendant 3 minutes pour vérifier son refroidissement et sa stabilité. Le test s'arrête automatiquement si la température est trop élevée. Enregistrez vos documents au préalable."/>
+          <ProgressBar x:Name="ProgressionTest" Height="4" Margin="0,8,0,0" Visibility="Collapsed" Background="{StaticResource FondEnTete}"
+                       Foreground="{StaticResource Accent}" BorderThickness="0" AutomationProperties.Name="Avancement du test"/>
         </StackPanel>
       </DockPanel>
     </Border>

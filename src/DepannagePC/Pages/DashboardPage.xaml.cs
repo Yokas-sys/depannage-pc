@@ -125,6 +125,59 @@ public partial class DashboardPage : UserControl, IDisposable
         }
     }
 
+    // ---------- Test de charge ----------
+
+    private CancellationTokenSource? _test;
+
+    private async void Test_Click(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (_test is not null) { _test.Cancel(); return; }
+        // Sur batterie, le processeur est bridé : le test ne prouverait rien et viderait la batterie.
+        if (System.Windows.SystemParameters.PowerLineStatus == System.Windows.PowerLineStatus.Offline)
+        {
+            TexteTest.Text = "Branchez l'ordinateur sur le secteur avant de lancer le test.";
+            return;
+        }
+        using var arret = _test = new CancellationTokenSource();
+        TitreTest.Text = "Test en cours";
+        TitreTest.ClearValue(ForegroundProperty);
+        BoutonTest.Content = "Arrêter";
+        (ProgressionTest.Maximum, ProgressionTest.Value) = (TestCharge.Duree.TotalSeconds, 0);
+        ProgressionTest.Visibility = System.Windows.Visibility.Visible;
+        try
+        {
+            if (!await Operations.EssayerAsync(async () => AfficherTest(TestCharge.Evaluer(await TestCharge.LancerAsync(
+                    () => _capteurs.LireVentilateurs().Processeur, TestCharge.Duree, TimeSpan.FromSeconds(1), new Progress<AvancementTest>(AfficherAvancement), arret.Token)))))
+                (TitreTest.Text, TexteTest.Text) = ("Test non lancé", Operations.MessageOccupe);
+        }
+        catch (Exception ex)
+        {
+            Journal.Ecrire("Test de charge : " + ex);
+            (TitreTest.Text, TexteTest.Text) = ("Test non effectué", ex.Message);
+        }
+        finally
+        {
+            _test = null;
+            BoutonTest.Content = "Relancer le test";
+            ProgressionTest.Visibility = System.Windows.Visibility.Collapsed;
+        }
+    }
+
+    private void AfficherAvancement(AvancementTest a)
+    {
+        if (_test is null) return;   // dernier message arrivé après la fin du test
+        ProgressionTest.Value = a.Secondes;
+        TexteTest.Text = $"Processeur : {a.Temperature:0} °C, maximum {a.Maximum:0} °C. Encore {Math.Max(0, TestCharge.Duree.TotalSeconds - a.Secondes):0} secondes. Le PC peut être plus lent et plus bruyant.";
+    }
+
+    internal void AfficherTest(ResultatDiagnostic r)
+    {
+        (TitreTest.Text, TexteTest.Text) = (r.Titre, r.Detail);
+        TitreTest.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(r.Niveau is Niveau.Probleme ? "#FCA5A5" : r.Niveau is Niveau.Attention ? "#FBBF24" : "#F3F4F6")!;
+        Journal.Ecrire($"Test de charge : {r.Titre}. {r.Detail}");
+        Parcours.Noter($"Test de refroidissement : {r.Titre.ToLowerInvariant()}");
+    }
+
     private static string Traduire(SensorType t) => t switch
     {
         SensorType.Temperature => "Température",
@@ -147,5 +200,6 @@ public partial class DashboardPage : UserControl, IDisposable
     public void Dispose()
     {
         _minuterie.Stop();
+        _test?.Cancel();
     }
 }

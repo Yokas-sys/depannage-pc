@@ -9,6 +9,8 @@
                Text="Le diagnostic dure une vingtaine de secondes et ne modifie rien. Chaque correction demande votre accord et peut être annulée depuis l'Historique."/>
     <WrapPanel DockPanel.Dock="Top">
       <Button x:Name="BoutonRelancer" Content="Relancer le diagnostic" Click="Relancer_Click"/>
+      <Button x:Name="BoutonRapport" Content="Enregistrer le rapport" Background="#4B5563" IsEnabled="False" Click="Rapport_Click"
+              ToolTip="Enregistre les résultats et la liste du matériel dans une page à imprimer ou à transmettre. Rien n'est envoyé en ligne."/>
     </WrapPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <pages:CartesDiagnostic x:Name="Cartes" Corrige="Cartes_Corrige"/>

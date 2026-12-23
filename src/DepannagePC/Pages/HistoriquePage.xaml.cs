@@ -96,9 +96,11 @@ public partial class HistoriquePage : UserControl
 
     private async void ToutAnnuler_Click(object s, RoutedEventArgs e)
     {
-        var actifs = Historique.Lire().Count(c => !c.Annule && c.Annulable);
+        var liste = Historique.Lire().Where(c => !c.Annule && c.Annulable).ToList();
+        var actifs = liste.Count;
         if (actifs == 0) { MessageBox.Show(Historique.Probleme ?? "Rien à annuler."); return; }
-        if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ? Les logiciels désinstallés ne seront pas réinstallés.",
+        if (MessageBox.Show($"Annuler les {actifs} changement(s) actif(s) et revenir à l'état d'origine ? Les logiciels désinstallés ne seront pas réinstallés." +
+                (liste.Any(c => c.Type == Historique.TypeLogicielInstalle) ? "\n\nLes logiciels installés depuis l'écran « Installer des logiciels » seront désinstallés." : ""),
                 "Tout annuler", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
         await ExecuterAsync(async () =>
         {

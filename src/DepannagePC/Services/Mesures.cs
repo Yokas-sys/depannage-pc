@@ -1,7 +1,5 @@
-using System.Diagnostics.Eventing.Reader;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Xml.Linq;
 
 namespace DepannagePC.Services;
 
@@ -58,36 +56,11 @@ public static class Mesures
                 Processeur = processeur,
                 ProgrammesDemarrage = Demarrage.Lister().Count(e => e.Active),
                 EspaceLibreGo = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!).AvailableFreeSpace / 1e9,
-                DemarrageSecondes = DureeDemarrage(),
+                DemarrageSecondes = DureeDemarrage.Lire(),
                 AllumeDepuisHeures = Environment.TickCount64 / 3_600_000.0,
             };
         }, annulation);
     }
-
-    /// <summary>
-    /// Durée du dernier démarrage, notée par Windows (événement 100 de Diagnostics-Performance).
-    /// Null si elle concerne un allumage précédent : Windows l'écrit parfois avec retard, ou jamais.
-    /// </summary>
-    private static double? DureeDemarrage()
-    {
-        try
-        {
-            using var lecteur = new EventLogReader(new EventLogQuery("Microsoft-Windows-Diagnostics-Performance/Operational",
-                PathType.LogName, "*[System[EventID=100]]") { ReverseDirection = true });
-            using var e = lecteur.ReadEvent();
-            if (e?.TimeCreated is not { } date || date < DateTime.Now.AddMilliseconds(-Environment.TickCount64)) return null;
-            return LireDuree(e.ToXml());
-        }
-        catch (Exception ex) when (ex is EventLogException or UnauthorizedAccessException)
-        {
-            Journal.Ecrire("Durée du démarrage : " + ex.Message);
-            return null;
-        }
-    }
-
-    internal static double? LireDuree(string xml) =>
-        double.TryParse(XDocument.Parse(xml).Descendants().FirstOrDefault(d => d.Name.LocalName == "Data" && (string?)d.Attribute("Name") == "BootTime")?.Value,
-            System.Globalization.CultureInfo.InvariantCulture, out var ms) ? ms / 1000 : null;
 
     /// <summary>Les petites variations normales comptent comme « Pareil » : pas de fausse victoire.</summary>
     internal static List<LigneComparaison> Comparer(Mesure a, Mesure b)

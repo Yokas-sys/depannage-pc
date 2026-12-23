@@ -85,8 +85,8 @@ public sealed class ApresRedemarrageTests : IDisposable
     public async Task LeResultatDeChaqueMiseAJourEstAffiche()
     {
         Parcours.Commencer("", new Mesure(), Array.Empty<ProgrammeInstalle>());
-        var bonne = new LigneMiseAJour("A", "", _ => Task.FromResult(true));
-        var ratee = new LigneMiseAJour("B", "", _ => throw new InvalidOperationException("raison"));
+        var bonne = new LigneInstallation("A", "", _ => Task.FromResult(true));
+        var ratee = new LigneInstallation("B", "", _ => throw new InvalidOperationException("raison"));
         Assert.True(await bonne.InstallerAsync());
         Assert.False(await ratee.InstallerAsync());
         Assert.True(bonne is { Installee: true, Modifiable: false, Selectionne: false });
@@ -129,7 +129,7 @@ public sealed class ApresRedemarrageTests : IDisposable
     public void UneVersionMajeureNEstPasCocheeDOffice(string avant, string apres, bool majeure)
     {
         var p = new PaquetWinget("X", "X.X", avant, apres);
-        Assert.Equal((majeure, !majeure), (p.VersionMajeure, LigneMiseAJour.De(p).Selectionne));
+        Assert.Equal((majeure, !majeure), (p.VersionMajeure, LigneInstallation.De(p).Selectionne));
     }
 
     /// <summary>Installe pour de vrai une petite mise à jour de chaque origine, si la machine de GitHub en propose une.</summary>
@@ -141,9 +141,9 @@ public sealed class ApresRedemarrageTests : IDisposable
         var windows = new List<MiseAJourWindows>();
         try { windows = await MisesAJourWindows.ChercherAsync(); } catch (InvalidOperationException ex) { _sortie.WriteLine(ex.Message); }
         var petite = windows.FirstOrDefault(m => m.TailleMo < 60 && !m.NouvelleVersion);
-        var lignes = new List<LigneMiseAJour>();
-        if (logiciel is not null) lignes.Add(LigneMiseAJour.De(logiciel));
-        if (petite is not null) lignes.Add(LigneMiseAJour.De(petite));
+        var lignes = new List<LigneInstallation>();
+        if (logiciel is not null) lignes.Add(LigneInstallation.De(logiciel));
+        if (petite is not null) lignes.Add(LigneInstallation.De(petite));
         foreach (var l in lignes)
         {
             await l.InstallerAsync();

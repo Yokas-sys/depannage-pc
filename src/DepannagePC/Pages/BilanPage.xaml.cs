@@ -1,10 +1,8 @@
 using System.Diagnostics;
 using System.IO;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using DepannagePC.Services;
-using Microsoft.Win32;
 
 namespace DepannagePC.Pages;
 
@@ -64,15 +62,7 @@ public partial class BilanPage : UserControl, IDisposable
         {
             var diagnostic = await VerifierAsync();
             var bilan = Bilan.EnHtml(Bilan.Rassembler(c, Historique.Lire(), diagnostic));
-            var dialogue = new SaveFileDialog
-            {
-                Title = "Enregistrer le bilan", Filter = "Page web (*.html)|*.html", FileName = $"Bilan {Environment.MachineName} {DateTime.Now:yyyy-MM-dd}.html",
-                InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            };
-            if (dialogue.ShowDialog() != true) { Statut.Text = "Bilan non enregistré."; return; }
-            await File.WriteAllTextAsync(dialogue.FileName, bilan, Encoding.UTF8);
-            Liens.Ouvrir(dialogue.FileName);
-            Statut.Text = $"Bilan enregistré : {dialogue.FileName}\nPour l'imprimer ou créer un PDF, utilisez Ctrl + P dans la page ouverte.";
+            Statut.Text = await Dialogues.EnregistrerPageAsync("Enregistrer le bilan", "Bilan", bilan);
         }
         catch (Exception ex)
         {

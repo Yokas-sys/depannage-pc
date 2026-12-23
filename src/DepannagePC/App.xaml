@@ -77,6 +77,7 @@
     </Style>
 
     <!-- Barre de défilement fine et sombre : celle de Windows, claire et large, attire l'œil pour rien. -->
+    <!-- « x:Static » est nécessaire : un simple nom de commande ferait chercher à WPF une bibliothèque retirée de l'exe (Ribbon). -->
     <Style x:Key="PageDefilement" TargetType="RepeatButton">
       <Setter Property="Focusable" Value="False"/>
       <Setter Property="IsTabStop" Value="False"/>
@@ -109,8 +110,8 @@
           <ControlTemplate TargetType="ScrollBar">
             <Grid Background="{TemplateBinding Background}">
               <Track x:Name="PART_Track" IsDirectionReversed="True">
-                <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource PageDefilement}"/></Track.DecreaseRepeatButton>
-                <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource PageDefilement}"/></Track.IncreaseRepeatButton>
+                <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource PageDefilement}"/></Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource PageDefilement}"/></Track.IncreaseRepeatButton>
                 <Track.Thumb><Thumb Style="{StaticResource CurseurDefilement}" Padding="6,0,2,0" MinHeight="32"/></Track.Thumb>
               </Track>
             </Grid>
@@ -128,8 +129,8 @@
               <ControlTemplate TargetType="ScrollBar">
                 <Grid Background="{TemplateBinding Background}">
                   <Track x:Name="PART_Track">
-                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource PageDefilement}"/></Track.DecreaseRepeatButton>
-                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource PageDefilement}"/></Track.IncreaseRepeatButton>
+                    <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource PageDefilement}"/></Track.DecreaseRepeatButton>
+                    <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource PageDefilement}"/></Track.IncreaseRepeatButton>
                     <Track.Thumb><Thumb Style="{StaticResource CurseurDefilement}" Padding="0,6,0,2" MinWidth="32"/></Track.Thumb>
                   </Track>
                 </Grid>
@@ -216,6 +217,19 @@
         </Trigger>
       </Style.Triggers>
     </Style>
+    <!-- Ligne d'une installation : case à cocher, nom, détail et résultat (voir LigneInstallation). -->
+    <DataTemplate x:Key="ModeleInstallation">
+      <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+        <DockPanel>
+          <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selectionne}" IsEnabled="{Binding Modifiable}" AutomationProperties.Name="{Binding Nom}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding Etat}" Foreground="{Binding Couleur}" MaxWidth="260" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          <StackPanel>
+            <TextBlock Text="{Binding Nom}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Detail}" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+    </DataTemplate>
     <Style x:Key="Titre" TargetType="TextBlock">
       <Setter Property="FontSize" Value="22"/>
       <Setter Property="FontWeight" Value="SemiBold"/>

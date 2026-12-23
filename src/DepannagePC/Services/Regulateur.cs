@@ -46,7 +46,7 @@ public sealed class Regulateur(IMaterielVentilateurs materiel, bool origineConnu
     /// <summary>Montée rapide et descente lente : un ventilateur qui change sans cesse de vitesse est plus gênant qu'un ventilateur rapide.</summary>
     private const float Montee = 10, Descente = 2, Ecart = 3, Marge = 15;
 
-    private sealed class Suivi { public float? Puissance; public float Plancher; public bool ATourne, Abandonne; public int Arrets; }
+    private sealed class Suivi { public float? Puissance; public float Plancher; public bool ATourne; public int Arrets; }
 
     private readonly Dictionary<string, Suivi> _suivis = new();
     private int _sansTemperature;
@@ -84,8 +84,13 @@ public sealed class Regulateur(IMaterielVentilateurs materiel, bool origineConnu
                 Liberer(v.Id, suivi);
                 continue;
             }
-            if (suivi.Abandonne)
+            if (v.Tours is > 0) { suivi.ATourne = true; suivi.Arrets = 0; }
+            // Sans mesure de vitesse, ou si rien n'a jamais tourné, la prise est peut-être simplement vide.
+            else if (suivi.ATourne && suivi.Arrets < CyclesAvantAbandon) suivi.Arrets++;
+
+            if (suivi.Arrets >= CyclesAvantAbandon)
             {
+                Liberer(v.Id, suivi);
                 alerte ??= $"{v.Nom} ne tourne plus : vérifiez son branchement et la poussière. Le BIOS le gère de nouveau.";
                 continue;
             }
@@ -94,20 +99,12 @@ public sealed class Regulateur(IMaterielVentilateurs materiel, bool origineConnu
             var temperature = v.DuProcesseur ? processeur : plusChaud;
             var puissance = _urgence ? PleineVitesse : Math.Max(suivi.Plancher, Suivante(suivi.Puissance, temperature, reglage));
 
-            if (v.Tours is > 0) { suivi.ATourne = true; suivi.Arrets = 0; }
-            // Sans mesure de vitesse, ou si rien n'a jamais tourné, la prise est peut-être simplement vide.
-            else if (suivi.ATourne && ++suivi.Arrets >= CyclesAvantSecours)
+            if (suivi.Arrets >= CyclesAvantSecours)
             {
                 // Vitesse trop basse pour ce modèle : il ne redescendra plus aussi bas, sinon il s'arrêterait de nouveau.
                 if (suivi.Arrets == CyclesAvantSecours) suivi.Plancher = Math.Min(PleineVitesse, (suivi.Puissance ?? 0) + Marge);
                 puissance = PleineVitesse;
                 alerte ??= $"{v.Nom} s'est arrêté : relance à pleine vitesse.";
-                if (suivi.Arrets >= CyclesAvantAbandon)
-                {
-                    suivi.Abandonne = true;
-                    Liberer(v.Id, suivi);
-                    continue;
-                }
             }
 
             if (suivi.Puissance == puissance) continue;

@@ -7,6 +7,7 @@ namespace DepannagePC.Pages;
 public partial class DiagnosticPage : UserControl
 {
     private bool _lance;
+    private List<ResultatDiagnostic> _resultats = new();
 
     public DiagnosticPage()
     {
@@ -17,12 +18,12 @@ public partial class DiagnosticPage : UserControl
     private async Task LancerAsync()
     {
         _lance = true;
-        BoutonRelancer.IsEnabled = false;
+        BoutonRelancer.IsEnabled = BoutonRapport.IsEnabled = false;
         Resume.Text = "Analyse en cours...";
         Cartes.Resultats = null;
         try
         {
-            var resultats = await Diagnostic.LancerAsync(new Progress<string>(etape => { if (!BoutonRelancer.IsEnabled) Resume.Text = etape; }));
+            var resultats = _resultats = await Diagnostic.LancerAsync(new Progress<string>(etape => { if (!BoutonRelancer.IsEnabled) Resume.Text = etape; }));
             Cartes.Resultats = resultats;
             var problemes = resultats.Count(r => r.Niveau == Niveau.Probleme);
             var attention = resultats.Count(r => r.Niveau == Niveau.Attention);
@@ -33,8 +34,25 @@ public partial class DiagnosticPage : UserControl
                 (0, _) => $"Aucun problème grave. {attention} point(s) à surveiller.",
                 _ => $"{problemes} point(s) à corriger" + (attention > 0 ? $" et {attention} à surveiller." : "."),
             };
+            BoutonRapport.IsEnabled = true;
         }
         finally { BoutonRelancer.IsEnabled = true; }
+    }
+
+    private async void Rapport_Click(object s, RoutedEventArgs e)
+    {
+        BoutonRapport.IsEnabled = false;
+        try
+        {
+            var materiel = await Task.Run(Rapport.LireMateriel);
+            Resume.Text = await Dialogues.EnregistrerPageAsync("Enregistrer le rapport", "Rapport", Rapport.EnHtml(Environment.MachineName, DateTime.Now, materiel, _resultats));
+        }
+        catch (Exception ex)
+        {
+            Journal.Ecrire("Rapport : " + ex);
+            Resume.Text = "Le rapport n'a pas pu être enregistré : " + ex.Message;
+        }
+        finally { BoutonRapport.IsEnabled = true; }
     }
 
     private async void Relancer_Click(object s, RoutedEventArgs e) => await LancerAsync();

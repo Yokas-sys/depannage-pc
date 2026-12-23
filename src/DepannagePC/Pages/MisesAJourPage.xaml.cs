@@ -1,66 +1,12 @@
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using DepannagePC.Services;
 
 namespace DepannagePC.Pages;
 
-/// <summary>Une mise à jour à l'écran, qu'elle vienne de Windows ou d'un logiciel.</summary>
-public sealed class LigneMiseAJour(string nom, string detail, Func<Action<string>, Task<bool>> installer) : INotifyPropertyChanged
-{
-    public string Nom => nom;
-    public string Detail => detail;
-    public bool Selectionne { get; set; } = true;
-    public string Etat { get; private set; } = "";
-    public string Couleur { get; private set; } = "#C3C9D4";
-    public bool Installee { get; private set; }
-    /// <summary>Une mise à jour installée ne se coche plus ; après un échec, elle peut être réessayée.</summary>
-    public bool Modifiable => !Installee;
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    public static LigneMiseAJour De(MiseAJourWindows m) => new(m.Titre,
-        "Windows" + (m.Facultative ? "  ·  facultative" : "") + (m.TailleMo >= 1 ? $"  ·  {m.TailleMo:0} Mo au maximum" : ""),
-        dire => MisesAJourWindows.InstallerAsync(m, dire)) { Selectionne = !m.Facultative };
-
-    public static LigneMiseAJour De(PaquetWinget p) => new(p.Nom, $"Logiciel  ·  version {p.Version} vers {p.Disponible}" +
-        (p.VersionMajeure ? "  ·  nouvelle version majeure : vérifiez d'abord la licence et la compatibilité" : ""), async dire =>
-    {
-        dire("Téléchargement et installation...");
-        var code = await Winget.MettreAJourAsync(p);
-        return Winget.Reussi(code) ? Winget.DemandeRedemarrage(code) : throw new InvalidOperationException(Winget.Expliquer(code));
-    }) { Selectionne = !p.VersionMajeure };
-
-    /// <summary>Installe et affiche le résultat sur la ligne. Renvoie vrai si un redémarrage est nécessaire.</summary>
-    public async Task<bool> InstallerAsync()
-    {
-        try
-        {
-            var redemarrer = await installer(texte => Afficher(texte, "#C3C9D4"));
-            (Installee, Selectionne) = (true, false);
-            Afficher(redemarrer ? "Installée, à terminer par un redémarrage" : "Installée", "#4ADE80");
-            Journal.Ecrire("Mise à jour installée : " + nom);
-            Parcours.Noter("Mise à jour installée : " + nom);
-            return redemarrer;
-        }
-        catch (Exception ex)
-        {
-            Afficher("Échec. " + ex.Message, "#FBBF24");
-            Journal.Ecrire($"Mise à jour « {nom} » : {ex.Message}");
-            return false;
-        }
-    }
-
-    private void Afficher(string etat, string couleur)
-    {
-        (Etat, Couleur) = (etat, couleur);
-        PropertyChanged?.Invoke(this, new(null));   // null : toute la ligne est à relire
-    }
-}
-
 public partial class MisesAJourPage : UserControl
 {
-    private List<LigneMiseAJour> _lignes = new();
+    private List<LigneInstallation> _lignes = new();
     private bool _occupe, _arreter;
 
     public MisesAJourPage()
@@ -90,8 +36,8 @@ public partial class MisesAJourPage : UserControl
 
             foreach (var version in windows.Result.Where(m => m.NouvelleVersion))
                 notes.Add($"{version.Titre} est disponible : installez-la depuis Windows Update.");
-            _lignes = windows.Result.Where(m => !m.NouvelleVersion).OrderBy(m => m.Facultative).Select(LigneMiseAJour.De)
-                .Concat(logiciels.Result.Select(LigneMiseAJour.De)).ToList();
+            _lignes = windows.Result.Where(m => !m.NouvelleVersion).OrderBy(m => m.Facultative).Select(LigneInstallation.De)
+                .Concat(logiciels.Result.Select(LigneInstallation.De)).ToList();
             Liste.ItemsSource = _lignes;
             if (await Task.Run(MisesAJourWindows.RedemarrageEnAttente))
             {
@@ -150,7 +96,7 @@ public partial class MisesAJourPage : UserControl
         Occuper(false, message);
     }
 
-    private async Task<string> InstallerAsync(List<LigneMiseAJour> choix)
+    private async Task<string> InstallerAsync(List<LigneInstallation> choix)
     {
         if (!await Dialogues.PointRestaurationAsync("mises à jour")) return "Installation abandonnée. Aucun changement n'a été effectué.";
         _arreter = false;
@@ -158,12 +104,7 @@ public partial class MisesAJourPage : UserControl
         BoutonArreter.Visibility = Visibility.Visible;
         try
         {
-            var redemarrer = false;
-            for (var i = 0; i < choix.Count && !_arreter; i++)
-            {
-                Statut.Text = $"Mise à jour {i + 1} sur {choix.Count} : {choix[i].Nom}";
-                redemarrer |= await choix[i].InstallerAsync();
-            }
+            var redemarrer = await LigneInstallation.InstallerToutAsync(choix, "Mise à jour", t => Statut.Text = t, () => _arreter);
             if (redemarrer) BoutonRedemarrer.Visibility = Visibility.Visible;
             return Conclure(choix.Count(l => l.Installee), choix.Count, _arreter, redemarrer);
         }

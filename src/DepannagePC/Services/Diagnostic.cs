@@ -5,19 +5,19 @@ using LibreHardwareMonitor.Hardware;
 
 namespace DepannagePC.Services;
 
-/// <summary>Info : ni bon ni mauvais, par exemple une vérification impossible sur ce PC.</summary>
-public enum Niveau { Ok, Info, Attention, Probleme }
+/// <summary>Info : vérification impossible sur ce PC. Conseil : rien d'anormal, mais une amélioration est possible.</summary>
+public enum Niveau { Ok, Info, Conseil, Attention, Probleme }
 
 public sealed record ResultatDiagnostic(Niveau Niveau, string Titre, string Detail, string? Action = null, string? Page = null)
 {
-    public string Pastille => Niveau switch { Niveau.Ok => "#22C55E", Niveau.Info => "#9CA3AF", Niveau.Attention => "#F59E0B", _ => "#EF4444" };
+    public string Pastille => Niveau switch { Niveau.Ok => "#22C55E", Niveau.Info => "#9CA3AF", Niveau.Conseil => "#60A5FA", Niveau.Attention => "#F59E0B", _ => "#EF4444" };
     /// <summary>Page web officielle ou page de Windows à ouvrir (adresse fixée par l'appli).</summary>
     public string? Lien { get; init; }
     /// <summary>Correction proposée, annulable depuis l'Historique. Renvoie le message à afficher.</summary>
     public Func<Task<string>>? Corriger { get; init; }
     /// <summary>Question posée avant de corriger.</summary>
     public string? Confirmation { get; init; }
-    public string Etiquette => Niveau switch { Niveau.Ok => "Bon", Niveau.Info => "Non vérifié", Niveau.Attention => "À surveiller", _ => "À corriger" };
+    public string Etiquette => Niveau switch { Niveau.Ok => "Bon", Niveau.Info => "Non vérifié", Niveau.Conseil => "Conseil", Niveau.Attention => "À surveiller", _ => "À corriger" };
 }
 
 /// <summary>
@@ -40,10 +40,12 @@ public static class Diagnostic
             ("redémarrage en attente", Un(RedemarrageEnAttente)),
             ("durée d'allumage", Un(DureeAllumage)),
             ("programmes au démarrage", Un(ProgrammesDemarrage)),
+            ("durée du démarrage", Un(DureeDemarrage.Diagnostiquer)),
             ("logiciels installés", Un(ProgrammesInstalles.Diagnostiquer)),
             ("fichiers inutiles", Un(Nettoyage.Diagnostiquer)),
             ("points de restauration", Un(PointsRestauration)),
             ("mémoire", Un(Memoire)),
+            ("vitesse de la mémoire et des écrans", Plusieurs(ConseilsMateriel.Diagnostiquer)),
             ("pilotes", Plusieurs(Pilotes.Diagnostiquer)),
             ("plantages récents", Plusieurs(Plantages.Diagnostiquer)),
             ("ventilateurs", Un(InstallationVentilateurs.Diagnostiquer)),
