@@ -9,6 +9,14 @@ public sealed record PaquetWinget(string Nom, string Id, string Version, string 
 {
     /// <summary>winget raccourcit les longs identifiants dans ses tableaux.</summary>
     public bool IdTronque => Id.EndsWith('…');
+
+    /// <summary>
+    /// Passage de la version 3 à la 4, par exemple : peut demander une nouvelle licence ou convertir des
+    /// données. Au-delà de 20, le numéro change à chaque parution (navigateurs, 7-Zip) et ne dit rien.
+    /// </summary>
+    public bool VersionMajeure => Majeure(Version) is { } avant and < 20 && Majeure(Disponible) > avant;
+
+    private static int? Majeure(string version) => int.TryParse(version.TrimStart('<', ' ', 'v').Split('.')[0], out var n) ? n : null;
 }
 
 /// <summary>Appels à winget, le gestionnaire de paquets de Microsoft.</summary>
@@ -53,9 +61,10 @@ public static class Winget
 
     // ---------- Mises à jour ----------
 
-    /// <summary>Logiciels pour lesquels une version plus récente existe.</summary>
+    /// <summary>Logiciels pour lesquels une version plus récente existe. winget lui-même vient en dernier : se mettre à jour le ferme.</summary>
     public static async Task<List<PaquetWinget>> ListerMisesAJourAsync() =>
-        (await LireTableauAsync("upgrade " + Communs)).Where(p => p.Disponible.Length > 0).ToList();
+        (await LireTableauAsync("upgrade " + Communs)).Where(p => p.Disponible.Length > 0)
+            .OrderBy(p => p.Id == "Microsoft.AppInstaller").ThenBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase).ToList();
 
     public static Task<int> MettreAJourAsync(PaquetWinget paquet) =>
         ExecuterAsync($"upgrade {Viser(paquet)} {Installation}");

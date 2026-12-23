@@ -31,8 +31,8 @@ public sealed class LigneEtape(Etape etape, SuiviParcours? suivi)
     public string TexteComparer => suivi?.Apres is null ? "Comparer avant et après" : "Mesurer de nouveau";
     public Visibility RedemarrerVisible => Voir(redemarrage && etat == EtatEtape.AFaire && !Parcours.ARedemarreDepuis(suivi?.RedemarrageDemande));
     /// <summary>La comparaison marque elle-même l'étape du redémarrage comme faite.</summary>
-    public Visibility MarquerVisible => Voir(!redemarrage || etat == EtatEtape.Passee);
-    public string TexteMarquer => etat == EtatEtape.AFaire ? "Étape terminée" : "Reprendre l'étape";
+    public Visibility MarquerVisible => Voir(etat == EtatEtape.AFaire && !redemarrage);
+    public Visibility ReprendreVisible => Voir(etat == EtatEtape.Passee || etat == EtatEtape.Faite && !redemarrage);
     public Visibility PasserVisible => Voir(etat == EtatEtape.AFaire);
 
     private static Visibility Voir(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
@@ -93,19 +93,14 @@ public partial class ParcoursPage : UserControl
         if (s is Button { DataContext: LigneEtape.Bouton b } && Window.GetWindow(this) is MainWindow fenetre) fenetre.OuvrirEtape(b.Etape, b.Page);
     }
 
-    private void Marquer_Click(object s, RoutedEventArgs e)
-    {
-        if (s is Button { DataContext: LigneEtape l }) Marquer(l.Etape.Id, l.Etat == EtatEtape.AFaire ? EtatEtape.Faite : EtatEtape.AFaire);
-    }
+    private void Terminee_Click(object s, RoutedEventArgs e) => Marquer(s, EtatEtape.Faite);
+    private void Passer_Click(object s, RoutedEventArgs e) => Marquer(s, EtatEtape.Passee);
+    private void Reprendre_Click(object s, RoutedEventArgs e) => Marquer(s, EtatEtape.AFaire);
 
-    private void Passer_Click(object s, RoutedEventArgs e)
+    private void Marquer(object bouton, EtatEtape etat)
     {
-        if (s is Button { DataContext: LigneEtape l }) Marquer(l.Etape.Id, EtatEtape.Passee);
-    }
-
-    private void Marquer(string id, EtatEtape etat)
-    {
-        try { Parcours.Marquer(id, etat); }
+        if (bouton is not Button { DataContext: LigneEtape l }) return;
+        try { Parcours.Marquer(l.Etape.Id, etat); }
         catch (Exception ex) { Dire("L'avancement n'a pas pu être enregistré : " + ex.Message); }
         Afficher();
     }

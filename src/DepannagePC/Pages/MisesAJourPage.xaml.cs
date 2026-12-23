@@ -23,12 +23,13 @@ public sealed class LigneMiseAJour(string nom, string detail, Func<Action<string
         "Windows" + (m.Facultative ? "  ·  facultative" : "") + (m.TailleMo >= 1 ? $"  ·  {m.TailleMo:0} Mo au maximum" : ""),
         dire => MisesAJourWindows.InstallerAsync(m, dire)) { Selectionne = !m.Facultative };
 
-    public static LigneMiseAJour De(PaquetWinget p) => new(p.Nom, $"Logiciel  ·  version {p.Version} vers {p.Disponible}", async dire =>
+    public static LigneMiseAJour De(PaquetWinget p) => new(p.Nom, $"Logiciel  ·  version {p.Version} vers {p.Disponible}" +
+        (p.VersionMajeure ? "  ·  nouvelle version majeure : vérifiez d'abord la licence et la compatibilité" : ""), async dire =>
     {
         dire("Téléchargement et installation...");
         var code = await Winget.MettreAJourAsync(p);
         return Winget.Reussi(code) ? Winget.DemandeRedemarrage(code) : throw new InvalidOperationException(Winget.Expliquer(code));
-    });
+    }) { Selectionne = !p.VersionMajeure };
 
     /// <summary>Installe et affiche le résultat sur la ligne. Renvoie vrai si un redémarrage est nécessaire.</summary>
     public async Task<bool> InstallerAsync()
@@ -90,7 +91,7 @@ public partial class MisesAJourPage : UserControl
             foreach (var version in windows.Result.Where(m => m.NouvelleVersion))
                 notes.Add($"{version.Titre} est disponible : installez-la depuis Windows Update.");
             _lignes = windows.Result.Where(m => !m.NouvelleVersion).OrderBy(m => m.Facultative).Select(LigneMiseAJour.De)
-                .Concat(logiciels.Result.OrderBy(p => p.Nom, StringComparer.CurrentCultureIgnoreCase).Select(LigneMiseAJour.De)).ToList();
+                .Concat(logiciels.Result.Select(LigneMiseAJour.De)).ToList();
             Liste.ItemsSource = _lignes;
             if (await Task.Run(MisesAJourWindows.RedemarrageEnAttente))
             {

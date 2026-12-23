@@ -1,6 +1,7 @@
 using System.IO;
 using DepannagePC.Pages;
 using DepannagePC.Services;
+using Microsoft.Win32;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -118,5 +119,108 @@ public sealed class ApresRedemarrageTests : IDisposable
                 _sortie.WriteLine($"{m.Titre} | {m.TailleMo:0} Mo | facultative : {m.Facultative} | nouvelle version : {m.NouvelleVersion}");
         }
         catch (InvalidOperationException ex) { _sortie.WriteLine("Refus expliqué : " + ex.Message); }
+    }
+
+    [Theory]
+    [InlineData("7.0.50", "9.0.9", true)]
+    [InlineData("< 8.7", "8.8.9", false)]
+    [InlineData("159.0.1", "160.0.2", false)]
+    [InlineData("24.09", "25.01", false)]
+    [InlineData("inconnue", "2.0", false)]
+    public void UneVersionMajeureNEstPasCocheeDOffice(string avant, string apres, bool majeure)
+    {
+        var p = new PaquetWinget("X", "X.X", avant, apres);
+        Assert.Equal((majeure, !majeure), (p.VersionMajeure, LigneMiseAJour.De(p).Selectionne));
+    }
+
+    /// <summary>Installe pour de vrai une petite mise à jour de chaque origine, si la machine de GitHub en propose une.</summary>
+    [Fact]
+    public async Task InstallationReelle()
+    {
+        if (!SurGitHub) return;
+        var logiciel = (await Winget.ListerMisesAJourAsync()).FirstOrDefault(p => p.Id is "JRSoftware.InnoSetup" or "Kitware.CMake");
+        var windows = new List<MiseAJourWindows>();
+        try { windows = await MisesAJourWindows.ChercherAsync(); } catch (InvalidOperationException ex) { _sortie.WriteLine(ex.Message); }
+        var petite = windows.FirstOrDefault(m => m.TailleMo < 60 && !m.NouvelleVersion);
+        var lignes = new List<LigneMiseAJour>();
+        if (logiciel is not null) lignes.Add(LigneMiseAJour.De(logiciel));
+        if (petite is not null) lignes.Add(LigneMiseAJour.De(petite));
+        foreach (var l in lignes)
+        {
+            await l.InstallerAsync();
+            _sortie.WriteLine($"INSTALLATION {l.Nom} : {l.Etat}");
+            Assert.True(l.Installee, l.Etat);
+        }
+    }
+
+    // ---------- Réparation de Windows Update ----------
+
+    [Theory]
+    [InlineData(@"SYSTEM\CurrentControlSet\Services\wuauserv", "Start", true)]
+    [InlineData(@"SYSTEM\CurrentControlSet\Services\WinDefend", "Start", false)]
+    [InlineData(@"SYSTEM\CurrentControlSet\Services\wuauserv", "ImagePath", false)]
+    [InlineData(@"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate", true)]
+    [InlineData(@"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "WUServer", false)]
+    public void LAnnulationSeLimiteAuxReglagesRepares(string cle, string nom, bool attendu) =>
+        Assert.Equal(attendu, ReparationWindowsUpdate.EstOperationConnue(RegistryHive.LocalMachine, cle, nom));
+
+    /// <summary>Coupe Windows Update comme le font certains « optimiseurs », le répare, puis annule les réglages.</summary>
+    [Fact]
+    public async Task WindowsUpdateCoupeEstRepare()
+    {
+        if (!SurGitHub) return;
+        Historique.RetablirListeBlanche();
+        const string service = @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wuauserv", strategie = @"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU";
+        _sortie.WriteLine("Blocages d'origine : " + string.Join(", ", ReparationWindowsUpdate.ListerBlocages()));
+        await ExecuteurCommande.ExecuterAsync("sc.exe", "config wuauserv start= disabled", ExecuteurCommande.EncodageOem, _ => { }, default);
+        await ExecuteurCommande.ExecuterAsync("net.exe", "stop wuauserv /y", ExecuteurCommande.EncodageOem, _ => { }, default);
+        Registry.SetValue(strategie, "NoAutoUpdate", 1);
+        try
+        {
+            Assert.True(ReparationWindowsUpdate.ListerBlocages().Count >= 2);
+            var refus = await Record.ExceptionAsync(MisesAJourWindows.ChercherAsync);
+            _sortie.WriteLine("Recherche avant réparation : " + refus?.Message);
+            _sortie.WriteLine("REPARATION " + await ReparationWindowsUpdate.ReparerAsync(l => _sortie.WriteLine("  " + l)));
+            Assert.Empty(ReparationWindowsUpdate.ListerBlocages());
+            var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+            Assert.Empty(Directory.GetDirectories(Path.Combine(windows, "SoftwareDistribution"), "*.dpc-ancien"));
+            _sortie.WriteLine("catroot2 écarté restant : " + Directory.Exists(Path.Combine(windows, "System32", "catroot2.dpc-ancien")));
+
+            Assert.Empty((await Historique.AnnulerToutAsync()).Erreurs);
+            Assert.Equal((4, 1), ((int)Registry.GetValue(service, "Start", 0)!, (int)Registry.GetValue(strategie, "NoAutoUpdate", 0)!));
+        }
+        finally
+        {
+            using var au = Registry.LocalMachine.OpenSubKey(strategie[19..], writable: true);
+            au?.DeleteValue("NoAutoUpdate", throwOnMissingValue: false);
+            await ExecuteurCommande.ExecuterAsync("sc.exe", "config wuauserv start= demand", ExecuteurCommande.EncodageOem, _ => { }, default);
+        }
+    }
+
+    // ---------- Réparation de Defender ----------
+
+    [Fact]
+    public void LeBilanDeDefenderDitLaVerite()
+    {
+        var jour = new DateTime(2026, 12, 23);
+        Assert.Throws<InvalidOperationException>(() => ReparationDefender.Conclure(null, jour));
+        Assert.Throws<InvalidOperationException>(() => ReparationDefender.Conclure(new(false, false, jour), jour));
+        Assert.Contains("temps réel", Assert.Throws<InvalidOperationException>(() => ReparationDefender.Conclure(new(true, false, jour), jour)).Message);
+        Assert.Contains("à jour", ReparationDefender.Conclure(new(true, true, jour), jour));
+        Assert.Contains("anciennes", ReparationDefender.Conclure(new(true, true, jour.AddDays(-20)), jour));
+    }
+
+    [Fact]
+    public void LaVersionDeDefenderSeCompareEnNombres() =>
+        Assert.True(ReparationDefender.NumeroVersion("4.18.25110.5-0") > ReparationDefender.NumeroVersion("4.18.9999.5-0"));
+
+    [Fact]
+    public async Task ReparationReelleDeDefender()
+    {
+        if (!SurGitHub) return;
+        _sortie.WriteLine("Avant : " + ReparationDefender.LireEtat());
+        try { _sortie.WriteLine("DEFENDER " + await ReparationDefender.ReparerAsync(l => _sortie.WriteLine("  " + l))); }
+        catch (InvalidOperationException ex) { _sortie.WriteLine("DEFENDER refus expliqué : " + ex.Message); }
+        _sortie.WriteLine("Après : " + ReparationDefender.LireEtat());
     }
 }

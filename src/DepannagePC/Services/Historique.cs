@@ -417,7 +417,7 @@ public static class Historique
 
     /// <summary>
     /// N'accepte que des clés que l'appli sait écrire : le catalogue de débloat, les corrections du
-    /// diagnostic et les interrupteurs du démarrage (StartupApproved et tâches des applis du Store). Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
+    /// diagnostic, la réparation de Windows Update et les interrupteurs du démarrage (StartupApproved et tâches des applis du Store). Les clés utilisateur passent par HKEY_USERS\&lt;SID&gt;.
     /// </summary>
     private static bool OperationConnue(RegistryHive ruche, string cle, string nom)
     {
@@ -431,7 +431,8 @@ public static class Historique
         }
         if (ruche == RegistryHive.CurrentUser && Demarrage.EstCleApprouve(cle)) return true;
         if (ruche == RegistryHive.LocalMachine && Demarrage.EstCleApprouve(cle)) return true;
-        return Debloat.EstOperationConnue(ruche, cle, nom) || ReglagesSuspects.EstOperationConnue(ruche, cle, nom);
+        return Debloat.EstOperationConnue(ruche, cle, nom) || ReglagesSuspects.EstOperationConnue(ruche, cle, nom)
+               || ReparationWindowsUpdate.EstOperationConnue(ruche, cle, nom);
     }
 
     internal static bool EstDans(string chemin, string dossier)

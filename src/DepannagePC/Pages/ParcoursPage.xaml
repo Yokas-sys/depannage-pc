@@ -47,13 +47,14 @@
           <DataTemplate>
             <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="16,12,16,6" Margin="0,0,0,10">
               <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Reprendre l'étape" Background="#374151" Margin="12,0,0,6" VerticalAlignment="Center" Click="Reprendre_Click" Visibility="{Binding ReprendreVisible}"/>
                 <TextBlock DockPanel.Dock="Left" Text="{Binding Marque}" FontSize="22" FontWeight="Bold" Width="36" Foreground="{Binding Couleur}"/>
-                <StackPanel>
-                  <TextBlock FontSize="16" FontWeight="SemiBold">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4">
                     <Run Text="{Binding Etape.Titre, Mode=OneWay}"/>
                     <Run Text="{Binding EtatTexte, Mode=OneWay}" Foreground="{StaticResource TexteDiscret}" FontWeight="Normal" FontSize="13"/>
                   </TextBlock>
-                  <TextBlock Text="{Binding Etape.Quoi}" TextWrapping="Wrap" Margin="0,4,0,8" Visibility="{Binding DetailVisible}"/>
+                  <TextBlock Text="{Binding Etape.Quoi}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding DetailVisible}"/>
                   <TextBlock Text="{Binding ADire}" TextWrapping="Wrap" Margin="0,0,0,8" FontStyle="Italic" Foreground="{StaticResource TexteDiscret}" Visibility="{Binding ADireVisible}"/>
                   <WrapPanel Visibility="{Binding ActionsVisibles}">
                     <ItemsControl ItemsSource="{Binding Boutons}">
@@ -65,7 +66,7 @@
                     <Button Content="Redémarrer le PC" Click="Redemarrer_Click" Visibility="{Binding RedemarrerVisible}"/>
                     <Button Content="{Binding TexteComparer}" Click="Comparer_Click" Visibility="{Binding ComparerVisible}"
                             ToolTip="Mesure le PC au repos et compare avec la mesure prise au début du parcours."/>
-                    <Button Content="{Binding TexteMarquer}" Background="#374151" Click="Marquer_Click" Visibility="{Binding MarquerVisible}"/>
+                    <Button Content="Étape terminée" Background="#374151" Click="Terminee_Click" Visibility="{Binding MarquerVisible}"/>
                     <Button Content="Passer" Background="#374151" Click="Passer_Click" Visibility="{Binding PasserVisible}"/>
                   </WrapPanel>
                 </StackPanel>
