@@ -45,7 +45,7 @@ public sealed class RegistreTests : IDisposable
         Assert.Equal(reste, RestesRegistre.DesinstalleurAbsent(valeurs.GetValueOrDefault, msi, _ => true, _ => dossierPresent) is not null);
         Assert.Null(RestesRegistre.DesinstalleurAbsent(valeurs.GetValueOrDefault, msi, _ => false, _ => dossierPresent));
         valeurs["DisplayIcon"] = @"C:\Autre\jeu.exe,0";   // le programme principal existe encore ailleurs
-        Assert.Null(RestesRegistre.DesinstalleurAbsent(valeurs.GetValueOrDefault, msi, f => f.EndsWith("u.exe"), _ => dossierPresent));
+        Assert.Null(RestesRegistre.DesinstalleurAbsent(valeurs.GetValueOrDefault, msi, f => f == @"C:\Jeu\u.exe", _ => dossierPresent));
     }
 
     [Theory]

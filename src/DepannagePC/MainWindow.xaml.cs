@@ -53,6 +53,7 @@ public partial class MainWindow : Window
                 "reseau" => new ReseauPage(),
                 "bilan" => new BilanPage(),
                 "dashboard" => new DashboardPage(),
+                "ventilateurs" => new VentilateursPage(),
                 "misesajour" => new MisesAJourPage(),
                 "repair" => new RepairPage(),
                 "startup" => new StartupPage(),

@@ -190,6 +190,12 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 ((ItemsControl)page.FindName("ListeDns")).ItemsSource = mesures;
                 ((TextBlock)page.FindName("ConseilDns")).Text = ServeurDns.Conseiller(mesures);
                 break;
+            case VentilateursPage ventilateurs:
+                ventilateurs.Afficher(new(new(52, 47, new EtatVentilateur[] { new("a", "CPU Fan", 1120, 45), new("b", "System Fan #1", 780, 40), new("c", "System Fan #2", 0, 40) }),
+                    new ReglageVentilateur[] { new() { Id = "a", Profil = ProfilVentilateur.Personnalise }, new() { Id = "b", Profil = ProfilVentilateur.Silencieux } },
+                    System.ServiceProcess.ServiceControllerStatus.Running, "Température élevée (91 °C) : ventilateurs à pleine vitesse.", true));
+                Assert.Equal(2, ((ItemsControl)page.FindName("Liste")).Items.Count);   // la prise vide n'est pas affichée
+                break;
             case DashboardPage:
                 ((FrameworkElement)page.FindName("PanneauPilote")).Visibility = Visibility.Visible;
                 Selectionner(page, "Grille", Enumerable.Range(1, 4).Select(i => new LigneCapteur

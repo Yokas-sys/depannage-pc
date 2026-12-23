@@ -55,6 +55,10 @@ jobs:
       - name: Ouvrir l'exe et mesurer
         shell: pwsh
         run: ./outils/mesurer.ps1 publish/DepannagePC.exe
+      - name: Installer, relancer et retirer le service des ventilateurs
+        env:
+          DPC_EXE: ${{ github.workspace }}\publish\DepannagePC.exe
+        run: dotnet test tests/DepannagePC.Tests -c Release --filter "FullyQualifiedName~ServiceVentilateursReel" --logger "console;verbosity=detailed"
       - name: Empreinte SHA-256
         shell: pwsh
         run: (Get-FileHash publish/DepannagePC.exe -Algorithm SHA256).Hash | Out-File publish/DepannagePC.exe.sha256 -Encoding ascii

@@ -1,0 +1,66 @@
+<UserControl x:Class="DepannagePC.Pages.VentilateursPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible"/>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{StaticResource Texte}"/>
+      <Setter Property="Margin" Value="0,0,18,6"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+  </UserControl.Resources>
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Ventilateurs"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
+               Text="Choisissez entre silence et refroidissement. La vitesse suit la température et passe au maximum à partir de 90 °C. Un service Windows applique les réglages même lorsque DépannagePC est fermé. Le ventilateur de la carte graphique et les pompes de refroidissement liquide ne sont pas concernés."/>
+    <WrapPanel DockPanel.Dock="Top" x:Name="Boutons" IsEnabled="False">
+      <Button x:Name="BoutonAppliquer" Content="Appliquer" Background="{StaticResource Valider}" Click="Appliquer_Click"
+              ToolTip="Enregistre les réglages et les applique immédiatement."/>
+      <Button x:Name="BoutonOrigine" Content="Rétablir la gestion d'origine" Background="#4B5563" Click="Origine_Click"
+              ToolTip="Rend tous les ventilateurs à la carte mère et retire le service."/>
+    </WrapPanel>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" TextWrapping="Wrap" Margin="0,4,0,10" Text="Recherche des ventilateurs..."/>
+    <Border DockPanel.Dock="Top" x:Name="PanneauAlerte" Background="#3B2F12" CornerRadius="6" Padding="14,10" Margin="0,0,0,10" Visibility="Collapsed">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="BoutonPilote" Content="Installer le pilote" Margin="12,0,0,0" VerticalAlignment="Center" Click="Pilote_Click" Visibility="Collapsed"/>
+        <TextBlock x:Name="Alerte" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ItemsControl x:Name="Liste">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+              <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Mesure}" FontWeight="SemiBold"/>
+                  <TextBlock TextWrapping="Wrap" FontSize="15" FontWeight="SemiBold" Text="{Binding Nom}" ToolTip="{Binding Prise}"/>
+                </DockPanel>
+                <WrapPanel>
+                  <RadioButton Content="Automatique (BIOS)" IsChecked="{Binding Bios}" ToolTip="Gestion d'origine, par la carte mère."/>
+                  <RadioButton Content="Silencieux" IsChecked="{Binding Silencieux}" ToolTip="Moins de bruit, quelques degrés de plus."/>
+                  <RadioButton Content="Équilibré" IsChecked="{Binding Equilibre}" ToolTip="Discret au repos, efficace en charge."/>
+                  <RadioButton Content="Performance" IsChecked="{Binding Performance}" ToolTip="Refroidissement renforcé, plus de bruit."/>
+                  <RadioButton Content="Personnalisé" IsChecked="{Binding Personnalise}" ToolTip="Réglez la vitesse pour chaque température."/>
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding Points}" Visibility="{Binding Personnalise, Converter={StaticResource Visible}}" Margin="0,8,0,4">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Width="84">
+                        <TextBlock Text="{Binding Puissance, StringFormat={}{0} %}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <Slider Orientation="Vertical" Height="96" HorizontalAlignment="Center" Margin="0,4" Maximum="100" Minimum="{Binding Minimum, Mode=OneTime}"
+                                Value="{Binding Puissance}" SmallChange="1" LargeChange="5" TickFrequency="5" IsSnapToTickEnabled="True" AutomationProperties.Name="{Binding Libelle}"/>
+                        <TextBlock Text="{Binding Temperature}" Foreground="{StaticResource TexteDiscret}" HorizontalAlignment="Center"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

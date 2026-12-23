@@ -156,7 +156,8 @@ public sealed class ReseauTests : IDisposable
         var avant = Actuels();
         await ServeurDns.ChoisirAsync(carte, ServeurDns.Options[1]);
         _sortie.WriteLine($"DNS {avant} -> {Actuels()}");
-        Assert.StartsWith("1.1.1.1,1.0.0.1", Actuels());
+        // Windows cite les adresses IPv6 en premier quand la carte en a.
+        Assert.Contains("1.1.1.1,1.0.0.1", Actuels());
         Assert.True((await ServeurDns.MesurerAsync(carte)).Single(m => m.Option.Nom == "Cloudflare").Utilise);
         var fin = await Historique.AnnulerToutAsync();
         Assert.Empty(fin.Erreurs);

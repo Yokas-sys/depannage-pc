@@ -48,6 +48,7 @@ public static class Historique
     public const string TypeFichierHosts = "FichierHosts";
     public const string TypeReceptionReseau = "ReceptionReseau";
     public const string TypeVeilleReseau = "VeilleReseau";
+    public const string TypeServiceVentilateurs = "ServiceVentilateurs";
     /// <summary>Gardé pour mémoire : l'appli ne sait pas réinstaller un logiciel, elle ouvre le site de l'éditeur.</summary>
     public const string TypeLogicielRetire = "LogicielRetire";
 
@@ -332,6 +333,9 @@ public static class Historique
                 break;
             case TypeVeilleReseau:
                 await Task.Run(() => ReparationReseau.AnnulerVeille(c));
+                break;
+            case TypeServiceVentilateurs:
+                await InstallationVentilateurs.RetirerAsync();
                 break;
             default:
                 throw new NotSupportedException($"Type de changement inconnu : {c.Type}");
