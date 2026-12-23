@@ -10,7 +10,7 @@ public sealed record Source(string Nom, string Apport, string? Adresse = null);
 public static class Sources
 {
     public static readonly Source
-        Experience = new("Expérience de dépannage", "Avis pratique, sans publication à l'appui. Il est donc toujours présenté comme un point à vérifier, jamais comme une certitude."),
+        Experience = new("Expérience de dépannage", "Avis pratique, sans publication à l'appui. Il ne suffit jamais à classer un logiciel « À retirer »."),
         Microsoft = new("Microsoft, critères des logiciels indésirables", "Définit les comportements abusifs : affirmations trompeuses sur l'état du PC, logiciels ajoutés à une installation, désinstallation gênée.",
             "https://learn.microsoft.com/en-us/defender-xdr/criteria"),
         Defender = new("Microsoft, compatibilité de l'antivirus Defender", "Defender se désactive quand un autre antivirus est installé, et peut se réactiver quand celui-ci expire ou est retiré.",

@@ -12,6 +12,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Height = Math.Min(800, SystemParameters.WorkArea.Height);   // tout le menu visible, sans dépasser d'un petit écran
         var machine = $"{Environment.MachineName}\n{System.Runtime.InteropServices.RuntimeInformation.OSDescription}";
         InfoMachine.Text = machine;
         Naviguer(EcranDemande() ?? "parcours");

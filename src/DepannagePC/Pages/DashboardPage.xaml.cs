@@ -84,7 +84,7 @@ public partial class DashboardPage : UserControl, IDisposable
             var (mesures, pilote, temperature) = await Task.Run(() =>
             {
                 var installe = PiloteCapteurs.EstInstalle;
-                return (_capteurs.Lire(), installe, TemperatureLisible(installe));
+                return (_capteurs.Lire(), installe, TemperatureLisible());
             });
             foreach (var m in mesures)
             {
@@ -133,19 +133,21 @@ public partial class DashboardPage : UserControl, IDisposable
     // ---------- Test de charge ----------
 
     private CancellationTokenSource? _test;
-    private (bool Pilote, bool Lisible)? _temperature;
+    private bool _temperatureLue, _echecNote;
 
     private static bool SurBatterie => System.Windows.SystemParameters.PowerLineStatus == System.Windows.PowerLineStatus.Offline;
 
-    /// <summary>Le test a besoin de cette température. Lue avec la même méthode que lui, et une seule fois tant que le pilote ne change pas.</summary>
-    private bool TemperatureLisible(bool pilote)
+    /// <summary>Le test a besoin de cette température, lue ici comme il la lira. Un échec peut être passager : la lecture est retentée à chaque mise à jour.</summary>
+    private bool TemperatureLisible()
     {
-        if (_temperature is { } t && t.Pilote == pilote) return t.Lisible;
-        var lisible = false;
-        try { lisible = _capteurs.LireVentilateurs().Processeur is not null; }
-        catch (Exception ex) { Journal.Ecrire("Température du processeur : " + ex.Message); }
-        _temperature = (pilote, lisible);
-        return lisible;
+        if (_temperatureLue) return true;
+        try { _temperatureLue = _capteurs.LireVentilateurs().Processeur is not null; }
+        catch (Exception ex)
+        {
+            if (!_echecNote) Journal.Ecrire("Température du processeur : " + ex.Message);
+            _echecNote = true;
+        }
+        return _temperatureLue;
     }
 
     /// <summary>Dit avant le clic pourquoi le test n'est pas possible sur ce PC.</summary>

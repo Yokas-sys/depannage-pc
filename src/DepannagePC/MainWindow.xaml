@@ -4,12 +4,12 @@
         Title="DépannagePC" Height="720" Width="1140" MinWidth="940" MinHeight="560"
         Background="{StaticResource Fond}" Foreground="{StaticResource Texte}" WindowStartupLocation="CenterScreen">
   <Window.Resources>
-    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="16,3"/></Style>
+    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}"><Setter Property="Padding" Value="16,1"/></Style>
     <!-- Titre d'un groupe d'outils : il ne se sélectionne pas. -->
     <Style x:Key="Rubrique" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
       <Setter Property="IsEnabled" Value="False"/>
       <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Padding" Value="16,8,16,1"/>
+      <Setter Property="Padding" Value="16,5,16,0"/>
       <Setter Property="FontSize" Value="11"/>
       <Setter Property="Foreground" Value="{StaticResource TexteDiscret}"/>
     </Style>
@@ -49,8 +49,8 @@
         <ListBoxItem Tag="bilan">Bilan de l'intervention</ListBoxItem>
         <ListBoxItem Style="{StaticResource Rubrique}">SUIVI</ListBoxItem>
         <ListBoxItem Tag="history">Historique (annuler)</ListBoxItem>
-        <ListBoxItem Tag="log">Journal détaillé</ListBoxItem>
         <ListBoxItem Tag="methode">Méthode et limites</ListBoxItem>
+        <ListBoxItem Tag="log">Journal détaillé</ListBoxItem>
       </ListBox>
     </DockPanel>
 
