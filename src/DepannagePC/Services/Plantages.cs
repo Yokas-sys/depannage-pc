@@ -2,9 +2,9 @@ using System.Diagnostics.Eventing.Reader;
 
 namespace DepannagePC.Services;
 
-public enum GenrePlantage { EcranBleu, ArretBrutal, MaterielGrave, MaterielCorrige, Appli }
+public enum GenrePlantage { EcranBleu, ArretBrutal, MaterielGrave, MaterielCorrige, Appli, Affichage }
 
-/// <summary>Un incident lu dans les journaux de Windows. Info : code d'écran bleu ou nom du programme.</summary>
+/// <summary>Un incident lu dans les journaux de Windows. Info : code d'écran bleu, cause de l'arrêt brutal ou nom du programme.</summary>
 public sealed record Incident(GenrePlantage Genre, DateTime Date, string Info = "");
 
 /// <summary>
@@ -14,35 +14,10 @@ public static class Plantages
 {
     public const int Jours = 30;
 
-    /// <summary>Explication courte des codes d'écran bleu les plus fréquents.</summary>
-    private static readonly Dictionary<uint, string> CodesConnus = new()
-    {
-        [0x0A] = "souvent un pilote",
-        [0x1A] = "souvent la mémoire vive",
-        [0x1E] = "souvent un pilote",
-        [0x3B] = "souvent un pilote ou un fichier Windows endommagé",
-        [0x50] = "souvent la mémoire vive ou un pilote",
-        [0x7A] = "souvent le disque",
-        [0x7B] = "Windows n'a pas pu accéder au disque de démarrage",
-        [0x7E] = "souvent un pilote",
-        [0x9F] = "souvent un pilote qui gère mal la mise en veille",
-        [0xC2] = "souvent un pilote",
-        [0xD1] = "souvent un pilote, réseau par exemple",
-        [0xEF] = "un composant vital de Windows s'est arrêté",
-        [0xF4] = "souvent le disque ou un fichier Windows endommagé",
-        [0x101] = "souvent le processeur, une surchauffe ou un overclocking",
-        [0x116] = "souvent la carte graphique ou son pilote",
-        [0x119] = "souvent la carte graphique ou son pilote",
-        [0x124] = "erreur matérielle : processeur, mémoire, alimentation ou overclocking",
-        [0x133] = "souvent un pilote ou le disque",
-        [0x139] = "souvent un pilote ou la mémoire vive",
-        [0x154] = "souvent le disque ou la mémoire vive",
-    };
-
     public static List<ResultatDiagnostic> Diagnostiquer() => Evaluer(Lire(), JoursCouverts("System"));
 
     /// <summary>Le journal a une taille limitée et peut avoir été vidé : on dit sur combien de jours il porte vraiment.</summary>
-    private static int JoursCouverts(string journal)
+    internal static int JoursCouverts(string journal)
     {
         using var lecteur = new EventLogReader(new EventLogQuery(journal, PathType.LogName));
         using var premier = lecteur.ReadEvent();
@@ -52,22 +27,13 @@ public static class Plantages
     private static List<Incident> Lire()
     {
         var liste = new List<Incident>();
-        Parcourir("System", "Microsoft-Windows-WER-SystemErrorReporting", "EventID=1001", e =>
-            liste.Add(new(GenrePlantage.EcranBleu, Date(e), Propriete(e, 0))));
-        // Un écran bleu laisse souvent deux traces : le rapport ci-dessus et l'arrêt brutal avec son code.
-        // On garde la source la plus complète, sans les additionner.
-        var arretsAvecCode = new List<Incident>();
-        Parcourir("System", "Microsoft-Windows-Kernel-Power", "EventID=41", e =>
-        {
-            var code = Propriete(e, 0);
-            if (LireCode(code) is null or 0) liste.Add(new(GenrePlantage.ArretBrutal, Date(e)));
-            else arretsAvecCode.Add(new(GenrePlantage.EcranBleu, Date(e), code));
-        });
-        if (arretsAvecCode.Count > liste.Count(i => i.Genre == GenrePlantage.EcranBleu))
-        {
-            liste.RemoveAll(i => i.Genre == GenrePlantage.EcranBleu);
-            liste.AddRange(arretsAvecCode);
-        }
+        foreach (var a in LectureArrets.Lire(details: false))
+            liste.Add(a.Cause switch
+            {
+                CauseArret.EcranBleu => new(GenrePlantage.EcranBleu, a.Moment, a.Code?.ToString() ?? ""),
+                CauseArret.Affichage => new(GenrePlantage.Affichage, a.Moment),
+                _ => new(GenrePlantage.ArretBrutal, a.Moment, a.Cause.ToString()),
+            });
         // Niveaux 1 et 2 : critique et erreur ; 3 : erreur rattrapée par le matériel.
         Parcourir("System", "Microsoft-Windows-WHEA-Logger", "(Level=1 or Level=2 or Level=3)", e =>
             liste.Add(new(e.Level == 3 ? GenrePlantage.MaterielCorrige : GenrePlantage.MaterielGrave, Date(e))));
@@ -116,12 +82,12 @@ public static class Plantages
         {
             var codes = bleus.GroupBy(b => LireCode(b.Info)).Where(g => g.Key is not null)
                 .OrderByDescending(g => g.Count()).Take(3)
-                .Select(g => $"code 0x{g.Key:X}" + (CodesConnus.TryGetValue(g.Key!.Value, out var sens) ? $" ({sens})" : "")).ToList();
+                .Select(g => "code " + CodesPlantage.Afficher(g.Key!.Value) + (CodesPlantage.Chercher(g.Key.Value) is { } connu ? $" ({connu.Sens})" : "")).ToList();
             resultats.Add(new(bleus.Count >= 2 ? Niveau.Probleme : Niveau.Attention,
                 bleus.Count == 1 ? "Un écran bleu ce mois-ci" : $"{bleus.Count} écrans bleus en {Jours} jours",
                 $"Le dernier date du {bleus.Max(b => b.Date):dd/MM/yyyy}." +
                 (codes.Count > 0 ? " Causes possibles : " + string.Join(" ; ", codes) + "." : "") +
-                " Réparez d'abord les fichiers de Windows, puis mettez à jour les pilotes.", "Réparer", "repair")
+                " L'écran Arrêts et plantages indique le pilote en cause, s'il est connu. Réparez aussi les fichiers de Windows et mettez à jour les pilotes.", "Explorer", "arrets")
                 { Technicien = bleus.Count >= 3 ? $"Windows a planté {bleus.Count} fois en {Jours} jours. Si les réparations ne suffisent pas, la cause est peut-être matérielle." : null });
         }
 
@@ -137,8 +103,16 @@ public static class Plantages
 
         var arrets = De(GenrePlantage.ArretBrutal);
         if (arrets.Count >= 3)
+        {
+            var repartition = Arrets.Repartir(arrets.Select(a => Enum.TryParse<CauseArret>(a.Info, out var cause) ? cause : CauseArret.SansTrace));
             resultats.Add(new(Niveau.Attention, $"{arrets.Count} arrêts brutaux en {Jours} jours",
-                "Le PC s'est éteint sans passer par « Arrêter ». C'est normal après un arrêt forcé avec le bouton ou une coupure de courant. Dans les autres cas, vérifiez l'alimentation et la température."));
+                $"Le PC s'est éteint sans passer par « Arrêter » : {repartition}. L'écran Arrêts et plantages montre ce qui s'est passé juste avant et les causes à vérifier.", "Explorer", "arrets"));
+        }
+
+        var affichage = De(GenrePlantage.Affichage);
+        if (affichage.Count >= 2)
+            resultats.Add(new(Niveau.Attention, "La carte graphique cesse parfois de répondre",
+                $"{affichage.Count} incidents d'affichage en {Jours} jours, le dernier le {affichage.Max(a => a.Date):dd/MM/yyyy}. L'écran peut devenir noir ou se figer. Mettez à jour le pilote de la carte graphique.", "Explorer", "arrets"));
 
         var applis = De(GenrePlantage.Appli).Where(a => a.Info.Length > 0)
             .GroupBy(a => a.Info, StringComparer.OrdinalIgnoreCase)

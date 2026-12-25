@@ -12,6 +12,8 @@ public static class ReglagesSuspects
     private const string Module = "Diagnostic";
     private const string CleMaintenance = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance";
     private const string CleFichiers = @"SYSTEM\CurrentControlSet\Control\FileSystem";
+    private const string ClePlantages = @"SYSTEM\CurrentControlSet\Control\CrashControl";
+    private const string NomPlantages = "CrashDumpEnabled";
     private const string NomMaintenance = "MaintenanceDisabled";
     private const string NomTrim = "DisableDeleteNotification";
     private const string ModeEconomie = "a1841308-3541-4fab-bc81-f71556f20b4a";
@@ -26,11 +28,11 @@ public static class ReglagesSuspects
     /// <summary>« Non » tel que bcdedit l'affiche selon la langue de Windows.</summary>
     private static readonly string[] Non = { "no", "non", "nein", "nej", "nei", "nee", "não", "nao", "nie", "ne", "off", "false", "0" };
 
-    /// <summary>Les quatre vérifications à la suite. Le diagnostic les lance une par une.</summary>
+    /// <summary>Les cinq vérifications à la suite. Le diagnostic les lance une par une.</summary>
     internal static async Task<List<ResultatDiagnostic>> DiagnostiquerAsync()
     {
         var resultats = new List<ResultatDiagnostic>();
-        foreach (var r in new[] { await HorlogeAsync(), Maintenance(), Trim(), await AlimentationAsync() })
+        foreach (var r in new[] { await HorlogeAsync(), Maintenance(), Trim(), EnregistrementPlantages(), await AlimentationAsync() })
             if (r is not null) resultats.Add(r);
         return resultats;
     }
@@ -89,13 +91,16 @@ public static class ReglagesSuspects
     public static bool EstOperationConnue(RegistryHive ruche, string cle, string nom) =>
         ruche == RegistryHive.LocalMachine &&
         ((cle.Equals(CleMaintenance, StringComparison.OrdinalIgnoreCase) && nom.Equals(NomMaintenance, StringComparison.OrdinalIgnoreCase)) ||
-         (cle.Equals(CleFichiers, StringComparison.OrdinalIgnoreCase) && nom.Equals(NomTrim, StringComparison.OrdinalIgnoreCase)));
+         (cle.Equals(CleFichiers, StringComparison.OrdinalIgnoreCase) && nom.Equals(NomTrim, StringComparison.OrdinalIgnoreCase)) ||
+         (cle.Equals(ClePlantages, StringComparison.OrdinalIgnoreCase) && nom.Equals(NomPlantages, StringComparison.OrdinalIgnoreCase)));
 
-    private static bool VautUn(string cle, string nom)
+    private static bool VautUn(string cle, string nom) => Vaut(cle, nom, 1);
+
+    private static bool Vaut(string cle, string nom, int attendu)
     {
         using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
         using var k = hklm.OpenSubKey(cle);
-        return k?.GetValue(nom) is int valeur && valeur == 1;
+        return k?.GetValue(nom) is int valeur && valeur == attendu;
     }
 
     internal static ResultatDiagnostic? Maintenance() => !VautUn(CleMaintenance, NomMaintenance) ? null
@@ -108,6 +113,19 @@ public static class ReglagesSuspects
                 Historique.SupprimerValeurRegistre(Module, "Entretien automatique de Windows réactivé",
                     RegistryHive.LocalMachine, CleMaintenance, NomMaintenance);
                 return Task.FromResult("L'entretien automatique est réactivé.");
+            }
+        };
+
+    /// <summary>0 : aucun fichier de plantage. 7 : vidage automatique, la valeur d'origine de Windows 10 et 11.</summary>
+    internal static ResultatDiagnostic? EnregistrementPlantages() => !Vaut(ClePlantages, NomPlantages, 0) ? null
+        : new(Niveau.Attention, "Enregistrement des plantages désactivé",
+            "En cas d'écran bleu, Windows ne garde aucun fichier : la cause est alors impossible à retrouver.", "Corriger")
+        {
+            Confirmation = "Réactiver l'enregistrement des plantages ?\n\nConséquence : au prochain écran bleu, Windows crée un fichier que DépannagePC sait lire. Ce fichier occupe de la place sur le disque. Effectif après un redémarrage.",
+            Corriger = () =>
+            {
+                Historique.ModifierValeurRegistre(Module, "Enregistrement des plantages réactivé", RegistryHive.LocalMachine, ClePlantages, NomPlantages, 7, RegistryValueKind.DWord);
+                return Task.FromResult("L'enregistrement des plantages est réactivé. Redémarrez le PC pour terminer.");
             }
         };
 

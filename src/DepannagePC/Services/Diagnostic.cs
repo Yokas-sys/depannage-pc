@@ -55,6 +55,7 @@ public static class Diagnostic
             ("horloge de Windows", Un(ReglagesSuspects.HorlogeAsync)),
             ("entretien de Windows", Un(ReglagesSuspects.Maintenance)),
             ("entretien du SSD", Un(ReglagesSuspects.Trim)),
+            ("enregistrement des plantages", Un(ReglagesSuspects.EnregistrementPlantages)),
             ("mode d'alimentation", Un(ReglagesSuspects.AlimentationAsync)),
             ("type de PC", Un(ConfigurationPc.Diagnostiquer)),
         };

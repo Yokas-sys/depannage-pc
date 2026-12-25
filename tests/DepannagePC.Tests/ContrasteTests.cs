@@ -107,6 +107,13 @@ public class ContrasteTests(ITestOutputHelper sortie)
                 Disposer(hote);
                 Controler("ventilateurs-portable", hote, defauts);
             }
+            if (page is ArretsPage)
+            {
+                Enfants(page).OfType<ScrollViewer>().First(v => v.ScrollableHeight > 0).ScrollToEnd();
+                foreach (var ligne in Enfants(page).OfType<Expander>()) ligne.IsExpanded = true;
+                Disposer(hote);
+                Controler("arrets-detail", hote, defauts);
+            }
             if (page is MethodePage)
             {
                 ((ScrollViewer)page.Content).ScrollToEnd();
@@ -230,6 +237,9 @@ public class ContrasteTests(ITestOutputHelper sortie)
                     new ResultatDiagnostic(Niveau.Info, "Santé du disque inconnue", "Un détail."),
                     new ResultatDiagnostic(Niveau.Ok, "Pare-feu actif", "Un détail."),
                 };
+                break;
+            case ArretsPage arrets:
+                arrets.Afficher(ArretsTests.Exemple(), 30, null);
                 break;
             case RegistrePage:
                 ((TextBlock)page.FindName("Statut")).Text = RegistrePage.Resumer(2);

@@ -47,6 +47,7 @@ public partial class MainWindow : Window
             {
                 "parcours" => new ParcoursPage(),
                 "diagnostic" => new DiagnosticPage(),
+                "arrets" => new ArretsPage(),
                 "logiciels" => new LogicielsPage(),
                 "installer" => new InstallerPage(),
                 "nettoyage" => new NettoyagePage(),

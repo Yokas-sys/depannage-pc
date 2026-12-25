@@ -4,7 +4,7 @@ namespace DepannagePC.Services;
 public sealed record Source(string Nom, string Apport, string? Adresse = null);
 
 /// <summary>
-/// Sources des conseils, toutes lues le 23/12/2026. Un logiciel n'est classé « À retirer » que si l'une d'elles, publique,
+/// Sources des conseils, lues les 23 et 25/12/2026. Un logiciel n'est classé « À retirer » que si l'une d'elles, publique,
 /// le concerne directement ; sinon, il est seulement « À vérifier ».
 /// </summary>
 public static class Sources
@@ -31,11 +31,18 @@ public static class Sources
         Skype = new("Microsoft, arrêt de Skype", "Service arrêté le 05/05/2025. Skype Entreprise n'est pas concerné.",
             "https://support.microsoft.com/en-us/skype/skype-is-retiring-in-may-2025-what-you-need-to-know-2a7d2501-427f-485e-8be0-2068a9f90472"),
         Java = new("Oracle, versions de Java prises en charge", "Java 6 et Java 7 ne figurent plus dans le calendrier, qui commence à Java 8.", "https://www.oracle.com/java/technologies/java-se-support-roadmap.html"),
+        Arret41 = new("Microsoft, événement 41 (arrêt inattendu)", "Explique comment distinguer un écran bleu, un arrêt avec le bouton et une coupure sans trace.",
+            "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart"),
+        EcranNoir = new("Microsoft, résoudre les écrans noirs", "Vérifications conseillées, dont le raccourci Windows + Ctrl + Maj + B, qui relance l'affichage.",
+            "https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows"),
+        CodesArret = new("Microsoft, codes d'incident", "Noms officiels des codes, y compris ceux des écrans noirs enregistrés sans arrêt de Windows.",
+            "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/kernel-live-dump-code-reference"),
+        Rizin = new("Rizin, format des fichiers de plantage", "Projet libre qui décrit ce format, que Microsoft ne documente pas entièrement.", "https://github.com/rizinorg/rizin"),
         Win11Debloat = new("Win11Debloat", "Projet libre dont sont adaptés les réglages d'« Alléger Windows ». Le classement par profil est celui de DépannagePC.", "https://github.com/Raphire/Win11Debloat");
 
     /// <summary>Liste affichée dans « Méthode et limites ».</summary>
     public static readonly IReadOnlyList<Source> Toutes =
-        [Microsoft, Defender, AdvancedSystemCare, DriverBooster, Wave, OneLaunch, Ftc, Flash, Silverlight, QuickTime, Skype, Java, Win11Debloat, Experience];
+        [Microsoft, Defender, AdvancedSystemCare, DriverBooster, Wave, OneLaunch, Ftc, Flash, Silverlight, QuickTime, Skype, Java, Arret41, EcranNoir, CodesArret, Rizin, Win11Debloat, Experience];
 
     /// <summary>Réponse à « Pourquoi ce conseil ? ».</summary>
     internal static string Expliquer(ProgrammeInstalle p) =>

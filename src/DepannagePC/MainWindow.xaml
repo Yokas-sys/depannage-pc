@@ -34,6 +34,7 @@
         <ListBoxItem Padding="16,8" FontSize="14" Tag="parcours">Remise en état du PC</ListBoxItem>
         <ListBoxItem Style="{StaticResource Rubrique}">ANALYSER</ListBoxItem>
         <ListBoxItem Tag="diagnostic">Diagnostic</ListBoxItem>
+        <ListBoxItem Tag="arrets">Arrêts et plantages</ListBoxItem>
         <ListBoxItem Tag="dashboard">Températures et capteurs</ListBoxItem>
         <ListBoxItem Style="{StaticResource Rubrique}">ALLÉGER</ListBoxItem>
         <ListBoxItem Tag="logiciels">Logiciels installés</ListBoxItem>
