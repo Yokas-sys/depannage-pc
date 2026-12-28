@@ -5,7 +5,7 @@ namespace DepannagePC.Services;
 
 public enum EtatEtape { AFaire, Faite, Passee }
 
-public sealed record EcranEtape(string Texte, string Page);
+public sealed record EcranEtape(string Texte, string Page, string Detail);
 
 /// <summary>ADire : comment l'expliquer simplement au propriétaire du PC.</summary>
 public sealed record Etape(string Id, int Numero, string Titre, string Quoi, string? ADire, params EcranEtape[] Ecrans);
@@ -19,6 +19,12 @@ public sealed class SuiviParcours
     public Dictionary<string, EtatEtape> Etats { get; set; } = new();
     public Mesure? Avant { get; set; }
     public Mesure? Apres { get; set; }
+    /// <summary>Outils déjà utilisés dans une étape qui en compte plusieurs, sous la forme « étape/écran ».</summary>
+    public HashSet<string> OutilsFaits { get; set; } = new();
+    /// <summary>Conclusion du dernier diagnostic, affichée sur l'étape 1.</summary>
+    public string Diagnostic { get; set; } = "";
+    /// <summary>Signes relevés par le dernier diagnostic qui demandent l'avis d'un technicien.</summary>
+    public List<string> Technicien { get; set; } = new();
     public DateTime? RedemarrageDemande { get; set; }
     /// <summary>Programmes présents au dernier contrôle, pour repérer ceux qui ont été retirés.</summary>
     public List<LogicielNote> Logiciels { get; set; } = new();
@@ -32,6 +38,9 @@ public sealed class SuiviParcours
     public string Intervenant { get; set; } = "";
 
     public EtatEtape Etat(string id) => Etats.GetValueOrDefault(id);
+    public bool OutilFait(Etape etape, EcranEtape outil) => Etat(etape.Id) == EtatEtape.Faite || OutilsFaits.Contains($"{etape.Id}/{outil.Page}");
+    /// <summary>Premier outil de l'étape encore à utiliser, ou null.</summary>
+    public EcranEtape? OutilSuivant(Etape etape) => etape.Ecrans.FirstOrDefault(o => !OutilFait(etape, o));
 }
 
 /// <summary>
@@ -40,39 +49,42 @@ public sealed class SuiviParcours
 /// </summary>
 public static class Parcours
 {
-    public const string Redemarrage = "redemarrer";
+    public const string Redemarrage = "redemarrer", Reparation = "reparer";
 
     public static readonly IReadOnlyList<Etape> Etapes = new Etape[]
     {
         new("observer", 1, "Observer",
-            "Utilisez le PC quelques minutes et évaluez sa réactivité. Le diagnostic vérifie ensuite l'état du PC, le démarrage, la mémoire et le processeur au repos.",
-            null, new EcranEtape("Lancer le diagnostic", "diagnostic")),
+            "Utilisez le PC quelques minutes et évaluez sa réactivité, puis lancez le diagnostic.",
+            null, new EcranEtape("Diagnostic", "diagnostic", "état général, disques, mémoire et démarrage")),
         new("retirer", 2, "Retirer les programmes problématiques",
-            "Antivirus dont l'abonnement n'est pas payé, logiciels d'optimisation douteux, logiciels inutilisés.",
-            "Windows intègre déjà un antivirus gratuit et léger. Un second antivirus consomme davantage de ressources sans améliorer nettement la protection.",
-            new EcranEtape("Voir les logiciels", "logiciels")),
+            "Antivirus dont l'abonnement n'est pas payé, logiciels abandonnés ou inutilisés.",
+            "Windows intègre déjà un antivirus gratuit. Si l'abonnement du vôtre n'est plus payé, mieux vaut utiliser celui de Windows, qui reste à jour.",
+            new EcranEtape("Logiciels installés", "logiciels", "avis sur chaque logiciel et désinstallation")),
         new("demarrage", 3, "Alléger le démarrage",
-            "Désactivez les logiciels non essentiels à l'allumage. Ils restent installés et s'ouvrent à la demande.",
-            "À l'allumage, le PC doit déjà préparer Windows. Chaque logiciel lancé en même temps le ralentit. Avec moins de tâches au démarrage, il est disponible plus rapidement.",
-            new EcranEtape("Voir le démarrage", "startup")),
+            "Désactivez les logiciels non essentiels à l'allumage. Ils restent installés.",
+            "À l'allumage, le PC prépare déjà Windows. Avec moins de logiciels lancés en même temps, il est disponible plus rapidement.",
+            new EcranEtape("Programmes au démarrage", "startup", "à désactiver, sans désinstallation")),
         new("alleger", 4, "Alléger Windows et libérer de l'espace",
-            "Retrait des éléments superflus selon le profil choisi, puis nettoyage des fichiers inutiles.",
-            "Les applications et les réglages superflus ajoutés par Windows sont retirés. Vos documents ne sont pas modifiés.",
-            new EcranEtape("Alléger Windows", "debloat"), new EcranEtape("Nettoyer les fichiers", "nettoyage")),
+            "Moins d'éléments superflus et plus de place sur le disque.",
+            "Je retire ce que Windows a ajouté et qui ne vous sert pas. Vos documents ne sont pas modifiés.",
+            new EcranEtape("Alléger Windows", "debloat", "publicités, réglages et applications superflues"),
+            new EcranEtape("Nettoyer les fichiers", "nettoyage", "fichiers temporaires et corbeille")),
         new(Redemarrage, 5, "Redémarrer et comparer",
             "Après le redémarrage, ouvrez de nouveau DépannagePC pour comparer le PC avant et après.",
             null),
-        new("reparer", 6, "Mettre à jour et réparer",
-            "Installez les mises à jour de Windows et des logiciels. Si des problèmes persistent, réparez Windows. Vérifiez enfin qu'aucun pilote ne manque.",
-            "Les mises à jour corrigent des failles de sécurité et des défauts. Elles sont installées maintenant, sur un PC allégé, pour partir d'une base saine.",
-            new EcranEtape("Mettre à jour", "misesajour"), new EcranEtape("Réparer Windows", "repair"), new EcranEtape("Vérifier les pilotes", "pilotes")),
+        new(Reparation, 6, "Mettre à jour et réparer",
+            "Installez les mises à jour, réparez Windows si des erreurs persistent, puis vérifiez les pilotes.",
+            "Les mises à jour corrigent des failles de sécurité et des défauts. Je les installe maintenant, sur un PC déjà allégé.",
+            new EcranEtape("Mises à jour", "misesajour", "Windows et logiciels"),
+            new EcranEtape("Réparer Windows", "repair", "seulement en cas de plantages ou d'erreurs"),
+            new EcranEtape("Pilotes", "pilotes", "matériel que Windows ne reconnaît pas")),
         new("reinstaller", 7, "Réinstaller les logiciels endommagés",
-            "Si un logiciel plante ou refuse de s'ouvrir, désinstallez-le complètement, puis réinstallez-le. Passez cette étape si tous fonctionnent.",
-            "Une réinstallation classique conserve souvent les fichiers endommagés. Le logiciel est donc retiré entièrement avant d'être réinstallé.",
-            new EcranEtape("Voir les logiciels", "logiciels")),
+            "Seulement si un logiciel plante ou refuse de s'ouvrir. Sinon, passez cette étape.",
+            "Une réinstallation simple conserve souvent les fichiers endommagés. Je retire donc le logiciel entièrement avant de le réinstaller.",
+            new EcranEtape("Logiciels installés", "logiciels", "désinstallation complète, puis réinstallation")),
         new("verifier", 8, "Vérifier et conclure",
             "Contrôlez avec l'utilisateur que le problème de départ est résolu, puis créez le bilan à lui remettre.",
-            null, new EcranEtape("Faire le bilan", "bilan")),
+            null, new EcranEtape("Bilan de l'intervention", "bilan", "résultat, actions et points à surveiller")),
     };
 
     private static readonly object Verrou = new();
@@ -129,8 +141,62 @@ public static class Parcours
     {
         if (Courant is not { } c) return;
         c.Etats[id] = etat;
+        if (etat == EtatEtape.AFaire) c.OutilsFaits.RemoveWhere(o => o.StartsWith(id + "/", StringComparison.Ordinal));
         Enregistrer();
         Journal.Ecrire($"Parcours, étape « {id} » : {etat}");
+    }
+
+    /// <summary>La première étape ni faite ni passée, ou null à la fin du parcours.</summary>
+    public static Etape? EtapeEnCours(SuiviParcours suivi) => Etapes.FirstOrDefault(e => suivi.Etat(e.Id) == EtatEtape.AFaire);
+
+    /// <summary>Note l'outil comme utilisé et renvoie le suivant de la même étape. Après le dernier, l'étape est faite et le résultat est null.</summary>
+    public static EcranEtape? TerminerOutil(Etape etape, string page)
+    {
+        if (Courant is not { } c) return null;
+        c.OutilsFaits.Add($"{etape.Id}/{page}");
+        if (c.OutilSuivant(etape) is { } suivant)
+        {
+            Enregistrer();
+            return suivant;
+        }
+        Marquer(etape.Id, EtatEtape.Faite);
+        return null;
+    }
+
+    /// <summary>Pendant une étape, une action qui appartient à une étape suivante est annoncée au lieu d'être proposée tout de suite.</summary>
+    internal static ResultatDiagnostic Reporter(ResultatDiagnostic r, Etape etape)
+    {
+        if (r.Action is null || r.Corriger is not null) return r;
+        var page = r.Page ?? r.Lien switch { WindowsAJour.PageMisesAJour => "misesajour", Services.Diagnostic.PageStockage => "nettoyage", _ => null };
+        var prevue = Etapes.FirstOrDefault(e => e.Numero > etape.Numero && e.Ecrans.Any(o => o.Page == page));
+        return prevue is null ? r : r with { Action = null, Detail = r.Niveau == Niveau.Ok ? r.Detail : $"{r.Detail} Prévu à l'étape {prevue.Numero}." };
+    }
+
+    /// <summary>Résultat d'une étape faite, en quelques mots. Vide quand il n'y a rien de sûr à dire.</summary>
+    internal static string Resumer(Etape etape, SuiviParcours suivi, IEnumerable<Changement> historique)
+    {
+        var changements = historique.Where(c => c.Date >= suivi.Debut && !c.Annule).ToList();
+        static string Compter(int n, string un, string plusieurs) => n switch { 0 => "", 1 => "1 " + un, _ => $"{n} {plusieurs}" };
+        static string Joindre(params string[] morceaux) => string.Join(", ", morceaux.Where(m => m.Length > 0));
+        switch (etape.Id)
+        {
+            case "observer": return suivi.Diagnostic;
+            case "retirer":
+                var retires = changements.Where(c => c.Type == Historique.TypeLogicielRetire).Select(c => c.Description[(c.Description.IndexOf(':') + 1)..].Trim()).Distinct().ToList();
+                return retires.Count is 1 or 2 ? "Retiré : " + string.Join(", ", retires) : Compter(retires.Count, "", "logiciels retirés");
+            case "demarrage":
+                // Un programme désactivé puis réactivé ne compte pas : seul son dernier état est retenu.
+                return Compter(changements.Where(c => c.Module == "Démarrage").GroupBy(c => c.Description[(c.Description.IndexOf(':') + 1)..])
+                    .Count(g => g.Last().Description.StartsWith("Désactivé", StringComparison.Ordinal)), "programme désactivé", "programmes désactivés");
+            case "alleger":
+                return Joindre(Compter(changements.Where(c => c.Module == "Débloat").DistinctBy(c => c.Description).Count(), "élément allégé", "éléments allégés"),
+                    suivi.Actions.LastOrDefault(a => a.StartsWith(Nettoyage.Note, StringComparison.Ordinal)) is { } n ? n[Nettoyage.Note.Length..] : "");
+            case Redemarrage: return suivi.Apres is null ? "" : "comparaison ci-dessus";
+            case Reparation:
+                return Joindre(Compter(suivi.Actions.Count(a => a.StartsWith("Mise à jour installée", StringComparison.Ordinal)), "mise à jour installée", "mises à jour installées"),
+                    Compter(suivi.Actions.Count(a => a.StartsWith("Pilote installé", StringComparison.Ordinal)), "pilote installé", "pilotes installés"));
+            default: return "";
+        }
     }
 
     /// <summary>Note une action pour le bilan. Sans effet hors parcours.</summary>

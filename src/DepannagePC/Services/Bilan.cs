@@ -19,6 +19,8 @@ public sealed record ContenuBilan
     public IReadOnlyList<string> Reglages { get; init; } = [];
     /// <summary>Null si la vérification finale n'a pas pu se faire : ne pas laisser croire que tout va bien.</summary>
     public IReadOnlyList<string>? ASurveiller { get; init; }
+    /// <summary>Signes qui demandent l'avis d'un technicien.</summary>
+    public IReadOnlyList<string> Technicien { get; init; } = [];
 }
 
 /// <summary>
@@ -47,6 +49,7 @@ public static class Bilan
             Actions = suivi.Actions,
             Retires = retires.Distinct().ToList(),
             Reglages = changements.Where(c => c.Type != Historique.TypeLogicielRetire).Select(c => c.Description).Distinct().ToList(),
+            Technicien = AvisTechnicien.Raisons(diagnostic ?? []),
             ASurveiller = diagnostic?.Where(r => r.Niveau is Niveau.Probleme or Niveau.Attention).OrderByDescending(r => r.Niveau == Niveau.Probleme).Select(r => r.Titre)
                 .Concat(suivi.AReinstaller.Select(l => "Logiciel à réinstaller : " + l.Nom)).ToList(),
         };
@@ -82,6 +85,10 @@ public static class Bilan
         if (b.ASurveiller is null) page.Paragraphe("La vérification finale n'a pas pu être effectuée.");
         else if (b.ASurveiller.Count == 0) page.Paragraphe("Aucun point relevé par la vérification finale.");
         else page.Liste(b.ASurveiller);
+
+        if (b.Technicien.Count > 0) page.Section(AvisTechnicien.Titre).Liste(b.Technicien).Paragraphe(AvisTechnicien.Conseil);
+        else if (b.Resultat == Resultat.Persiste)
+            page.Section(AvisTechnicien.Titre).Paragraphe("Le problème persiste malgré la remise en état de Windows et des logiciels. " + AvisTechnicien.Conseil);
 
         if (b.Reglages.Count > 0)
             page.Section($"Réglages modifiés ({b.Reglages.Count})").Discret("Ces réglages peuvent être rétablis depuis l'Historique de DépannagePC.").Liste(b.Reglages, colonnes: true);

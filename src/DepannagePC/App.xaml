@@ -76,6 +76,28 @@
       </Setter>
     </Style>
 
+    <!-- Action secondaire : un texte souligné, pour laisser la place au bouton principal. -->
+    <Style x:Key="Lien" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource TexteDiscret}"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Contour" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3" Padding="4,3">
+              <TextBlock x:Name="Texte" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" TextDecorations="Underline"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Texte}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Contour" Property="BorderBrush" Value="White"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Barre de défilement fine et sombre : celle de Windows, claire et large, attire l'œil pour rien. -->
     <!-- « x:Static » est nécessaire : un simple nom de commande ferait chercher à WPF une bibliothèque retirée de l'exe (Ribbon). -->
     <Style x:Key="PageDefilement" TargetType="RepeatButton">

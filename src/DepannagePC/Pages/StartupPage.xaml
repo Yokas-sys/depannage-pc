@@ -4,20 +4,22 @@
   <DockPanel>
     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Programmes au démarrage"/>
     <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,12"
-               Text="La désactivation ne supprime aucun programme : elle utilise le même mécanisme que le Gestionnaire des tâches. Chaque changement est enregistré dans l'Historique et peut être annulé. Les programmes protégés (sécurité, son, pilotes, clavier, souris) ne peuvent pas être désactivés."/>
+               Text="Un programme désactivé reste installé et s'ouvre normalement à la demande. Chaque changement peut être annulé depuis l'Historique. Les programmes de sécurité, de son, de pilotes, de clavier et de souris sont protégés."/>
     <WrapPanel DockPanel.Dock="Top">
       <Button Content="Désactiver les programmes non essentiels" Click="DesactiverRecommandes_Click" ToolTip="Désactive au démarrage les programmes reconnus comme inutiles au lancement (Spotify, Discord, Steam...). Ils restent installés et s'ouvrent normalement à la demande."/>
       <Button Content="Désactiver la sélection" Background="#4B5563" ToolTip="Empêche les programmes sélectionnés de se lancer à l'allumage. Le programme reste installé et utilisable." Click="Desactiver_Click"/>
       <Button Content="Activer la sélection" Background="#4B5563" ToolTip="Réactive les programmes sélectionnés au démarrage." Click="Activer_Click"/>
       <Button Content="Actualiser" Background="#4B5563" Click="Actualiser_Click"/>
+      <CheckBox x:Name="Details" Content="Afficher les détails techniques" Foreground="{StaticResource Texte}" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="8,0,0,8" Click="Details_Click"
+                ToolTip="Ajoute l'emplacement et la commande de chaque programme."/>
     </WrapPanel>
     <DataGrid x:Name="Grille" IsReadOnly="True" SelectionMode="Extended">
       <DataGrid.Columns>
         <DataGridTextColumn Header="État" Binding="{Binding Etat}" Width="90"/>
-        <DataGridTextColumn Header="Nom" Binding="{Binding Nom}" Width="*"/>
+        <DataGridTextColumn Header="Programme" Binding="{Binding Nom}" Width="*"/>
         <DataGridTextColumn Header="Conseil" Binding="{Binding Conseil}" Width="*"/>
-        <DataGridTextColumn Header="Emplacement" Binding="{Binding Emplacement}" Width="170"/>
-        <DataGridTextColumn Header="Commande" Binding="{Binding Commande}" Width="2*"/>
+        <DataGridTextColumn x:Name="ColonneEmplacement" Visibility="Collapsed" Header="Emplacement" Binding="{Binding Emplacement}" Width="170"/>
+        <DataGridTextColumn x:Name="ColonneCommande" Visibility="Collapsed" Header="Commande" Binding="{Binding Commande}" Width="2*"/>
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

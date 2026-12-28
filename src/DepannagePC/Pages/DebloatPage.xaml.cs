@@ -50,7 +50,7 @@ public partial class DebloatPage : UserControl
 
     private static readonly Brush BordActif = new SolidColorBrush(Color.FromRgb(0x60, 0xA5, 0xFA));
 
-    /// <summary>Carte cliquable qui explique le profil : pour qui, ce que ça fait, ce que tu remarqueras.</summary>
+    /// <summary>Carte cliquable d'un profil. Son contenu et son résultat s'affichent sous les cartes une fois choisie, sans rien appliquer.</summary>
     private Border CreerCarte(Profil p)
     {
         TextBlock Ligne(string titre, string texte) => new()
@@ -64,12 +64,10 @@ public partial class DebloatPage : UserControl
         };
         var pile = new StackPanel();
         pile.Children.Add(new TextBlock { Text = p.Nom, FontSize = 16, FontWeight = FontWeights.SemiBold });
-        pile.Children.Add(Ligne("Public : ", p.PourQui));
-        pile.Children.Add(Ligne("Contenu : ", p.CeQueCaFait));
-        pile.Children.Add(Ligne("Résultat : ", p.CeQueTuRemarqueras));
+        pile.Children.Add(Ligne("", p.PourQui));
         var carte = new Border
         {
-            Child = new ScrollViewer { Content = pile, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = 210 },
+            Child = pile,
             Background = (Brush)FindResource("FondPanneau"), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 10, 12, 10),
             Margin = new Thickness(0, 0, 8, 0), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
             Cursor = System.Windows.Input.Cursors.Hand, Tag = p,
@@ -84,7 +82,7 @@ public partial class DebloatPage : UserControl
         var a = _applis.Count(x => x.Preinstallee && x.Rang <= Debloat.RangProfil(p.Id));
         var perso = _applis.Count(x => !x.Preinstallee && x.Rang <= Debloat.RangProfil(p.Id));
         ChoisirRang(Debloat.RangProfil(p.Id),
-            $"Profil {p.Nom} choisi : {r} réglage(s) et {a} application(s) cochés. Consultez les lignes ci-dessous et décochez les éléments à conserver." +
+            $"Contenu : {p.CeQueCaFait}\nRésultat : {p.CeQueTuRemarqueras}\n{r} réglage(s) et {a} application(s) cochés. Décochez ci-dessous les éléments à conserver." +
             (perso > 0 ? $" {perso} application(s) installée(s) par l'utilisateur ne sont pas cochées : ne les cochez que si elles ne servent plus." : ""));
         foreach (var c in CartesProfils.Children.OfType<Border>())
             c.BorderBrush = c.Tag == p ? BordActif : Brushes.Transparent;
@@ -92,7 +90,7 @@ public partial class DebloatPage : UserControl
 
     private void Decocher_Click(object s, RoutedEventArgs e)
     {
-        ChoisirRang(-1, "Sélectionnez un profil pour cocher ses réglages et ses applications. Vous pouvez ensuite décocher les éléments à conserver.");
+        ChoisirRang(-1, "Cliquez sur un profil pour voir son contenu et cocher ses éléments. Rien n'est modifié avant « Appliquer la sélection ».");
         foreach (var c in CartesProfils.Children.OfType<Border>()) c.BorderBrush = Brushes.Transparent;
     }
 

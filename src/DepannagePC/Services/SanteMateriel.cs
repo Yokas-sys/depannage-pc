@@ -53,11 +53,11 @@ public static class SanteMateriel
 
         // Santé Windows : 0 = sain, 1 = avertissement, 2 = défaillant, 5 = inconnu (USB, disques virtuels).
         if (d.Sante == 2)
-            return new(Niveau.Probleme, "Un disque est en mauvaise santé", detail + " Sauvegardez vos données dès maintenant et prévoyez son remplacement.");
+            return new(Niveau.Probleme, "Un disque est en mauvaise santé", detail + " Sauvegardez vos données dès maintenant et prévoyez son remplacement.") { Technicien = "Un disque est défaillant : son contenu peut être perdu." };
         if (d.Usure is >= 95 and <= 255)
-            return new(Niveau.Probleme, "Un SSD arrive en fin de vie", detail + " Sauvegardez vos données et prévoyez son remplacement.");
+            return new(Niveau.Probleme, "Un SSD arrive en fin de vie", detail + " Sauvegardez vos données et prévoyez son remplacement.") { Technicien = "Un SSD arrive en fin de vie : son contenu peut être perdu." };
         if (d.Sante == 1 || d.ErreursNonCorrigees is > 0)
-            return new(Niveau.Attention, "Un disque montre des signes de faiblesse", detail + " Sauvegardez vos données.");
+            return new(Niveau.Attention, "Un disque montre des signes de faiblesse", detail + " Sauvegardez vos données.") { Technicien = "Un disque montre des signes de faiblesse." };
         if (d.Usure is >= 80 and < 95)
             return new(Niveau.Attention, "Un SSD présente une usure importante", detail + " Il fonctionne encore : conservez une sauvegarde et prévoyez son remplacement.");
         return d.Sante == 0

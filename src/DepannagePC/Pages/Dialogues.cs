@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using DepannagePC.Services;
 using Microsoft.Win32;
 
@@ -18,6 +19,13 @@ internal static class Dialogues
                 "Redémarrer le PC", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
         try { Redemarrage.Lancer(); }
         catch (Exception ex) { MessageBox.Show("Redémarrez le PC depuis le menu Démarrer.\n\n" + ex.Message, "Redémarrage"); }
+    }
+
+    /// <summary>Affiche ou masque l'avertissement commun au diagnostic et au parcours.</summary>
+    public static void AvertirTechnicien(Border panneau, TextBlock titre, TextBlock texte, IReadOnlyCollection<string> raisons)
+    {
+        (titre.Text, texte.Text) = (AvisTechnicien.Titre, AvisTechnicien.Rediger(raisons) ?? "");
+        panneau.Visibility = raisons.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Enregistre une page web à l'endroit choisi, puis l'ouvre. Renvoie la phrase à afficher.</summary>

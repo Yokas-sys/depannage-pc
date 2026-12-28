@@ -1,0 +1,68 @@
+<UserControl x:Class="DepannagePC.Pages.ArretsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="clr-namespace:DepannagePC.Pages">
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Titre}" Text="Arrêts et plantages"/>
+    <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource TexteDiscret}" TextWrapping="Wrap" Margin="0,0,0,8"
+               Text="Cet écran réunit ce que Windows a gardé des arrêts anormaux et des écrans noirs des 30 derniers jours. Il ne modifie rien. Les causes proposées sont des indices, pas des certitudes."/>
+    <TextBlock DockPanel.Dock="Top" x:Name="Statut" FontSize="16" TextWrapping="Wrap" Margin="0,0,0,10"/>
+    <WrapPanel DockPanel.Dock="Top">
+      <Button x:Name="BoutonActualiser" Content="Actualiser" Click="Actualiser_Click"/>
+      <Button x:Name="BoutonRapport" Content="Enregistrer le rapport" Background="#4B5563" IsEnabled="False" Click="Rapport_Click"
+              ToolTip="Enregistre tous les détails dans une page à imprimer ou à transmettre à un technicien. Rien n'est envoyé en ligne."/>
+      <Button x:Name="BoutonFichiers" Content="Fichiers de plantage" Background="#4B5563" IsEnabled="False" Click="Fichiers_Click"
+              ToolTip="Ouvre le dossier où Windows enregistre un fichier à chaque écran bleu. Il est vide ou absent si Windows n'a rien pu écrire."/>
+      <Button Content="Observateur d'événements" Background="#4B5563" Click="Observateur_Click" ToolTip="Ouvre l'outil de Windows qui contient tous les journaux."/>
+    </WrapPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <StackPanel x:Name="PanneauPistes" Visibility="Collapsed" Margin="0,4,0,8">
+          <TextBlock Text="Causes à vérifier" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <pages:CartesDiagnostic x:Name="Pistes" Corrige="Pistes_Corrige"/>
+        </StackPanel>
+        <TextBlock x:Name="TitreListe" Text="Détail, du plus récent au plus ancien" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" Visibility="Collapsed"/>
+        <ItemsControl x:Name="Liste" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{StaticResource FondPanneau}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8">
+                <Expander IsExpanded="{Binding Ouvert, Mode=TwoWay}" Foreground="{StaticResource Texte}">
+                  <Expander.Header>
+                    <TextBlock TextWrapping="Wrap" FontSize="15" Margin="6,0,0,0">
+                      <Run Text="{Binding Quand, Mode=OneWay}" Foreground="{StaticResource TexteDiscret}"/>
+                      <Run Text="  "/>
+                      <Run Text="{Binding Titre, Mode=OneWay}" FontWeight="SemiBold"/>
+                    </TextBlock>
+                  </Expander.Header>
+                  <StackPanel Margin="28,6,0,0">
+                    <TextBlock Text="{Binding Explication}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Details}" Focusable="False" Margin="0,8,0,0">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock TextWrapping="Wrap" Margin="0,1" Foreground="{StaticResource TexteDiscret}">
+                            <Run Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" : "/><Run Text="{Binding Valeur, Mode=OneWay}"/>
+                          </TextBlock>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding TitreEvenements}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,4"/>
+                    <ItemsControl ItemsSource="{Binding Evenements}" Focusable="False">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock TextWrapping="Wrap" Margin="0,1,0,3" Foreground="{StaticResource TexteDiscret}">
+                            <Run Text="{Binding Nom, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding Valeur, Mode=OneWay}"/>
+                          </TextBlock>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Content="Copier ces informations" Style="{StaticResource Lien}" HorizontalAlignment="Left" Margin="-4,6,0,0" Click="Copier_Click"/>
+                  </StackPanel>
+                </Expander>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
